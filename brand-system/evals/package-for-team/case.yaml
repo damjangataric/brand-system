@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: package-for-team
+expected_outcome: |
+  package_brand.py produces acme-brand/ and acme-brand.skill. The generated SKILL.md has valid frontmatter named acme-brand with a description covering when to apply the brand, a colour roles table, fonts, logo rules and apply notes for each output type. The response explains install options (individual upload, organisation skill, Claude Code folder) as possibilities that depend on the user's settings, without claiming the skill is installed.
+context:
+  scaffold_script: place-files.sh

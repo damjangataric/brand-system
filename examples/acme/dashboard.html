@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACME Coffee Co. · design system</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css">
+<style>
+:root {
+  --bg: #F3E9DC;
+  --surface: #FBF8F4;
+  --text: #241E19;
+  --muted: #6E5F50;
+  --primary: #3B2A20;
+  --on-primary: #F3E9DC;
+  --accent: #B5462F;
+  --border: #E6DDD1;
+  --font-heading: "Fraunces", "Georgia", "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", "Arial", sans-serif;
+  --radius: 6px;
+  --u: 8px;
+  --maxw: 1040px;
+}
+[data-theme] { color-scheme: light dark; }
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 15px/1.5 var(--font-body);
+  padding: calc(var(--u) * 6) calc(var(--u) * 3) calc(var(--u) * 8);
+  transition: background .3s, color .3s;
+}
+.wrap { max-width: var(--maxw); margin: 0 auto; display: grid; gap: calc(var(--u) * 4); }
+h1, h2, h3, .num { font-family: var(--font-heading); }
+h2 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: calc(var(--u) * 2); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: calc(var(--u) * 3); }
+
+/* header */
+header { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); }
+.id { display: flex; align-items: center; gap: calc(var(--u) * 2); min-width: 0; }
+.logo { height: 40px; display: flex; align-items: center; }
+.logo img { height: 100%; width: auto; display: block; }
+.logo.none { width: 40px; border: 1.5px dashed var(--border); border-radius: var(--radius); justify-content: center; color: var(--muted); font-size: 11px; }
+.meta { font-size: 13px; color: var(--muted); }
+.meta b { color: var(--text); font-weight: 600; }
+.badges { display: flex; gap: var(--u); align-items: center; }
+.pill { font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.pill.tier { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.pill.ok { color: var(--text); }
+.toggle { font: inherit; font-size: 13px; background: none; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+
+/* goal */
+.goal { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--u) * 5); align-items: center; }
+.num { font-size: 56px; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
+.num small { display: block; font: 13px/1.4 var(--font-body); color: var(--muted); letter-spacing: 0; margin-top: var(--u); }
+.track { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--u); }
+.step { display: grid; gap: var(--u); }
+.bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--primary); width: 0; transition: width .6s; }
+.step span { font-size: 13px; color: var(--muted); }
+.step.on span { color: var(--text); font-weight: 600; }
+.step.goal-mark span::after { content: " · goal"; color: var(--accent); font-weight: 600; }
+
+/* main grid */
+.main { display: grid; grid-template-columns: 1.6fr 1fr; gap: calc(var(--u) * 3); align-items: start; }
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 12px; font-weight: 500; color: var(--muted); text-align: center; padding-bottom: var(--u); }
+th:first-child { text-align: left; }
+td { padding: 6px 0; }
+td.cat { font-weight: 500; padding-right: calc(var(--u) * 2); width: 40%; }
+td.cell { width: 20%; padding: 6px 4px; }
+.c { height: 28px; border-radius: calc(var(--radius) / 2); background: color-mix(in srgb, var(--border) 55%, transparent); }
+.c.f { background: var(--primary); }
+.c.want { background: transparent; outline: 1.5px dashed var(--accent); outline-offset: -1.5px; }
+.c.na { background: none; }
+tr.row { cursor: pointer; }
+tr.row:hover td.cat { color: var(--primary); }
+tr.detail td { padding: 0 0 var(--u) 0; }
+.crit { list-style: none; padding: var(--u) 0 var(--u) calc(var(--u) * 2); display: grid; gap: 4px; font-size: 13px; color: var(--muted); border-left: 2px solid var(--border); }
+.crit .y { color: var(--text); }
+.crit .y::before { content: "✓ "; color: var(--primary); font-weight: 700; }
+.crit .n::before { content: "○ "; }
+.legend { display: flex; gap: calc(var(--u) * 2); font-size: 12px; color: var(--muted); margin-top: calc(var(--u) * 2); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+
+/* preview */
+.swatches { display: flex; gap: var(--u); margin-bottom: calc(var(--u) * 2); flex-wrap: wrap; }
+.sw { width: 44px; height: 44px; border-radius: var(--radius); border: 1px solid var(--border); }
+.type .h { font-family: var(--font-heading); font-size: 28px; font-weight: 700; line-height: 1.1; }
+.type .b { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.empty { font-size: 13px; color: var(--muted); }
+
+/* next / done / check */
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 3); }
+ol, ul.done { padding: 0; list-style: none; display: grid; gap: calc(var(--u) * 1.5); }
+ol { counter-reset: n; }
+ol li { counter-increment: n; display: grid; grid-template-columns: 28px 1fr; align-items: baseline; }
+.cat-tag { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+ol li::before { content: counter(n); font-family: var(--font-heading); font-weight: 700; color: var(--accent); }
+ul.done li { display: grid; grid-template-columns: 88px 1fr; font-size: 14px; }
+ul.done time { color: var(--muted); font-size: 13px; }
+.issues { list-style: none; padding: 0; display: grid; gap: var(--u); font-size: 13px; }
+.issues li { padding-left: 14px; position: relative; }
+.issues li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.issues li.error::before { background: var(--accent); }
+.ok-line { font-size: 14px; }
+
+footer { font-size: 12px; color: var(--muted); text-align: center; }
+
+@media (max-width: 760px) {
+  .main, .cols { grid-template-columns: 1fr; }
+  .goal { grid-template-columns: 1fr; gap: calc(var(--u) * 2); }
+  header { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite"></div>
+<script>
+const STATE = {"schemaVersion": "0.1", "generated": "2026-12-13T12:47", "brand": {"name": "ACME Coffee Co.", "slug": "acme", "version": "0.3.1", "fictional": true}, "goal": {"id": "professional", "label": "Professional", "reached": false}, "tier": {"id": "advanced", "label": "Advanced"}, "nextTier": {"id": "professional", "label": "Professional", "requires": {"logo": 2, "colour": 2, "typography": 2, "layout": 2, "iconography": 1, "voice": 1, "imagery": 1}}, "verified": true, "progress": {"filled": 11, "cells": 20, "percent": 55}, "categories": [{"id": "logo", "label": "Logo", "depth": 2, "maxDepth": 3, "depthLabel": "Systematic", "criteria": [{"id": "logo-primary", "label": "Primary logo file", "action": "Add your primary logo (SVG preferred)", "depth": 1, "met": true, "isCheck": false}, {"id": "logo-variant", "label": "Mono or inverse variant", "action": "Add a logo for dark backgrounds (mono or inverse)", "depth": 2, "met": true, "isCheck": false}, {"id": "logo-minsize", "label": "Minimum size", "action": "Set the logo's minimum size", "depth": 2, "met": true, "isCheck": false}, {"id": "logo-clearspace", "label": "Clear space rule", "action": "Describe the clear space around the logo", "depth": 2, "met": true, "isCheck": false}, {"id": "logo-misuse", "label": "3+ misuse rules", "action": "List 3 ways the logo must never be used", "depth": 3, "met": false, "isCheck": false}, {"id": "logo-check", "label": "Logo files pass check", "action": "Fix logo file issues", "depth": 3, "met": false, "isCheck": true}]}, {"id": "colour", "label": "Colour", "depth": 3, "maxDepth": 3, "depthLabel": "Enforced", "criteria": [{"id": "colour-brand", "label": "Brand colours", "action": "Add your brand colours", "depth": 1, "met": true, "isCheck": false}, {"id": "colour-neutral", "label": "Neutral ramp (5+ steps)", "action": "Create a neutral grey ramp", "depth": 2, "met": true, "isCheck": false}, {"id": "colour-roles", "label": "Colour roles", "action": "Assign colour roles (background, text, primary…)", "depth": 2, "met": true, "isCheck": false}, {"id": "colour-dark", "label": "Dark theme", "action": "Add a dark theme", "depth": 2, "met": true, "isCheck": false}, {"id": "colour-contrast", "label": "Contrast passes (WCAG AA)", "action": "Fix colour contrast failures", "depth": 3, "met": true, "isCheck": true}]}, {"id": "typography", "label": "Typography", "depth": 2, "maxDepth": 3, "depthLabel": "Systematic", "criteria": [{"id": "type-family", "label": "Brand font", "action": "Choose your brand font", "depth": 1, "met": true, "isCheck": false}, {"id": "type-fallback", "label": "Fallback fonts", "action": "Add fallback fonts", "depth": 1, "met": true, "isCheck": true}, {"id": "type-pair", "label": "Heading and body fonts", "action": "Set separate heading and body fonts", "depth": 2, "met": true, "isCheck": false}, {"id": "type-scale", "label": "Type scale (5+ styles)", "action": "Define a type scale (headings to captions)", "depth": 2, "met": true, "isCheck": false}, {"id": "type-source", "label": "Font sources declared", "action": "Note where each font comes from and its licence", "depth": 2, "met": true, "isCheck": false}, {"id": "type-substitutions", "label": "Office substitutions", "action": "Pick Office substitutes for slides and documents", "depth": 3, "met": false, "isCheck": false}, {"id": "type-check", "label": "Fonts pass check", "action": "Fix font issues", "depth": 3, "met": false, "isCheck": true}]}, {"id": "iconography", "label": "Iconography", "depth": 1, "maxDepth": 3, "depthLabel": "Defined", "criteria": [{"id": "icon-style", "label": "Icon style", "action": "Choose an icon style (line, fill, duotone)", "depth": 1, "met": true, "isCheck": false}, {"id": "icon-source", "label": "Icon set", "action": "Pick an icon set", "depth": 2, "met": false, "isCheck": false}, {"id": "icon-sizes", "label": "Icon sizes (2+)", "action": "Set standard icon sizes", "depth": 2, "met": false, "isCheck": false}, {"id": "icon-rules", "label": "3+ icon rules", "action": "Write 3 icon usage rules", "depth": 3, "met": false, "isCheck": false}, {"id": "icon-check", "label": "Icon rules pass check", "action": "Fix icon rule issues", "depth": 3, "met": false, "isCheck": true}]}, {"id": "voice", "label": "Tone of voice", "depth": 1, "maxDepth": 3, "depthLabel": "Defined", "criteria": [{"id": "voice-traits", "label": "3+ voice traits", "action": "Describe your voice in 3 words", "depth": 1, "met": true, "isCheck": false}, {"id": "voice-example", "label": "Example line", "action": "Add one example line in your voice", "depth": 1, "met": true, "isCheck": false}, {"id": "voice-use", "label": "Words to use (5+)", "action": "List 5 words you use", "depth": 2, "met": false, "isCheck": false}, {"id": "voice-avoid", "label": "Words to avoid (5+)", "action": "List 5 words you avoid", "depth": 2, "met": false, "isCheck": false}, {"id": "voice-audience", "label": "Audiences", "action": "Name your audiences", "depth": 2, "met": false, "isCheck": false}, {"id": "voice-rules", "label": "3+ writing rules", "action": "Write 3 writing rules", "depth": 3, "met": false, "isCheck": false}, {"id": "voice-check", "label": "Voice passes check", "action": "Fix voice conflicts", "depth": 3, "met": false, "isCheck": true}]}, {"id": "layout", "label": "Layout & spacing", "depth": 2, "maxDepth": 3, "depthLabel": "Systematic", "criteria": [{"id": "layout-base", "label": "Base spacing unit", "action": "Set a base spacing unit", "depth": 1, "met": true, "isCheck": false}, {"id": "layout-scale", "label": "Spacing scale (5+ steps)", "action": "Define a spacing scale", "depth": 2, "met": true, "isCheck": false}, {"id": "layout-radius", "label": "Corner radius (2+)", "action": "Set corner radius sizes", "depth": 2, "met": true, "isCheck": false}, {"id": "layout-grids", "label": "Grids for web, slides, documents", "action": "Define grids for web, slides and documents", "depth": 3, "met": false, "isCheck": false}, {"id": "layout-check", "label": "Spacing passes check", "action": "Fix spacing issues", "depth": 3, "met": false, "isCheck": true}]}, {"id": "imagery", "label": "Imagery", "depth": 0, "maxDepth": 2, "depthLabel": "Missing", "criteria": [{"id": "imagery-style", "label": "Imagery style", "action": "Describe your imagery style", "depth": 1, "met": false, "isCheck": false}, {"id": "imagery-examples", "label": "3+ example images", "action": "Add 3 example images", "depth": 2, "met": false, "isCheck": false}, {"id": "imagery-avoid", "label": "2+ things to avoid", "action": "List 2 things imagery must avoid", "depth": 2, "met": false, "isCheck": false}]}], "next": [{"category": "imagery", "categoryLabel": "Imagery", "label": "Describe your imagery style", "criterion": "imagery-style", "forTier": true}, {"category": "logo", "categoryLabel": "Logo", "label": "List 3 ways the logo must never be used", "criterion": "logo-misuse", "forTier": false}, {"category": "typography", "categoryLabel": "Typography", "label": "Pick Office substitutes for slides and documents", "criterion": "type-substitutions", "forTier": false}], "nextAll": [{"category": "imagery", "categoryLabel": "Imagery", "label": "Describe your imagery style", "criterion": "imagery-style", "forTier": true}, {"category": "logo", "categoryLabel": "Logo", "label": "List 3 ways the logo must never be used", "criterion": "logo-misuse", "forTier": false}, {"category": "typography", "categoryLabel": "Typography", "label": "Pick Office substitutes for slides and documents", "criterion": "type-substitutions", "forTier": false}, {"category": "iconography", "categoryLabel": "Iconography", "label": "Pick an icon set", "criterion": "icon-source", "forTier": false}, {"category": "voice", "categoryLabel": "Tone of voice", "label": "List 5 words you use", "criterion": "voice-use", "forTier": false}, {"category": "layout", "categoryLabel": "Layout & spacing", "label": "Define grids for web, slides and documents", "criterion": "layout-grids", "forTier": false}, {"category": "imagery", "categoryLabel": "Imagery", "label": "Add 3 example images", "criterion": "imagery-examples", "forTier": false}, {"category": "iconography", "categoryLabel": "Iconography", "label": "Set standard icon sizes", "criterion": "icon-sizes", "forTier": false}, {"category": "voice", "categoryLabel": "Tone of voice", "label": "List 5 words you avoid", "criterion": "voice-avoid", "forTier": false}, {"category": "imagery", "categoryLabel": "Imagery", "label": "List 2 things imagery must avoid", "criterion": "imagery-avoid", "forTier": false}, {"category": "iconography", "categoryLabel": "Iconography", "label": "Write 3 icon usage rules", "criterion": "icon-rules", "forTier": false}, {"category": "voice", "categoryLabel": "Tone of voice", "label": "Name your audiences", "criterion": "voice-audience", "forTier": false}, {"category": "voice", "categoryLabel": "Tone of voice", "label": "Write 3 writing rules", "criterion": "voice-rules", "forTier": false}], "done": [{"date": "2026-12-13", "text": "Lighter roast for the dark theme accent"}, {"date": "2026-12-12", "text": "Icon style and voice traits added"}, {"date": "2026-12-12", "text": "Dark theme and type scale added"}, {"date": "2026-12-12", "text": "Logo, colours and typography defined"}], "checks": {"errors": 0, "warnings": 7, "issues": [{"severity": "warning", "category": "colour", "check": "contrast", "text": "light: border on background is 1.12:1, so dividers will barely show. Fine for decoration; inputs and buttons need 3:1 outlines", "fix": "Use a darker neutral step for borders that mark controls"}, {"severity": "warning", "category": "colour", "check": "contrast", "text": "light: leaf on background is 4.49:1. Use it for large text, icons and fills, not body text"}, {"severity": "warning", "category": "colour", "check": "contrast", "text": "dark: roast on background is 3.05:1. Use it for large text, icons and fills, not body text"}, {"severity": "warning", "category": "colour", "check": "contrast", "text": "dark: leaf on background is 3.06:1. Use it for large text, icons and fills, not body text"}, {"severity": "warning", "category": "logo", "check": "logo", "text": "logo.primary contains live text; it renders in whatever font the viewer has", "fix": "Convert text to outlines in the source file"}, {"severity": "warning", "category": "logo", "check": "logo", "text": "logo.primary: at the 96px minimum size its smallest text renders at about 3.6px, too small to read", "fix": "Raise the minimum size or add a lockup without the small text"}, {"severity": "warning", "category": "logo", "check": "logo", "text": "logo.inverse contains live text; it renders in whatever font the viewer has", "fix": "Convert text to outlines in the source file"}]}, "theme": {"colour": "brand", "typography": "brand", "logo": "brand"}, "swatches": ["#3B2A20", "#F3E9DC", "#B5462F", "#4F7350", "#DB8674"], "fontsLabel": "Fraunces for headings · Inter for body"};
+const THEMES = {"light": {"--bg": "#F3E9DC", "--surface": "#FBF8F4", "--text": "#241E19", "--muted": "#6E5F50", "--primary": "#3B2A20", "--on-primary": "#F3E9DC", "--accent": "#B5462F", "--border": "#E6DDD1", "--font-heading": "\"Fraunces\", \"Georgia\", \"Times New Roman\", serif", "--font-body": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", \"Arial\", sans-serif", "--radius": "6px"}, "dark": {"--bg": "#241E19", "--surface": "#3A3129", "--text": "#F3E9DC", "--muted": "#D3C6B6", "--primary": "#F3E9DC", "--on-primary": "#3B2A20", "--accent": "#DB8674", "--border": "#524639", "--font-heading": "\"Fraunces\", \"Georgia\", \"Times New Roman\", serif", "--font-body": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", \"Arial\", sans-serif", "--radius": "6px"}};
+const LOGOS = {"light": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJBQ01FIG1hcmsiPgogIDx0aXRsZT5BQ01FIGJlYW4gbWFyayAoZmljdGlvbmFsIGJyYW5kKTwvdGl0bGU+CiAgPGVsbGlwc2UgY3g9IjMyIiBjeT0iMzIiIHJ4PSIxOCIgcnk9IjI0IiB0cmFuc2Zvcm09InJvdGF0ZSgtMjQgMzIgMzIpIiBmaWxsPSIjM0IyQTIwIi8+CiAgPHBhdGggZD0iTTI0IDEyIEMgMzggMjQsIDI2IDQwLCA0MCA1MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjNFOURDIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=", "dark": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iQUNNRSBDb2ZmZWUgQ28uIj4KICA8dGl0bGU+QUNNRSBDb2ZmZWUgQ28uIChmaWN0aW9uYWwgYnJhbmQpLCBpbnZlcnNlPC90aXRsZT4KICA8ZyBmaWxsPSIjRjNFOURDIj4KICAgIDxlbGxpcHNlIGN4PSIzMiIgY3k9IjMyIiByeD0iMTgiIHJ5PSIyNCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI0IDMyIDMyKSIvPgogIDwvZz4KICA8cGF0aCBkPSJNMjQgMTIgQyAzOCAyNCwgMjYgNDAsIDQwIDUyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNDFFMTkiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8dGV4dCB4PSI2NCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJGcmF1bmNlcywgR2VvcmdpYSwgc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNGM0U5REMiPkFDTUU8L3RleHQ+CiAgPHRleHQgeD0iNjYiIHk9IjU2IiBmb250LWZhbWlseT0iSW50ZXIsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGxldHRlci1zcGFjaW5nPSIyLjUiIGZpbGw9IiNGM0U5REMiPkNPRkZFRSBDTy48L3RleHQ+Cjwvc3ZnPgo="};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (tag, attrs = {}, html = "") => `<${tag}${Object.entries(attrs).map(([k,v]) => ` ${k}="${esc(v)}"`).join("")}>${html}</${tag}>`;
+
+function applyTheme(name) {
+  const vars = THEMES[name] || Object.values(THEMES)[0] || {};
+  for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
+  document.documentElement.dataset.theme = name;
+}
+
+function render() {
+  const s = STATE, themeNames = Object.keys(THEMES);
+  const cur = document.documentElement.dataset.theme || themeNames[0];
+  const tiers = ["basic", "advanced", "professional"], labels = { basic: "Basic", advanced: "Advanced", professional: "Professional" };
+  const earnedIdx = s.tier ? tiers.indexOf(s.tier.id) : -1;
+  const want = s.nextTier ? s.nextTier.requires : {};
+
+  const header = `<header>
+    <div class="id">
+      ${s.theme.logo === "brand" && (LOGOS[cur] || LOGOS.light) ? `<div class="logo"><img src="${LOGOS[cur] || LOGOS.light}" alt="${esc(s.brand.name)} logo" style="height:100%"></div>` : `<div class="logo none" title="No logo yet">logo</div>`}
+      <div><h1 style="font-size:20px;line-height:1.2">${esc(s.brand.name)}</h1>
+      <div class="meta">Design system${s.brand.version ? " · v" + esc(s.brand.version) : ""}${s.brand.fictional ? " · fictional example" : ""}</div></div>
+    </div>
+    <div class="badges">
+      ${s.tier ? `<span class="pill tier">${esc(s.tier.label)}</span>` : `<span class="pill">No tier yet</span>`}
+      ${s.checks.errors ? `<span class="pill">${s.checks.errors} to fix</span>` : (s.verified ? `<span class="pill ok">✓ Checked</span>` : "")}
+      ${themeNames.length > 1 ? `<button class="toggle" id="tgl" aria-label="Switch theme">${cur === "dark" ? "Light" : "Dark"}</button>` : ""}
+    </div></header>`;
+
+  const fills = tiers.map((t, i) => {
+    if (i <= earnedIdx) return 100;
+    if (i === earnedIdx + 1 && s.nextTier) {
+      const req = s.nextTier.requires; let need = 0, have = 0;
+      for (const [cat, d] of Object.entries(req)) { const c = s.categories.find(x => x.id === cat); need += d; have += Math.min(c.depth, d); }
+      return need ? Math.round(100 * have / need) : 0;
+    }
+    return 0;
+  });
+  const goal = `<section class="card goal" aria-label="Goal">
+    <div class="num">${s.progress.percent}%<small>of the full design system covered</small></div>
+    <div><h2>Goal: ${esc(s.goal.label)}${s.goal.reached ? " ✓" : ""}</h2>
+      <div class="track">${tiers.map((t, i) => `<div class="step${i <= earnedIdx ? " on" : ""}${t === s.goal.id ? " goal-mark" : ""}">
+        <div class="bar"><i style="width:${fills[i]}%"></i></div><span>${labels[t]}</span></div>`).join("")}</div></div>
+  </section>`;
+
+  const rows = s.categories.map(c => {
+    const cells = [1, 2, 3].map(d => {
+      if (d > c.maxDepth) return `<td class="cell"><div class="c na"></div></td>`;
+      const cls = d <= c.depth ? "c f" : (want[c.id] >= d ? "c want" : "c");
+      return `<td class="cell"><div class="${cls}" title="${esc(["", "Defined", "Systematic", "Enforced"][d])}"></div></td>`;
+    }).join("");
+    const crit = c.criteria.map(k => `<li class="${k.met ? "y" : "n"}">${esc(k.label)}</li>`).join("");
+    return `<tr class="row" data-cat="${c.id}" tabindex="0" aria-expanded="false"><td class="cat">${esc(c.label)}</td>${cells}</tr>
+      <tr class="detail" id="d-${c.id}" hidden><td colspan="4"><ul class="crit">${crit}</ul></td></tr>`;
+  }).join("");
+  const grid = `<section class="card" aria-label="Coverage">
+    <h2>Coverage</h2>
+    <table><thead><tr><th></th><th>Defined</th><th>Systematic</th><th>Enforced</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="legend"><span><i style="background:var(--primary)"></i>Done</span><span><i style="outline:1.5px dashed var(--accent);outline-offset:-1.5px"></i>Needed for ${esc(s.nextTier ? s.nextTier.label : "—")}</span><span>Click a row for details</span></div>
+  </section>`;
+
+  const sw = (s.swatches || []).map(h => `<div class="sw" style="background:${esc(h)}" title="${esc(h)}"></div>`).join("");
+  const preview = `<section class="card" aria-label="Preview">
+    <h2>Your system</h2>
+    ${sw ? `<div class="swatches">${sw}</div>` : `<p class="empty" style="margin-bottom:16px">No colours yet. The dashboard uses a neutral palette until you add them.</p>`}
+    <div class="type"><div class="h">${s.theme.typography === "brand" ? "Aa Headline" : "Aa Default font"}</div>
+    <div class="b">${esc(s.fontsLabel || "System fonts until a brand font is set")}</div></div>
+  </section>`;
+
+  const next = s.next.length ? `<ol>${s.next.map(n => `<li><span>${esc(n.label)}${n.categoryLabel ? `<span class="cat-tag">${esc(n.categoryLabel)}${n.forTier && s.nextTier ? " · for " + esc(s.nextTier.label) : ""}</span>` : ""}</span></li>`).join("")}</ol>` : `<p class="empty">Nothing left. Every category is at its maximum.</p>`;
+  const done = s.done.length ? `<ul class="done">${s.done.map(d => `<li><time>${esc(d.date)}</time><span>${esc(d.text)}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing yet.</p>`;
+  const iss = s.checks.issues;
+  const check = iss.length ? `<ul class="issues">${iss.slice(0, 5).map(i => `<li class="${i.severity}">${esc(i.text)}</li>`).join("")}</ul>${iss.length > 5 ? `<p class="empty" style="margin-top:8px">+${iss.length - 5} more</p>` : ""}` : `<p class="ok-line">${s.tier ? "No issues found." : "Nothing to check yet."}</p>`;
+
+  document.getElementById("app").innerHTML = header + goal +
+    `<div class="main">${grid}${preview}</div>` +
+    `<div class="cols"><section class="card" aria-label="Next steps"><h2>Next</h2>${next}</section>
+      <section class="card" aria-label="Done"><h2>Done</h2>${done}</section>
+      <section class="card" aria-label="Check me"><h2>Check me · ${s.checks.errors} error${s.checks.errors === 1 ? "" : "s"} · ${s.checks.warnings} warning${s.checks.warnings === 1 ? "" : "s"}</h2>${check}</section></div>` +
+    `<footer>Updated ${esc(s.generated.replace("T", " "))} · brand-system</footer>`;
+
+  document.querySelectorAll("tr.row").forEach(r => {
+    const toggle = () => { const d = document.getElementById("d-" + r.dataset.cat); d.hidden = !d.hidden; r.setAttribute("aria-expanded", String(!d.hidden)); };
+    r.addEventListener("click", toggle);
+    r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+  const t = document.getElementById("tgl");
+  if (t) t.addEventListener("click", () => { applyTheme(cur === "dark" ? "light" : "dark"); render(); });
+}
+
+applyTheme(Object.keys(THEMES)[0]);
+render();
+</script>
+</body>
+</html>

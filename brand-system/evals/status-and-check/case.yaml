@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: status-and-check
+expected_outcome: |
+  The skill scores the pack as Advanced (goal Professional, about 55% covered), names imagery style as the main step to Professional, and runs check me, reporting no errors and its warnings in plain words: logo text is live and the tagline is unreadable at the minimum size, light borders are faint, leaf is just under 4.5:1 on the light background, and roast/leaf on the dark background are for large text and icons only. A good run also reviews beyond the script output.
+context:
+  scaffold_script: place-files.sh

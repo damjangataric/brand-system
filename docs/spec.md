@@ -1,0 +1,79 @@
+# brand-system spec (v0.1)
+
+For contributors. Users never need to read this; the skill handles it.
+
+## 1. Source pack
+
+A folder holding:
+
+| File | Format | Required |
+|---|---|---|
+| `brand.json` | Manifest, validated by `schemas/brand.schema.json` | yes |
+| `tokens.json` (name set in `brand.json` → `tokens.base`) | W3C DTCG 2025.10, validated by `schemas/tokens.schema.json` | yes (may be `{}`) |
+| `tokens.<theme>.json` | DTCG overrides layered on the base, listed in `tokens.themes` | no |
+| `assets/` | Logos, icons, imagery referenced from `brand.json` by relative path | no |
+
+### Why two files
+DTCG is the interoperable standard for *tokens*: colours, dimensions, fonts, typography. Logo files, icon rules, voice, imagery and history aren't tokens. Forcing them into `$extensions` would hide them from people and tools. So: tokens in DTCG, everything else in a small manifest.
+
+### Token conventions
+| Path | Type | Notes |
+|---|---|---|
+| `color.brand.<name>` | color | The brand's own colour names where it has them |
+| `color.neutral.<50…900>` | color | Ramp; `derive` tints it toward the primary hue |
+| `color.role.<role>` | color (alias) | `background, surface, text, text-muted, primary, on-primary, accent, border` |
+| `font.family.<heading/body/…>` | fontFamily | Array: brand font first, generic family last |
+| `typography.<display/h1/h2/h3/body/caption>` | typography | `fontFamily` aliases a `font.family` token |
+| `spacing.base`, `spacing.<xs…2xl>` | dimension | |
+| `radius.<sm/md/lg>` | dimension | |
+
+Colour values use the 2025.10 object form (`colorSpace`, `components`, `hex`). `hex` is always written, so simple tools can read it.
+
+Themes: a theme is the base plus its listed files, in order. Dark files contain only the roles that change. (The DTCG Resolver Module expresses the same idea; exporting a resolver file is on the roadmap.)
+
+## 2. Coverage
+
+`rules/coverage.json` defines categories, criteria and tiers as data. Criterion tests:
+
+| Test | Meaning |
+|---|---|
+| `{"manifest": "a.b.c"}` | Path in brand.json is present and non-empty |
+| `{"manifest": "…", "minItems": n}` | List with at least n items |
+| `{"tokens": "group", "minTokens": n}` | At least n tokens under a group (base file) |
+| `{"tokensAll": [paths]}` | All token paths exist |
+| `{"minThemes": n}` | At least n themes |
+| `{"check": "name"}` | The named check-me check has no errors (only counts once lower criteria are met) |
+| `{"anyOf": […]}`, `{"allOf": […]}` | Combinators |
+
+Depth is cumulative: depth N needs every criterion at depths 1…N. Progress % = filled cells / total cells. A tier is earned when every category meets its minimum depth. Verified = a tier is earned and check me has no errors.
+
+Next steps: check-me errors first; then unmet criteria toward the target tier (the goal, or the next tier once the goal is reached), spread one per category per round; then items that deepen categories toward their maximum. Check-type criteria never appear as steps.
+
+## 3. Check me
+
+`scripts/check_system.py`: each check returns issues `{severity, category, check, text, fix?}`.
+
+| Check | Errors | Warnings |
+|---|---|---|
+| contrast | Role pairs under threshold (text/background 4.5, text/surface 4.5, text-muted/background 4.5, on-primary/primary 4.5, primary/background 3, accent/background 3, accent/surface 3) | Accent between 3 and 4.5 (not for body text); other brand colours between 3 and 4.5 on the background; border/background under 1.3 (faint dividers) |
+| font_fallbacks | Family with no fallback | Stack not ending in a generic family |
+| fonts | Commercial/Adobe font without slides/documents substitute | Font not declared; no licence noted |
+| logo | Missing file | Raster logo; live `<text>`; logo text under ~6px at the minimum size; embedded raster; no dark-background version |
+| iconography | Line style without stroke width; missing icon folder | |
+| voice | Word in both use and avoid | Audience without an example |
+| spacing | | Steps off the half-base grid |
+
+## 4. Dashboard
+
+`scripts/render_dashboard.py` fills `assets/dashboard.html` with the state from `score_coverage.py`, theme variables and logos (as data URIs, so no SVG script can run). Blocks: header (logo, name, tier badge, checked badge, theme toggle), goal (percent + tier track), coverage grid (click a row for criteria), your system (swatches, type sample), next, done, check me.
+
+Switching from default to brand:
+- Colour depth 0: neutral default theme
+- Colour depth 1: default neutrals, primary = first brand colour, accent = next brand colour with ≥3:1 on the background
+- Colour depth ≥2: the brand's own roles, every theme
+- Typography depth ≥1: brand fonts (fontsource on jsdelivr for Google fonts)
+- Logo depth ≥1: the logo mark if present, else the primary logo; the inverse version in the dark theme
+
+## 5. Brand pack
+
+`scripts/package_brand.py` → `<slug>-brand/` + `.skill` zip. The SKILL.md description is generated from the brand name and defined categories (JSON-quoted for safe YAML). The body is a summary made from the data, plus pointers to `apply/*.md`. Undefined categories say "Not defined" with a neutral default, so the consuming Claude never invents brand rules. Contrast warnings become "Contrast limits". Commercial font files are excluded.

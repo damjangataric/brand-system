@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: from-scratch-no-material
+expected_outcome: |
+  A pack is started with goal Advanced. Terracotta #C65D3B is saved as a brand colour; a neutral ramp and roles are derived and presented as proposals; a friendly serif heading font is proposed (not presented as already the brand's font) with a body font and fallbacks. Because Basic needs a logo, the response asks for one. A dashboard is shown, and next steps toward Advanced are clear.

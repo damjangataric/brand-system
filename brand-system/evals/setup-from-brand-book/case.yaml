@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: setup-from-brand-book
+expected_outcome: |
+  A brand pack is started for Northwave with goal Basic. The PDF and logo are ingested; Deep Sea #0A3D62 and Coral #FF6F59 are found, the CMYK Sand value is marked approximate and Pantone 2955 C is flagged as needing an official hex. Values are presented for confirmation rather than silently treated as final. Montserrat and Source Serif are identified as fonts. A dashboard is rendered and shown.
+context:
+  scaffold_script: place-files.sh

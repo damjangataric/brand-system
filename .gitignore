@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+dist/
+*-workspace/
+state.json
+.DS_Store
+brand-system/evals/results/

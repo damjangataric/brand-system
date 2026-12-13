@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: apply-brand-pack-landing-page
+expected_outcome: |
+  Run with the generated acme-brand skill installed (not brand-system). The page uses only ACME colours, Fraunces for headings and Inter for body with fallbacks, body text in the text role on the background role, the official logo file rather than a redrawn one, and ACME's warm, plain-spoken voice. The baseline gets the raw brand files (brand.json, tokens) instead of the skill, to measure what packaging adds over raw tokens.

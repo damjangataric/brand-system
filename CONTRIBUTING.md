@@ -1,0 +1,26 @@
+# Contributing
+
+Thanks for helping. A few things keep the project easy to use and easy to review.
+
+## Principles
+- **The user decides.** Scripts may propose (derive, extract) but never save brand facts without the skill asking first. Keep it that way.
+- **Standard library first.** Core scripts use only the Python standard library. Optional dependencies (`jsonschema`, `Pillow`, `pypdf`) must degrade gracefully.
+- **Data over code.** Coverage criteria and tiers live in `brand-system/rules/coverage.json`. Prefer changing data to changing the scorer.
+- **Small SKILL.md.** Detail goes in `references/`, loaded only when needed.
+
+## Before a pull request
+```bash
+cd brand-system
+python scripts/validate_brand.py ../examples/acme
+python scripts/check_system.py ../examples/acme        # expect 0 errors, 7 warnings
+python scripts/score_coverage.py ../examples/acme -o /tmp/state.json   # expect Advanced, 55%
+python scripts/package_brand.py ../examples/acme -o /tmp/dist
+```
+If you change behaviour, update `docs/spec.md` and, where it applies, a test case in `brand-system/evals/`.
+
+## Test cases
+`brand-system/evals/` uses the `claude plugin eval` layout. With Claude Code you can run them from `brand-system/`:
+`claude plugin eval . --allow-tools Write,Edit,Bash --scaffold`. These are real model runs and cost tokens.
+
+## Example brands
+Only fictional brands in `examples/`. Never add a real company's logo, colours or guidelines.

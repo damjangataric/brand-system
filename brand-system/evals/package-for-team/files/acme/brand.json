@@ -1,0 +1,108 @@
+{
+  "$schema": "../../brand-system/schemas/brand.schema.json",
+  "schemaVersion": "0.1",
+  "brand": {
+    "name": "ACME Coffee Co.",
+    "slug": "acme",
+    "version": "0.3.1",
+    "owner": "Brand team",
+    "updated": "2026-12-13",
+    "fictional": true,
+    "goalTier": "professional"
+  },
+  "tokens": {
+    "base": "tokens.json",
+    "themes": {
+      "light": [],
+      "dark": [
+        "tokens.dark.json"
+      ]
+    },
+    "defaultTheme": "light"
+  },
+  "logo": {
+    "primary": {
+      "file": "assets/logo-primary.svg",
+      "background": "light"
+    },
+    "inverse": {
+      "file": "assets/logo-inverse.svg",
+      "background": "dark"
+    },
+    "mark": {
+      "file": "assets/logo-mark.svg",
+      "background": "light"
+    },
+    "minSize": {
+      "value": 96,
+      "unit": "px",
+      "appliesTo": "primary"
+    },
+    "clearSpace": "Height of the bean mark on all sides"
+  },
+  "typography": {
+    "fonts": [
+      {
+        "family": "Fraunces",
+        "role": "heading",
+        "source": "google-fonts",
+        "license": "OFL-1.1",
+        "url": "https://fonts.google.com/specimen/Fraunces"
+      },
+      {
+        "family": "Inter",
+        "role": "body",
+        "source": "google-fonts",
+        "license": "OFL-1.1",
+        "url": "https://fonts.google.com/specimen/Inter"
+      }
+    ]
+  },
+  "iconography": {
+    "style": "line",
+    "strokeWidth": {
+      "value": 1.5,
+      "unit": "px"
+    }
+  },
+  "voice": {
+    "traits": [
+      "warm",
+      "plain-spoken",
+      "curious"
+    ],
+    "examples": [
+      {
+        "text": "Roasted on Tuesday. In your cup by Friday.",
+        "note": "Short, concrete, no superlatives."
+      }
+    ]
+  },
+  "layout": {},
+  "imagery": {},
+  "sources": [
+    {
+      "type": "manual",
+      "date": "2026-12-12",
+      "note": "Written as the example brand for brand-system."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "Logo, colours and typography defined"
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Dark theme and type scale added"
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Icon style and voice traits added"
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Lighter roast for the dark theme accent"
+    }
+  ]
+}

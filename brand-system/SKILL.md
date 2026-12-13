@@ -1,0 +1,110 @@
+---
+name: brand-system
+description: Build, upgrade and check a brand's design system (logo, colours, typography, iconography, tone of voice, layout, imagery) so everything made with Claude comes out on-brand. Shows a coverage dashboard with what is defined, what is next and the tier reached (Basic, Advanced or Professional), and packages the result as a shareable brand skill for individuals or whole teams. Use this whenever someone wants to set up or improve brand guidelines, a design system, brand kit, style guide, visual identity or brand tokens for AI work, uploads brand guidelines, logos, templates or examples to capture their brand, asks how complete their brand is, or wants to check their design system, even if they never say design system.
+---
+
+# Brand System
+
+Helps a brand owner capture their visual and verbal identity once, in phases, so that every output made with Claude (docs, decks, pages, charts, images, video) uses the right logo, colours, fonts and voice.
+
+**What it does:** builds and maintains the design system, shows progress on a dashboard, checks the system for gaps, and packages it as a `<brand>-brand` skill.
+**What it doesn't do:** make the brand's artifacts. Once the brand skill is installed, Claude makes those as usual, and the brand skill tells it how to apply the system.
+
+## How the pieces fit
+
+```
+source pack (working folder)          brand-system scripts              shareable output
+  brand.json   manifest: logo,  ──►  validate · score · check   ──►  <slug>-brand/      (skill folder)
+  tokens.json  colours, fonts,       render_dashboard                 <slug>-brand.skill (zip to install)
+  tokens.dark.json  …                package_brand
+  assets/      logos, images
+```
+
+- **brand.json**: everything that isn't a design token (logo files and rules, font sources, icons, voice, imagery, layout grids, history).
+- **tokens.json**: design tokens in the W3C DTCG 2025.10 format (colours, fonts, type scale, spacing, radius); dark-theme overrides go in **tokens.dark.json**. DTCG files open in Figma Tokens Studio, Style Dictionary and other tools.
+- Edit with `scripts/brand_edit.py` rather than by hand. It writes valid tokens and re-validates after every change.
+
+All scripts are in `scripts/` and need Python 3.8+. `jsonschema` is optional (schema checks), `Pillow` and `pypdf` are only needed for ingesting images and PDFs.
+
+## The coverage model
+
+Seven categories, each filled to a depth: **0 Missing · 1 Defined · 2 Systematic · 3 Enforced** (imagery stops at 2). Depth is cumulative. The criteria live in `rules/coverage.json`.
+
+| Tier | Requires |
+|---|---|
+| Basic | Logo, Colour and Typography Defined |
+| Advanced | Basic + Colour and Typography Systematic + Layout Defined |
+| Professional | Advanced + Logo and Layout Systematic + Iconography, Tone of voice and Imagery Defined |
+
+"Checked" (✓) means check me found no errors. The coverage % is the share of the whole grid that's filled (20 cells), not progress toward the goal tier. Say "55% of the full system", never "55% of the way to Professional". Typography is in Basic on purpose: every output contains text, so a brand without a font is off-brand from the first word.
+
+## Modes
+
+Work out the mode from the request and from whether a source pack already exists (a folder with `brand.json`; also look for one the user uploads as a zip).
+
+| Mode | When | Do |
+|---|---|---|
+| **Set up** | No pack yet | Steps 1–5 below |
+| **Upgrade** | A pack exists; user wants more coverage | Score it, show the dashboard, work through `next` |
+| **Status** | "How complete is my brand?" | Score, render dashboard, summarise in one or two lines |
+| **Check me** | "Check my design system" | `check_system.py`; explain each issue in plain words with its fix |
+| **Package** | Goal reached, or user asks to share or install | `package_brand.py`, then `references/sharing.md` |
+
+## Set up, step by step
+
+**1. Start the pack.** Ask the brand name and which tier they're aiming for. Describe the tiers in one line each; default to Basic, since they can upgrade any time. Then:
+```bash
+python scripts/init_brand.py <pack> --name "Acme Studio" --goal basic
+```
+Put the pack where it will survive: the user's project folder if you have one, otherwise the working directory, and deliver it as a zip at the end of the session (see "Keeping the pack").
+
+**2. Ask for material before asking questions.** "Do you have brand guidelines, a logo file, a PowerPoint or Word template, or a website I can look at?" Existing material is faster for them and more accurate than memory. If they share any, follow `references/ingest.md`: extract, confirm in one summary, save.
+
+**3. Fill the gaps, one category at a time,** in the order the dashboard's Next list gives (it follows the target tier). For each category, read its reference file and follow it:
+`references/categories/` → `logo.md`, `colour.md`, `typography.md`, `iconography.md`, `voice.md`, `layout.md`, `imagery.md`
+
+Keep each turn light: one or two questions, with a proposal they can accept ("I'd suggest 8px spacing and 8px corners. OK?"). Use a choice UI when the environment offers one. Derive what can be derived (neutral ramp, roles, dark theme, type scale) and show it for confirmation.
+
+**4. Show progress after every category.**
+```bash
+python scripts/brand_edit.py log <pack> "Colour roles and dark theme added" --bump minor
+python scripts/render_dashboard.py <pack> -o <pack>/dashboard.html
+```
+Show the dashboard the way this environment shows HTML: publish or update it as an artifact if you can, otherwise present the file (or open it in a browser in Claude Code). Reuse the same artifact on later updates instead of making new ones. The dashboard starts in a neutral theme and switches to the brand as each part gets defined (colours, then fonts, then logo). That switch is the user's visible reward, so keep chat text short and let the dashboard carry the status.
+
+**5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, package (`references/sharing.md`), deliver the `.skill` file and the source pack, and say in one line what the next tier would add.
+
+## Principles
+
+- **The user decides; you propose.** A design system becomes the source of truth for everything made with it, so a guess saved as "the brand" spreads into every output. Present derived or extracted values as proposals and save them only after a yes. Don't invent brand facts (a Pantone conversion, a "brand font" nobody named, voice traits from thin air).
+- **Defaults are fine when labelled.** If the brand has no opinion on spacing or grids, sensible defaults are a kindness. Say they're defaults.
+- **Never alter the logo** beyond what the user approves (for example a white version of a flat logo for dark backgrounds). Don't redraw or retype wordmarks.
+- **Licences matter.** Commercial and Adobe fonts are never bundled. Copy in only images the user owns or may use. Don't copy a confidential brand book into the pack; the pack needs the decisions, not the document.
+- **Keep history.** Log each meaningful change with `brand_edit.py log`. It feeds the dashboard's Done list and the version number.
+- **Stay in scope.** If the user asks for a deck or a page during setup, finish or pause the current step, then make it using the system so far. The brand pack's apply notes (`templates/brand-pack/apply/`) say how.
+
+## Check me
+
+```bash
+python scripts/check_system.py <pack>
+```
+It checks the system, not finished artifacts: contrast of every colour role in every theme (WCAG AA), fallbacks and licences for fonts, logo files (missing, raster, live text), icon rules, voice word lists, and the spacing grid. Errors block the Enforced depth. Warnings are advice; contrast warnings are carried into the brand pack as usage limits. **The script is a floor, not a ceiling.** After running it, look at the pack yourself for what scripts can't judge: whether the logo still reads at its minimum size, which brand colours people will be tempted to use as text, gaps a user of this brand would hit first, and rules that contradict each other. Add what you find to the reply. Explain issues in plain words, for example "Your accent orange is too light to use for text on the dark background. It's fine for icons and buttons with large text."
+
+## Keeping the pack
+
+In environments without a persistent project folder, the pack only exists for this session. At the end of each working session, zip the source pack (`brand.json`, token files, `assets/`) and deliver it alongside any `.skill` file, and tell the user to bring it back to continue. When they do, unzip it and resume in Upgrade mode.
+
+## Scripts
+
+| Script | Use |
+|---|---|
+| `init_brand.py <pack> --name … --goal …` | Start an empty pack |
+| `brand_edit.py <command> <pack> …` | All edits: `color`, `derive`, `font`, `scale`, `spacing`, `radius`, `logo`, `set`, `add`, `log` (run with `-h` for details) |
+| `ingest.py <files…> -o candidates.json` | Extract candidate colours, fonts, logos and voice lines from uploads |
+| `validate_brand.py <pack>` | Schema, file and alias validation |
+| `check_system.py <pack>` | Check me |
+| `score_coverage.py <pack>` | Coverage grid, tier and next steps (writes state.json) |
+| `render_dashboard.py <pack>` | Self-contained dashboard HTML |
+| `package_brand.py <pack> -o dist/` | Build the `<slug>-brand` skill folder and `.skill` zip |
+
+`examples/acme/` in the repository is a complete fictional pack at the Advanced tier, to look at or test with.
