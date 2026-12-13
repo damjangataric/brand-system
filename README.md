@@ -1,18 +1,27 @@
 # brand-system
 
-**A Claude skill that helps you build your brand's design system in phases, shows how complete it is, and makes everything made with Claude come out on-brand.**
+**A Claude skill that builds your brand's design system with you, safely and in phases: it captures what you have, proposes what's missing without ever redrawing your logo, checks the result, and shows how complete it is.**
 
 ![The dashboard switching from a neutral default to each brand as it gets defined](docs/images/dashboard-flip.gif)
 
-> See how complete your brand is, build it in phases, and have every Claude output (deck, doc, page, chart) come out on-brand.
+> Your brand, as structured data Claude can use: confirmed by you, checked, and shareable with your team.
 
 ---
 
 ## Why
 
-Claude can make decks, documents, web pages, charts, images and video. Without your brand it makes them in *a* style, not *yours*: a near-miss colour, a default font, a logo rebuilt from memory, a voice that sounds like everyone else.
+Claude can make decks, documents, web pages, charts and images. Give it well-structured brand data (exact colours with roles, fonts with fallbacks, the right logo for each background) and it uses it well. Give it a PDF or nothing, and you get near-misses: a colour that's almost right, a default font, a logo rebuilt from memory.
 
-Most brands do have guidelines. They're usually a PDF made for designers, and they're often incomplete: a logo and two colours, no rules for dark backgrounds, no fallback fonts, no tone of voice. brand-system turns what you have into a structured system Claude can actually use, shows you what's missing, and helps you fill it in when you're ready.
+Most brands don't have that data. They have a PDF made for designers, often incomplete: a logo and two colours, no dark version, no fallback fonts, no tone of voice. And when an AI fills the gaps on its own, it guesses, and sometimes it quietly redesigns. In our tests, Claude without this skill thickened a logo's wave, turned its circle into a ring and dropped a letter from the favicon, then presented the results as final.
+
+brand-system builds that data with you, **safely**:
+
+- **You confirm; it proposes.** Extracted and generated values wait in a draft until you say yes. The dashboard and every new session remind you what's waiting and what accepting it unlocks.
+- **It never redraws your logo.** It recolours flat logos, assembles lockups only from your own symbol and wordmark files, and makes favicons from your symbol, all as proposals.
+- **It checks itself.** Contrast in light and dark, fonts and licences, logo legibility at minimum size, background readability.
+- **It shows the gaps.** A coverage grid and tiers (Basic, Advanced, Professional) let you build in phases.
+
+The result is packaged as a brand skill your whole team can install.
 
 ## What it does
 
@@ -25,7 +34,7 @@ Most brands do have guidelines. They're usually a PDF made for designers, and th
 | **Completes** | Proposes what's missing: single-colour and negative logos, vertical lockups (only from your symbol and wordmark), a favicon set, light and dark themes, subtle brand backgrounds. Proposals wait in a draft until you say yes, and the dashboard reminds you what accepting them unlocks |
 | **Packages** | Builds a `<brand>-brand` skill with your tokens, logos, CSS variables and short apply notes for each output type. Install it for yourself or share it with your team |
 
-It builds the system. It doesn't make your artifacts: once the brand skill is installed, Claude makes them as usual, on-brand.
+It builds the system. It doesn't make your artifacts: once the brand skill is installed, Claude makes them as usual, with your brand data at hand.
 
 ## Coverage and tiers
 
@@ -50,7 +59,7 @@ Typography is in Basic on purpose: every output contains text, so a brand withou
 
 ## Install
 
-**Claude apps:** download `brand-system.skill` from the [latest release](../../releases) and add it as a skill, where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation.
+**Claude apps:** download this repository (Code → Download ZIP), zip the inner `brand-system/` folder on its own, and add that zip as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation.
 
 **Claude Code:**
 ```bash
@@ -59,7 +68,7 @@ cp -r brand-system/brand-system ~/.claude/skills/          # personal
 # or: cp -r brand-system/brand-system .claude/skills/      # this project only
 ```
 
-Requirements: Python 3.8+ (Claude's code environment has it). Optional: `jsonschema` (stricter validation), `Pillow` and `pypdf` (reading images and PDFs).
+Requirements: Python 3.8+ (Claude's code environment has it). Optional: `jsonschema` (stricter validation), `Pillow` and `pypdf` (reading images and PDFs), `cairosvg` or `rsvg-convert` (PNG favicons and backgrounds, and more accurate logo recolouring).
 
 ## Use
 
@@ -118,6 +127,19 @@ brand-system/                 the skill (this folder is what gets installed)
 examples/acme/             fictional example brand
 docs/                         spec and images
 ```
+
+## How it was tested
+
+Two rounds of side-by-side runs (with and without the skill, on Claude Sonnet, one run each, so directional rather than statistical). The test cases are in `brand-system/evals/`.
+
+| What we tested | Result |
+|---|---|
+| Building a brand from a guidelines PDF, from scratch, or from a single logo | The skill kept proposals separate from facts, handled Pantone and CMYK honestly, and never redrew the logo. Without it, Claude presented guesses as final and, once, redesigned the logo |
+| Reviewing an existing brand ("check me") | After the round-1 fixes, the skill run caught every planted issue (7/7 vs 4/7) |
+| A returning user with an unfinished draft | The skill led with the waiting proposals and what accepting them unlocks |
+| Making a landing page and a slide deck from the brand | **A tie.** With well-structured brand files, Claude is on-brand with or without the packaged brand skill. The brand-pack deck was sturdier (theme-level colours, safe font substitutes) |
+
+The honest takeaway: the value is in building complete, confirmed, checked brand data, not in some special power of the packaged skill. Testing also found six bugs in the generators (clipped background tiles, a non-palette white, iOS icon corners, a recolour that hid detail, a crash, a wrong count); all are fixed and covered by checks.
 
 ## Honest limits
 
