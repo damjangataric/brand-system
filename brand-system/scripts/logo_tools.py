@@ -90,6 +90,41 @@ def svg_inner(svg):
 
 # ------------------------------------------------------------------ recolor
 
+def overlay_colours(svg):
+    """Colours whose shapes sit on top of another coloured shape of the logo. None if no renderer is available."""
+    import tempfile
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        return None
+    colours = sorted({full_hex(h) for _, h in COLOUR_RE.findall(svg)})
+    if len(colours) < 2:
+        return set()
+    tmp = tempfile.mkdtemp()
+    full_png = os.path.join(tmp, "full.png")
+    if not render_svg(svg, full_png, 240):
+        return None
+    full = Image.open(full_png).convert("RGBA")
+    result = set()
+    for c in colours:
+        without = COLOUR_RE.sub(lambda mt: mt.group(1) + ("none" if full_hex(mt.group(2)) == c else mt.group(2)), svg)
+        wp = os.path.join(tmp, "without.png")
+        render_svg(without, wp, 240)
+        w = Image.open(wp).convert("RGBA").resize(full.size)
+        diff = ImageChops.difference(full, w).convert("L").point(lambda v: 255 if v > 40 else 0)
+        # Where this colour is visible, is something else of the logo underneath?
+        px = diff.get_flattened_data() if hasattr(diff, "get_flattened_data") else diff.getdata()
+        mask_px = [i for i, v in enumerate(px) if v]
+        if not mask_px:
+            continue
+        a_ch = w.getchannel("A")
+        alpha = list(a_ch.get_flattened_data() if hasattr(a_ch, "get_flattened_data") else a_ch.getdata())
+        under = sum(1 for i in mask_px if alpha[i] > 200)
+        if under / len(mask_px) > 0.6:
+            result.add(c)
+    return result
+
+
 def cmd_recolor(a):
     pack = load_pack(a.pack)
     src = variant_by_id(pack, a.source) if a.source else primary_logo(pack)
@@ -109,15 +144,23 @@ def cmd_recolor(a):
         cut = light_bg
         background = "light"
     else:
-        ink = a.ink or ("#FFFFFF" if contrast("#FFFFFF", dark_bg) >= contrast(role(pack, "text", "dark", "#FFFFFF"), dark_bg)
-                        else role(pack, "text", "dark", "#FFFFFF"))
+        # Prefer a colour from the brand palette (the dark theme's text colour); pure white only if nothing passes 4.5:1.
+        candidates = [role(pack, "text", "dark", None), role(pack, "on-primary", themes[0], None)]
+        ink = a.ink or next((c for c in candidates if c and contrast(c, dark_bg) >= 4.5), "#FFFFFF")
         cut = dark_bg
         background = "dark"
-    # Light colours in the source are treated as cut-outs; everything else is ink.
+    # Colours drawn ON TOP of another part of the logo (a highlight line, a wave across a circle) become cut-outs;
+    # everything else becomes ink. Found by rendering; without a renderer, light colours are treated as cut-outs.
+    overlays = overlay_colours(svg)
     mapping = {}
     for _, h in COLOUR_RE.findall(svg):
         h = full_hex(h)
-        mapping[h] = cut if luminance(h) > 0.6 else ink
+        if overlays is None:
+            mapping[h] = cut if luminance(h) > 0.6 else ink
+        else:
+            mapping[h] = cut if h in overlays else ink
+    if overlays is None:
+        print("NOTE: no SVG renderer, so cut-outs were guessed from lightness. Check the result carefully.")
     out = COLOUR_RE.sub(lambda mt: mt.group(1) + mapping[full_hex(mt.group(2))], svg)
     if re.search(r"<(path|rect|circle|ellipse|polygon|text)\b(?![^>]*\bfill=)(?![^>]*style=\"[^\"]*fill)", out):
         # Shapes with no fill default to black: give the root a default fill so nothing stays black.
@@ -189,10 +232,13 @@ def cmd_favicon(a):
     with open(os.path.join(d, "favicon.svg"), "w", encoding="utf-8") as fh:
         fh.write(svg)
     fav = {"svg": "assets/favicon/favicon.svg", "source": src["id"]}
+    full_bleed = svg.replace(f'rx="{size * 0.22:.1f}"', 'rx="0"') if not a.no_plate else \
+        svg.replace(f'viewBox="0 0 {size} {size}">', f'viewBox="0 0 {size} {size}"><rect width="{size}" height="{size}" fill="{plate}"/>', 1)
     pngs, renderer = {}, None
     for px, name in [(16, "favicon-16.png"), (32, "favicon-32.png"), (48, "favicon-48.png"),
                      (180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")]:
-        renderer = render_svg(svg, os.path.join(d, name), px, px)
+        # iOS fills transparent pixels with black and applies its own rounding: the touch icon must be square and opaque.
+        renderer = render_svg(full_bleed if name == "apple-touch-icon.png" else svg, os.path.join(d, name), px, px)
         if not renderer:
             break
         pngs[str(px)] = f"assets/favicon/{name}"

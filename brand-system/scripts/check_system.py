@@ -184,8 +184,14 @@ def check_logo(p):
                 out.append(issue("warning", "logo", "logo",
                                  f"logo '{vid}': at the {ms['value']}px minimum size its smallest text renders at about {smallest:.1f}px, too small to read",
                                  "Raise the minimum size or use a version without the small text"))
-        # Visible on the background it's made for?
+        # Colours outside the brand palette (pure white/black are tolerated in negative/mono files)
         cols = _svg_colours(svg)
+        palette = {p.color(k, t) for t in p.themes for k in p.themes[t] if p.themes[t][k].get("$type") == "color"} if p.themes else set()
+        stray = sorted({c for c in cols if c not in palette and not (c in ("#FFFFFF", "#000000") and v.get("colour") in ("negative", "mono"))})
+        if palette and stray:
+            out.append(issue("warning", "logo", "logo", f"logo '{vid}' uses colours outside the palette: {', '.join(stray)}",
+                             "Use brand colours, or add them to the palette if they are official"))
+        # Visible on the background it's made for?
         if cols:
             bg = _theme_bg(p, v.get("background", "light"))
             best = max(contrast(c, bg) for c in cols)
@@ -201,6 +207,16 @@ def check_logo(p):
         for key, rel in [("svg", fav["svg"]), ("ico", fav.get("ico"))] + [(f"png {k}", v) for k, v in (fav.get("png") or {}).items()]:
             if rel and not os.path.exists(p.path(rel)):
                 out.append(issue("error", "logo", "logo", f"favicon {key} file is missing ({rel})"))
+        touch = (fav.get("png") or {}).get("180")
+        if touch and os.path.exists(p.path(touch)):
+            try:
+                from PIL import Image
+                im = Image.open(p.path(touch)).convert("RGBA")
+                if im.getextrema()[3][0] < 255:
+                    out.append(issue("warning", "logo", "logo", "apple-touch-icon.png has transparent pixels; iOS fills them with black",
+                                     "Re-run logo_tools.py favicon (it now renders the touch icon full-bleed)"))
+            except ImportError:
+                pass
         src = next((v for v in variants if v["id"] == fav.get("source")), None)
         if src and src.get("layout") != "symbol":
             out.append(issue("warning", "logo", "logo", f"favicon is made from '{src['id']}', not a symbol; a full logo is unreadable at 16px"))

@@ -124,6 +124,7 @@ docs/                         spec and images
 - **It checks the system, not finished files.** "Check me" audits the design system. It doesn't yet open a finished deck and flag off-brand colours.
 - **Fonts.** Commercial and Adobe fonts are never bundled. Outputs use the substitutes and fallbacks you set, and Office files show the fallback on machines without the font.
 - **Extraction is a starting point.** CMYK conversions are approximate, Pantone has no exact screen value, and colours read from images drift. Everything extracted needs your yes.
+- **Generated logo versions are proposals, not designer files.** Single-colour and negative versions are recoloured from flat SVGs; parts drawn on top of the logo become cut-outs filled with the background colour, not true transparency. Lockups are assembled only from separate symbol and wordmark files, and the proportions are a starting point. Nothing is ever redrawn.
 - **No motion identity yet.** GIF and video outputs use your colours, fonts and logo, but movement follows calm defaults.
 - **Claude doesn't generate photos.** Imagery guidance shapes how Claude chooses, describes and composes images.
 

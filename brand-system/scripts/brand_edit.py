@@ -164,6 +164,9 @@ def cmd_derive(a):
     if not brand:
         sys.exit("add at least one brand colour first (color command)")
     names = list(brand)
+    for given in (a.primary, a.accent):
+        if given and given not in brand:
+            sys.exit(f"'{given}' is not a brand colour name. Use one of: {', '.join(names)} (names, not hex values)")
     primary = a.primary or names[0]
     accent = a.accent or (names[1] if len(names) > 1 else primary)
     p_hex = hex_of(t, f"color.brand.{primary}")

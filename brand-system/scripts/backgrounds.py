@@ -65,9 +65,12 @@ def pattern(style, w, h, ink, opacity, symbol_uri=None):
             raise SystemExit("style 'symbol' needs a symbol logo variant (layout symbol)")
         step = u * 9
         size = u * 3.2
+        # One symbol in the centre of the tile, plus one centred on each corner: the four corner pieces join into
+        # whole symbols across neighbouring tiles, so the pattern is seamless (no cut-off fragments).
+        imgs = [((step - size) / 2, (step - size) / 2)] + [(cx - size / 2, cy - size / 2) for cx in (0, step) for cy in (0, step)]
+        tiles = "".join(f'<image href="{symbol_uri}" x="{x:.2f}" y="{y:.2f}" width="{size:.2f}" height="{size:.2f}"/>' for x, y in imgs)
         return (f'<defs><pattern id="p" width="{step:.2f}" height="{step:.2f}" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">'
-                f'<image href="{symbol_uri}" x="{(step - size) / 2:.2f}" y="{(step - size) / 2:.2f}" width="{size:.2f}" height="{size:.2f}"/>'
-                f'<image href="{symbol_uri}" x="{-size / 2:.2f}" y="{-size / 2:.2f}" width="{size:.2f}" height="{size:.2f}"/></pattern></defs>'
+                f'{tiles}</pattern></defs>'
                 f'<rect width="{w}" height="{h}" fill="url(#p)" opacity="{opacity}"/>')
     raise SystemExit(f"unknown style {style}")
 

@@ -64,20 +64,20 @@
         "note": "assembled from 'symbol-full' + 'wordmark-full' on 2026-12-13; confirmed by owner"
       },
       {
-        "id": "horizontal-mono",
-        "file": "assets/logo/horizontal-mono.svg",
-        "layout": "horizontal",
-        "colour": "mono",
-        "background": "light",
-        "note": "recoloured from 'horizontal-full' on 2026-12-13; confirmed by owner"
-      },
-      {
         "id": "symbol-negative",
         "file": "assets/logo/symbol-negative.svg",
         "layout": "symbol",
         "colour": "negative",
         "background": "dark",
         "note": "recoloured from 'symbol-full' on 2026-12-13; confirmed by owner"
+      },
+      {
+        "id": "horizontal-mono",
+        "file": "assets/logo/horizontal-mono.svg",
+        "layout": "horizontal",
+        "colour": "mono",
+        "background": "light",
+        "generated": "recoloured from 'horizontal-full' on 2026-12-13"
       }
     ],
     "minSize": {
@@ -171,6 +171,10 @@
     {
       "date": "2026-12-13",
       "text": "Logo variations, favicon and brand backgrounds added"
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Confirmed: symbol-negative, symbol-light-1920x1080, symbol-light-1240x1754, symbol-light-1080x1080, symbol-dark-1920x1080, symbol-dark-1240x1754, symbol-dark-1080x1080"
     }
   ],
   "backgrounds": {
@@ -227,7 +231,7 @@
         "use": "slides and web (16:9)",
         "colors": {
           "base": "#241E19",
-          "ink": "#FFFFFF",
+          "ink": "#F3E9DC",
           "opacity": 0.07
         }
       },
@@ -241,7 +245,7 @@
         "use": "document covers (A4)",
         "colors": {
           "base": "#241E19",
-          "ink": "#FFFFFF",
+          "ink": "#F3E9DC",
           "opacity": 0.07
         }
       },
@@ -255,7 +259,7 @@
         "use": "square social posts",
         "colors": {
           "base": "#241E19",
-          "ink": "#FFFFFF",
+          "ink": "#F3E9DC",
           "opacity": 0.07
         }
       }
