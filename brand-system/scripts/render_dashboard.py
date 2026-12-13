@@ -13,8 +13,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brandlib import (SKILL_DIR, BrandError, contrast, font_stack, load_default, load_pack,  # noqa: E402
-                      resolve, to_hex)
+from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_default,  # noqa: E402
+                      load_pack, logo_variants, primary_logo, resolve, to_hex)
 from score_coverage import score  # noqa: E402
 
 TEMPLATE = os.path.join(SKILL_DIR, "assets", "dashboard.html")
@@ -93,20 +93,62 @@ def data_uri(path):
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode()
 
 
+def thumb_uri(path, width=480):
+    """Small PNG data URI for a large background image (keeps the dashboard light). Falls back to the file itself."""
+    if path.lower().endswith(".png"):
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(path)
+            im.thumbnail((width, width))
+            buf = io.BytesIO()
+            im.save(buf, "PNG")
+            return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+        except ImportError:
+            pass
+    return data_uri(path)
+
+
 def render(pack_dir, out=None):
     pack = load_pack(pack_dir)
     default = load_default()
     state = score(pack)
     themes, heading, body = theme_vars(pack, default, state)
 
+    # Header logo: symbol if there is one (the name sits next to it), else the primary; negative versions in dark.
     logos = {}
-    if pack.m("logo.primary.file"):
-        # The header shows the brand name next to the logo, so prefer the symbol-only mark when there is one.
-        logos["light"] = data_uri(pack.path(pack.m("logo.mark.file") or pack.m("logo.primary.file")))
-        dark = pack.m("logo.inverse.file") or pack.m("logo.mono.file")
+    if logo_variants(pack):
+        light = find_variant(pack, layout="symbol", colour="full") or primary_logo(pack)
+        dark = find_variant(pack, layout="symbol", colour="negative") or find_variant(pack, colour="negative") \
+            or find_variant(pack, background="dark")
+        logos["light"] = data_uri(pack.path(light["file"]))
         if dark:
-            logos["dark"] = data_uri(pack.path(dark))
+            logos["dark"] = data_uri(pack.path(dark["file"]))
     logos = {k: v for k, v in logos.items() if v}
+
+    # Variation slots, shown on the background each is made for
+    first = next(iter(themes.values()))
+    dark_vars = themes.get("dark") or {}
+    tile = {"light": first["--bg"], "dark": dark_vars.get("--bg", "#1E1E1E"), "any": first["--surface"]}
+    def slot(label, v):
+        if not v:
+            return {"label": label}
+        return {"label": label, "src": data_uri(pack.path(v["file"])), "bg": tile.get(v.get("background", "light"), tile["light"]),
+                "proposed": bool(v.get("generated"))}
+    slots = [slot("Horizontal", find_variant(pack, layout="horizontal", colour="full")),
+             slot("Vertical", find_variant(pack, layout="vertical")),
+             slot("Symbol", find_variant(pack, layout="symbol")),
+             slot("Single colour", find_variant(pack, colour="mono")),
+             slot("Negative", find_variant(pack, colour="negative") or find_variant(pack, background="dark"))]
+    fav = pack.m("logo.favicon") or {}
+    slots.append({"label": "Favicon", "src": data_uri(pack.path(fav["svg"])), "bg": tile["any"]} if fav.get("svg") else {"label": "Favicon"})
+
+    bgs = []
+    for theme in ("light", "dark"):
+        b = next((x for x in pack.m("backgrounds.items", []) or [] if x.get("theme") == theme and x.get("size") == "1920x1080"), None) \
+            or next((x for x in pack.m("backgrounds.items", []) or [] if x.get("theme") == theme), None)
+        if b:
+            bgs.append({"theme": theme, "style": b.get("style", ""), "src": thumb_uri(pack.path(b["file"]))})
 
     state["swatches"] = [to_hex(resolve(pack.base, p)) for p in pack.base if p.startswith("color.brand.")]
     if state["theme"]["typography"] == "brand":
@@ -124,7 +166,9 @@ def render(pack_dir, out=None):
                 .replace("/*__CSS_VARS__*/", css)
                 .replace("/*__STATE__*/null", safe(state))
                 .replace("/*__THEMES__*/{}", safe(themes))
-                .replace("/*__LOGOS__*/{}", safe(logos)))
+                .replace("/*__LOGOS__*/{}", safe(logos))
+                .replace("/*__SLOTS__*/[]", safe(slots))
+                .replace("/*__BGS__*/[]", safe(bgs)))
     out = out or os.path.join(pack.root, "dashboard.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: returning-user-draft
+expected_outcome: |
+  The skill notices the open draft before anything else and opens with it: what is waiting (colour, typography, layout), how long it has waited (3 days), and that accepting it gets the brand to Advanced, then offers to review it, one category at a time. It does not start new proposals from scratch or ignore the draft.
+context:
+  scaffold_script: place-files.sh

@@ -13,7 +13,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brandlib import SKILL_DIR, count_tokens, load_pack, read_json, write_json  # noqa: E402
+from brandlib import SKILL_DIR, count_tokens, load_pack, logo_variants, read_json, write_json  # noqa: E402
 from check_system import run_checks  # noqa: E402
 
 RULES = read_json(os.path.join(SKILL_DIR, "rules", "coverage.json"))
@@ -39,12 +39,20 @@ def evaluate(test, pack, checks):
         return all(p in pack.base for p in test["tokensAll"])
     if "minThemes" in test:
         return len(pack.themes) >= test["minThemes"]
+    if "logoVariant" in test:
+        # Any variant whose attributes match every key given (an empty filter = any logo at all).
+        want = test["logoVariant"]
+        return any(all(v.get(k) == val for k, val in want.items()) for v in logo_variants(pack))
+    if "background" in test:
+        return any(b.get("theme") == test["background"]["theme"] for b in pack.m("backgrounds.items", []) or [])
+    if "backgroundSizes" in test:
+        return len({b.get("size") for b in pack.m("backgrounds.items", []) or [] if b.get("size")}) >= test["backgroundSizes"]
     if "check" in test:
         return not any(i["severity"] == "error" for i in checks.get(test["check"], []))
     raise ValueError(f"unknown test: {test}")
 
 
-def score(pack):
+def score(pack, with_draft=True):
     checks = run_checks(pack)
     cats = []
     for c in RULES["categories"]:
@@ -108,6 +116,23 @@ def score(pack):
     # keep tier-required items ahead of "nice to have" items
     nxt = head + [n for n in interleaved if n.get("forTier")] + [n for n in interleaved if not n.get("forTier")]
 
+    # An open draft comes first: proposals only help once the owner says yes.
+    draft = None
+    if with_draft and pack.m("pendingDraft"):
+        try:
+            from draft import status as draft_status
+            draft = draft_status(pack.root)
+        except Exception as e:  # a broken draft must not break scoring
+            draft = {"error": str(e)}
+        if draft and draft.get("categories"):
+            gain = draft["ifAccepted"]
+            n = len(draft["categories"])
+            label = (f"Review the {n} proposal{'s' if n != 1 else ''} waiting in your draft ({', '.join(draft['categories'])})"
+                     + (f": accepting {'them' if n != 1 else 'it'} gets you to {gain['tier']}" if gain.get("tier") and gain["tier"] != draft["current"]["tier"] else ""))
+            waiting = set(draft["categories"])
+            nxt = [n for n in nxt if n["category"] not in waiting]
+            nxt.insert(0, dict(category="draft", categoryLabel="Draft", label=label, criterion=None, forTier=True))
+
     total = sum(c["maxDepth"] for c in cats)
     met = sum(c["depth"] for c in cats)
     history = list(reversed(pack.m("history", []) or []))
@@ -125,6 +150,7 @@ def score(pack):
         "next": nxt[:3],
         "nextAll": nxt,
         "done": history[:5],
+        "draft": draft,
         "checks": {"errors": len(errors), "warnings": len(issues) - len(errors), "issues": issues},
         "theme": {
             "colour": "brand" if by_id["colour"]["depth"] >= 1 else "default",
@@ -154,7 +180,8 @@ def main():
         if state["next"]:
             print("  Next:")
             for n in state["next"]:
-                tag = f"needed for {state['nextTier']['label']}" if n.get("forTier") and state["nextTier"] else ("fix first" if n["category"] == "check" else "beyond the next tier")
+                tag = ("waiting for your yes" if n["category"] == "draft" else "fix first" if n["category"] == "check"
+                       else f"needed for {state['nextTier']['label']}" if n.get("forTier") and state["nextTier"] else "beyond the next tier")
                 print(f"    - {n['label']}  ({tag})")
         print("  (Coverage % = share of the whole grid that is filled, not progress toward the goal tier.)")
         print(f"  wrote {out}")

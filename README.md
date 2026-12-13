@@ -22,25 +22,27 @@ Most brands do have guidelines. They're usually a PDF made for designers, and th
 | **Guides** | Fills the gaps one category at a time with short questions and sensible proposals (a neutral palette from your brand colour, a type scale, a dark theme), always confirmed by you |
 | **Shows progress** | A dashboard that starts neutral and switches to your brand as each part gets defined: coverage grid, tier, next steps, history, check results |
 | **Checks** | "Check me" finds gaps and conflicts: colour pairs that fail contrast, fonts without fallbacks or licences, logos with live text, clashing voice rules |
+| **Completes** | Proposes what's missing: single-colour and negative logos, vertical lockups (only from your symbol and wordmark), a favicon set, light and dark themes, subtle brand backgrounds. Proposals wait in a draft until you say yes, and the dashboard reminds you what accepting them unlocks |
 | **Packages** | Builds a `<brand>-brand` skill with your tokens, logos, CSS variables and short apply notes for each output type. Install it for yourself or share it with your team |
 
 It builds the system. It doesn't make your artifacts: once the brand skill is installed, Claude makes them as usual, on-brand.
 
 ## Coverage and tiers
 
-Seven categories, each filled to a depth:
+Eight categories, each filled to a depth:
 
 | | 1 · Defined | 2 · Systematic | 3 · Enforced |
 |---|---|---|---|
-| **Logo** | Primary file | Dark-background version, minimum size, clear space | Misuse rules, file checks |
+| **Logo** | Primary file | Negative, single colour, symbol for small sizes, minimum size, clear space | Horizontal and vertical versions, favicon, misuse rules, file checks |
 | **Colour** | Brand colours | Neutral ramp, 8 colour roles, dark theme | WCAG AA contrast passes |
 | **Typography** | Brand font + fallbacks | Heading/body pair, type scale, font sources | Office substitutes, licence checks |
 | **Iconography** | Style | Icon set, sizes | Usage rules |
 | **Tone of voice** | 3 traits + an example | Words to use/avoid, audiences | Writing rules, no conflicts |
 | **Layout & spacing** | Base unit | Spacing scale, corner radius | Grids for web, slides, documents |
 | **Imagery** | Style description | Examples, things to avoid | — |
+| **Backgrounds** | One subtle brand background | Light and dark, 2+ sizes | Usage rules; body text stays at 4.5:1 on every background |
 
-**Basic**: logo, colour and typography defined. **Advanced**: adds systematic colour and type, and a spacing base. **Professional**: adds iconography, voice and imagery, with systematic logo and layout.
+**Basic**: logo, colour and typography defined. **Advanced**: adds systematic colour and type, and a spacing base. **Professional**: adds iconography, voice, imagery and a brand background, with a systematic logo and layout.
 
 Typography is in Basic on purpose: every output contains text, so a brand without a font is off-brand from the first word.
 
@@ -67,6 +69,7 @@ Just ask:
 - *"I run a bakery, no guidelines yet. We like terracotta and a friendly serif. Get me to Advanced."*
 - *"How complete is our brand? What should we do next?"*
 - *"Check our design system for problems."*
+- *"Here's our logo. We need versions for dark backgrounds, single colour, small sizes, a favicon and a subtle background."*
 - *"Package our brand so the team can install it."*
 
 ## What you get
@@ -78,8 +81,10 @@ acme/
 ├── brand.json        logo files and rules, font sources, icons, voice, imagery, layout, history
 ├── tokens.json       colours, fonts, type scale, spacing, radius (W3C DTCG 2025.10)
 ├── tokens.dark.json  dark-theme overrides
-├── assets/           logos, icons, example images
+├── assets/           logo variations, favicon set, backgrounds, icons, example images
 └── dashboard.html    progress dashboard
+
+acme-draft/           proposals waiting for your yes (while a draft is open)
 ```
 
 And a **brand pack skill**, the thing you install or share:
@@ -103,7 +108,7 @@ Tokens follow the [W3C Design Tokens 2025.10](https://www.designtokens.org/tr/20
 ```
 brand-system/                 the skill (this folder is what gets installed)
 ├── SKILL.md
-├── scripts/                  init, edit, ingest, validate, check, score, render, package
+├── scripts/                  init, edit, ingest, logo tools, backgrounds, drafts, validate, check, score, render, package
 ├── references/               per-category guides, ingestion, sharing
 ├── rules/coverage.json       the coverage grid and tiers, as data
 ├── schemas/                  JSON Schemas for brand.json and tokens

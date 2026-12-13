@@ -1,4 +1,4 @@
-# brand-system spec (v0.1)
+# brand-system spec (v0.2)
 
 For contributors. Users never need to read this; the skill handles it.
 
@@ -31,6 +31,15 @@ Colour values use the 2025.10 object form (`colorSpace`, `components`, `hex`). `
 
 Themes: a theme is the base plus its listed files, in order. Dark files contain only the roles that change. (The DTCG Resolver Module expresses the same idea; exporting a resolver file is on the roadmap.)
 
+### Logo variants (schema 0.2)
+`logo.variants[]`: `{id, file, layout: horizontal|vertical|symbol|wordmark, colour: full|mono|negative, background: light|dark|any, primary?, minSize?, generated?, note?}`. Exactly one variant is `primary`. `generated` marks a proposal made by a script; `brand_edit.py confirm` (or accepting a draft) turns it into a `note`. `logo.favicon`: `{svg, ico?, png: {size: file}, source}`. Schema 0.1's fixed `primary/mono/inverse/mark` keys are rejected with a migration hint.
+
+### Backgrounds
+`backgrounds.items[]`: `{id, file, svg?, theme, style, size, use, colors: {base, ink, opacity}, generated?}` and `backgrounds.rules[]`. `colors` lets check me prove readability without opening the image: text roles must reach 4.5:1 against both `base` and `ink` blended over `base` at `opacity`. `backgrounds.py` lowers the opacity by itself until that holds.
+
+### Drafts
+`draft.py start` copies the pack to `<pack>-draft/` (marked `draft: {of, started}`), and the real pack gets `pendingDraft: {path, started}`. `status` diffs the two by category (manifest sections, token groups, asset folders) and scores the draft to show what accepting unlocks. `accept` / `discard` work per category. `score_coverage.py` adds a `draft` block to state.json and puts "review the draft" first in Next; the dashboard shows a banner.
+
 ## 2. Coverage
 
 `rules/coverage.json` defines categories, criteria and tiers as data. Criterion tests:
@@ -42,6 +51,8 @@ Themes: a theme is the base plus its listed files, in order. Dark files contain 
 | `{"tokens": "group", "minTokens": n}` | At least n tokens under a group (base file) |
 | `{"tokensAll": [paths]}` | All token paths exist |
 | `{"minThemes": n}` | At least n themes |
+| `{"logoVariant": {layout?, colour?, background?}}` | Any logo variant matching every given attribute (`{}` = any logo) |
+| `{"background": {"theme": t}}`, `{"backgroundSizes": n}` | A background for theme t; n distinct sizes |
 | `{"check": "name"}` | The named check-me check has no errors (only counts once lower criteria are met) |
 | `{"anyOf": […]}`, `{"allOf": […]}` | Combinators |
 
@@ -58,14 +69,15 @@ Next steps: check-me errors first; then unmet criteria toward the target tier (t
 | contrast | Role pairs under threshold (text/background 4.5, text/surface 4.5, text-muted/background 4.5, on-primary/primary 4.5, primary/background 3, accent/background 3, accent/surface 3) | Accent between 3 and 4.5 (not for body text); other brand colours between 3 and 4.5 on the background; border/background under 1.3 (faint dividers) |
 | font_fallbacks | Family with no fallback | Stack not ending in a generic family |
 | fonts | Commercial/Adobe font without slides/documents substitute | Font not declared; no licence noted |
-| logo | Missing file | Raster logo; live `<text>`; logo text under ~6px at the minimum size; embedded raster; no dark-background version |
+| logo | Missing file; a variant under 3:1 on the background it's made for; missing favicon files | Raster logo; live `<text>`; logo text under ~6px at the minimum size; embedded raster; no dark-background version; favicon not made from a symbol |
+| backgrounds | Missing file; unknown theme; text or muted text under 4.5:1 where the pattern is strongest | |
 | iconography | Line style without stroke width; missing icon folder | |
 | voice | Word in both use and avoid | Audience without an example |
 | spacing | | Steps off the half-base grid |
 
 ## 4. Dashboard
 
-`scripts/render_dashboard.py` fills `assets/dashboard.html` with the state from `score_coverage.py`, theme variables and logos (as data URIs, so no SVG script can run). Blocks: header (logo, name, tier badge, checked badge, theme toggle), goal (percent + tier track), coverage grid (click a row for criteria), your system (swatches, type sample), next, done, check me.
+`scripts/render_dashboard.py` fills `assets/dashboard.html` with the state from `score_coverage.py`, theme variables and logos (as data URIs, so no SVG script can run). Blocks: header (logo, name, tier badge, checked badge, theme toggle), draft banner (when a draft is open), goal (percent + tier track), coverage grid (click a row for criteria), your system (swatches, type sample, light and dark previews side by side), logo variations (horizontal, vertical, symbol, single colour, negative, favicon; missing ones dashed, proposals marked), backgrounds (light and dark), next, done, check me.
 
 Switching from default to brand:
 - Colour depth 0: neutral default theme
@@ -76,4 +88,4 @@ Switching from default to brand:
 
 ## 5. Brand pack
 
-`scripts/package_brand.py` → `<slug>-brand/` + `.skill` zip. The SKILL.md description is generated from the brand name and defined categories (JSON-quoted for safe YAML). The body is a summary made from the data, plus pointers to `apply/*.md`. Undefined categories say "Not defined" with a neutral default, so the consuming Claude never invents brand rules. Contrast warnings become "Contrast limits". Commercial font files are excluded.
+`scripts/package_brand.py` → `<slug>-brand/` + `.skill` zip. The SKILL.md description is generated from the brand name and defined categories (JSON-quoted for safe YAML). The body is a summary made from the data, plus pointers to `apply/*.md`. Undefined categories say "Not defined" with a neutral default, so the consuming Claude never invents brand rules. Contrast warnings become "Contrast limits". The Logo section is a "which logo to use" table by situation (light/dark, wide/tall, one colour, small); Backgrounds lists each file by theme and size. `css/brand.css` exposes `--brand-background` per theme and a `.brand-background` class. Commercial font files are excluded.

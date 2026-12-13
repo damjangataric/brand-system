@@ -1,0 +1,46 @@
+{
+  "color": {
+    "role": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.neutral.900}",
+        "$description": "Page / slide / document background"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.neutral.800}",
+        "$description": "Cards, panels, table headers"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$description": "Body text"
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": "{color.neutral.300}",
+        "$description": "Secondary text, captions"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "{color.brand.navy-light}",
+        "$description": "Main brand action / highlight colour"
+      },
+      "on-primary": {
+        "$type": "color",
+        "$value": "{color.neutral.900}",
+        "$description": "Text and icons placed on primary"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.brand.amber}",
+        "$description": "Secondary highlight, used sparingly"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.neutral.700}",
+        "$description": "Dividers and outlines"
+      }
+    }
+  }
+}

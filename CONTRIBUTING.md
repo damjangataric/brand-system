@@ -12,8 +12,8 @@ Thanks for helping. A few things keep the project easy to use and easy to review
 ```bash
 cd brand-system
 python scripts/validate_brand.py ../examples/acme
-python scripts/check_system.py ../examples/acme        # expect 0 errors, 7 warnings
-python scripts/score_coverage.py ../examples/acme -o /tmp/state.json   # expect Advanced, 55%
+python scripts/check_system.py ../examples/acme        # expect 0 errors, 10 warnings
+python scripts/score_coverage.py ../examples/acme -o /tmp/state.json   # expect Advanced, 61%
 python scripts/package_brand.py ../examples/acme -o /tmp/dist
 ```
 If you change behaviour, update `docs/spec.md` and, where it applies, a test case in `brand-system/evals/`.

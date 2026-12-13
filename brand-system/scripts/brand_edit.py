@@ -12,10 +12,14 @@ Commands:
   scale   <pack> [--base 16] [--ratio 1.25]           type scale: display, h1, h2, h3, body, caption
   spacing <pack> [--base 4|8]                         spacing scale (base, xs … 2xl)
   radius  <pack> <sm> <md> [<lg>]                     corner radius tokens in px
-  logo    <pack> <primary|mono|inverse|mark> <file> [--background light|dark|any]
+  logo    <pack> <file> --layout horizontal|vertical|symbol|wordmark --colour full|mono|negative
+                 [--background light|dark|any] [--primary] [--id ID] [--min-size PX]
   set     <pack> <dotted.path> <json-or-text>         set a manifest field, e.g. logo.clearSpace "Height of the x"
   add     <pack> <dotted.path> <json-or-text>         append to a manifest list, e.g. voice.traits "warm"
   log     <pack> <text> [--bump patch|minor|major]    add a history entry and bump the version
+  confirm <pack> [--logo ID ...] [--backgrounds] [--all]
+                                                      the owner said yes to generated logo variants / backgrounds:
+                                                      they stop being shown as proposals (provenance kept in `note`)
 
 Examples:
   python brand_edit.py color my-brand primary "#0B6E4F"
@@ -289,16 +293,27 @@ def cmd_logo(a):
     m, t, tp = load(a.pack)
     if not os.path.exists(a.file):
         sys.exit(f"file not found: {a.file}")
+    vid = a.id or f"{a.layout}-{a.colour}"
     ext = os.path.splitext(a.file)[1].lower()
-    dest_rel = f"assets/logo-{a.variant}{ext}"
+    dest_rel = f"assets/logo/{vid}{ext}"
     dest = os.path.join(a.pack, dest_rel)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     if os.path.abspath(a.file) != os.path.abspath(dest):
         shutil.copyfile(a.file, dest)
-    entry = {"file": dest_rel}
-    if a.background:
-        entry["background"] = a.background
-    m.setdefault("logo", {})[a.variant] = entry
+    logo = m.setdefault("logo", {})
+    variants = [v for v in logo.get("variants", []) if v["id"] != vid]
+    entry = {"id": vid, "file": dest_rel, "layout": a.layout, "colour": a.colour,
+             "background": a.background or ("dark" if a.colour == "negative" else "light")}
+    if a.primary or not variants:
+        for v in variants:
+            v.pop("primary", None)
+        entry["primary"] = True
+    if a.min_size:
+        entry["minSize"] = {"value": a.min_size, "unit": "px"}
+    if a.generated:
+        entry["generated"] = a.generated
+    variants.append(entry)
+    logo["variants"] = variants
     save(a.pack, m, t, tp)
 
 
@@ -334,6 +349,30 @@ def cmd_log(a):
     save(a.pack, m, t, tp)
 
 
+def confirm_generated(m, logo_ids=None, backgrounds=False, everything=False):
+    """Turn generated proposals into confirmed entries. Returns the ids confirmed."""
+    done = []
+    for v in (m.get("logo") or {}).get("variants", []):
+        if v.get("generated") and (everything or (logo_ids and v["id"] in logo_ids)):
+            v["note"] = (v.get("note", "") + " " if v.get("note") else "") + v.pop("generated") + "; confirmed by owner"
+            done.append(v["id"])
+    for b in (m.get("backgrounds") or {}).get("items", []):
+        if b.get("generated") and (everything or backgrounds):
+            b.pop("generated")
+            done.append(b["id"])
+    return done
+
+
+def cmd_confirm(a):
+    m, t, tp = load(a.pack)
+    done = confirm_generated(m, a.logo, a.backgrounds, a.all)
+    if not done:
+        sys.exit("nothing to confirm (no matching generated items)")
+    m.setdefault("history", []).append({"date": dt.date.today().isoformat(), "text": "Confirmed: " + ", ".join(done)})
+    save(a.pack, m, t, tp)
+    print("confirmed: " + ", ".join(done))
+
+
 def main():
     ap = argparse.ArgumentParser(description="Edit a brand pack", formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -347,10 +386,18 @@ def main():
     p = sp.add_parser("scale"); p.add_argument("pack"); p.add_argument("--base", type=float, default=16); p.add_argument("--ratio", type=float, default=1.25); p.set_defaults(fn=cmd_scale)
     p = sp.add_parser("spacing"); p.add_argument("pack"); p.add_argument("--base", type=int, default=8, choices=[4, 8]); p.set_defaults(fn=cmd_spacing)
     p = sp.add_parser("radius"); p.add_argument("pack"); p.add_argument("values", type=float, nargs="+"); p.set_defaults(fn=cmd_radius)
-    p = sp.add_parser("logo"); p.add_argument("pack"); p.add_argument("variant", choices=["primary", "mono", "inverse", "mark"]); p.add_argument("file"); p.add_argument("--background", choices=["light", "dark", "any"]); p.set_defaults(fn=cmd_logo)
+    p = sp.add_parser("logo"); p.add_argument("pack"); p.add_argument("file")
+    p.add_argument("--layout", required=True, choices=["horizontal", "vertical", "symbol", "wordmark"])
+    p.add_argument("--colour", required=True, choices=["full", "mono", "negative"])
+    p.add_argument("--background", choices=["light", "dark", "any"]); p.add_argument("--primary", action="store_true")
+    p.add_argument("--id"); p.add_argument("--min-size", type=float); p.add_argument("--generated", help=argparse.SUPPRESS)
+    p.set_defaults(fn=cmd_logo)
     p = sp.add_parser("set"); p.add_argument("pack"); p.add_argument("path"); p.add_argument("value"); p.set_defaults(fn=cmd_set)
     p = sp.add_parser("add"); p.add_argument("pack"); p.add_argument("path"); p.add_argument("value"); p.set_defaults(fn=cmd_add)
     p = sp.add_parser("log"); p.add_argument("pack"); p.add_argument("text"); p.add_argument("--bump", choices=["patch", "minor", "major"]); p.set_defaults(fn=cmd_log)
+
+    p = sp.add_parser("confirm"); p.add_argument("pack"); p.add_argument("--logo", nargs="*"); p.add_argument("--backgrounds", action="store_true")
+    p.add_argument("--all", action="store_true"); p.set_defaults(fn=cmd_confirm)
 
     a = ap.parse_args()
     a.fn(a)

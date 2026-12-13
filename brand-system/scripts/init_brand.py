@@ -31,10 +31,10 @@ def main():
     os.makedirs(os.path.join(root, "assets"), exist_ok=True)
     today = dt.date.today().isoformat()
     write_json(os.path.join(root, "brand.json"), {
-        "schemaVersion": "0.1",
+        "schemaVersion": "0.2",
         "brand": {"name": a.name, "slug": slugify(a.name), "version": "0.1.0", "updated": today, "goalTier": a.goal},
         "tokens": {"base": "tokens.json", "themes": {"light": []}, "defaultTheme": "light"},
-        "logo": {}, "typography": {"fonts": []}, "iconography": {}, "voice": {}, "layout": {}, "imagery": {},
+        "logo": {}, "typography": {"fonts": []}, "iconography": {}, "voice": {}, "layout": {}, "imagery": {}, "backgrounds": {},
         "sources": [],
         "history": [{"date": today, "text": "Brand pack started"}],
     })

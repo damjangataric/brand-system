@@ -183,3 +183,73 @@ def font_stack(value):
     """fontFamily $value -> CSS font-family string."""
     fams = value if isinstance(value, list) else [value]
     return ", ".join(f if f in GENERIC_FAMILIES or f.startswith("-") else f'"{f}"' for f in fams)
+
+
+# ---------------------------------------------------------------- logo variants
+
+def logo_variants(pack):
+    return list((pack.m("logo") or {}).get("variants") or [])
+
+
+def primary_logo(pack):
+    vs = logo_variants(pack)
+    return next((v for v in vs if v.get("primary")), vs[0] if vs else None)
+
+
+def find_variant(pack, layout=None, colour=None, background=None):
+    """First variant matching every given attribute (None = any)."""
+    for v in logo_variants(pack):
+        if layout and v.get("layout") != layout:
+            continue
+        if colour and v.get("colour") != colour:
+            continue
+        if background and v.get("background", "any") not in (background, "any"):
+            continue
+        return v
+    return None
+
+
+# ---------------------------------------------------------------- rendering
+
+def render_svg(svg_text, out_png, width, height=None):
+    """Render SVG text to PNG. Tries cairosvg, then rsvg-convert. Returns the renderer name, or None if neither exists."""
+    try:
+        import cairosvg
+        cairosvg.svg2png(bytestring=svg_text.encode("utf-8"), write_to=out_png,
+                         output_width=width, output_height=height)
+        return "cairosvg"
+    except ImportError:
+        pass
+    import shutil
+    import subprocess
+    import tempfile
+    exe = shutil.which("rsvg-convert")
+    if exe:
+        with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False, encoding="utf-8") as fh:
+            fh.write(svg_text)
+            tmp = fh.name
+        args = [exe, "-w", str(width)] + (["-h", str(height)] if height else []) + ["-o", out_png, tmp]
+        ok = subprocess.run(args, capture_output=True).returncode == 0
+        os.unlink(tmp)
+        return "rsvg-convert" if ok else None
+    return None
+
+
+def blend(base, ink, opacity):
+    """Colour of `ink` laid over `base` at `opacity` (0–1)."""
+    b, i = hex_to_rgb(base), hex_to_rgb(ink)
+    return "#{:02X}{:02X}{:02X}".format(*(round(bc + (ic - bc) * opacity) for bc, ic in zip(b, i)))
+
+
+# ---------------------------------------------------------------- categories → where they live (drafts use this)
+
+CATEGORY_PARTS = {
+    "logo":        {"manifest": ["logo"], "tokens": [], "assets": ["assets/logo", "assets/favicon"]},
+    "colour":      {"manifest": [], "tokens": ["color"], "assets": []},
+    "typography":  {"manifest": ["typography"], "tokens": ["font", "typography"], "assets": ["assets/fonts"]},
+    "iconography": {"manifest": ["iconography"], "tokens": [], "assets": ["assets/icons"]},
+    "voice":       {"manifest": ["voice"], "tokens": [], "assets": []},
+    "layout":      {"manifest": ["layout"], "tokens": ["spacing", "radius"], "assets": []},
+    "imagery":     {"manifest": ["imagery"], "tokens": [], "assets": ["assets/imagery"]},
+    "backgrounds": {"manifest": ["backgrounds"], "tokens": [], "assets": ["assets/backgrounds"]},
+}

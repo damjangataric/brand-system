@@ -8,3 +8,6 @@ Applies to .docx, PDFs, Docs artifacts and long-form pages.
 4. Page: margins from `layout.grids.documents` when defined, otherwise 25 mm. Logo in the header or on the cover only, at or above minimum size.
 5. Tables: header row `surface`, rules in `border`, no heavy fills.
 6. Wording follows `apply/writing.md`.
+7. Documents are light by default. Use a dark cover only if the brand has a dark theme, with the negative logo.
+8. **Cover background:** the A4 (1240x1754) brand background may sit behind the cover page only. Body pages stay plain.
+9. For black-and-white printing, use the **single-colour** logo.

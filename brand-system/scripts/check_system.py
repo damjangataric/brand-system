@@ -14,7 +14,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brandlib import GENERIC_FAMILIES, BrandError, contrast, load_pack, resolve  # noqa: E402
+from brandlib import (GENERIC_FAMILIES, BrandError, blend, contrast, load_pack, logo_variants,  # noqa: E402
+                      primary_logo, resolve)
 
 # (foreground role, background role, minimum ratio, why)
 CONTRAST_PAIRS = [
@@ -129,39 +130,110 @@ def check_fonts(p):
     return out
 
 
+def _svg_colours(svg):
+    found = re.findall(r"(?:fill|stroke|stop-color)\s*[:=]\s*[\"']?\s*(#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{3})\b", svg)
+    out = []
+    for h in found:
+        h = h.upper()
+        if len(h) == 4:
+            h = "#" + "".join(c * 2 for c in h[1:])
+        out.append(h)
+    return out
+
+
+def _theme_bg(p, which):
+    """Background colour a logo variant is meant for: the light or dark theme's background role."""
+    names = list(p.themes)
+    theme = "dark" if which == "dark" and "dark" in names else (names[0] if which != "dark" else None)
+    try:
+        if theme:
+            return p.color("color.role.background", theme)
+    except BrandError:
+        pass
+    return "#111111" if which == "dark" else "#FFFFFF"
+
+
 def check_logo(p):
     out = []
-    for key in ("primary", "mono", "inverse", "mark"):
-        f = p.m(f"logo.{key}.file")
-        if not f:
-            continue
+    variants = logo_variants(p)
+    default_ms = p.m("logo.minSize")
+    for v in variants:
+        vid, f = v["id"], v["file"]
         path = p.path(f)
         if not os.path.exists(path):
-            out.append(issue("error", "logo", "logo", f"logo.{key} file is missing: {f}"))
+            out.append(issue("error", "logo", "logo", f"logo '{vid}': file is missing ({f})"))
             continue
         if not f.lower().endswith(".svg"):
-            out.append(issue("warning", "logo", "logo", f"logo.{key} is not SVG ({os.path.basename(f)}); it will blur when scaled",
+            out.append(issue("warning", "logo", "logo", f"logo '{vid}' is not SVG ({os.path.basename(f)}); it will blur when scaled",
                              "Provide an SVG export"))
             continue
         with open(path, encoding="utf-8", errors="ignore") as fh:
             svg = fh.read()
         if re.search(r"<text[\s>]", svg):
-            out.append(issue("warning", "logo", "logo", f"logo.{key} contains live text; it renders in whatever font the viewer has",
+            out.append(issue("warning", "logo", "logo", f"logo '{vid}' contains live text; it renders in whatever font the viewer has",
                              "Convert text to outlines in the source file"))
+        if re.search(r"<image[\s>]", svg):
+            out.append(issue("warning", "logo", "logo", f"logo '{vid}' embeds a raster image inside the SVG"))
+        # Smallest text at the minimum size
+        ms = v.get("minSize") or (default_ms if (default_ms or {}).get("appliesTo", primary_id(p)) == vid else None)
         texts = re.findall(r"<text[^>]*font-size=\"([\d.]+)\"", svg)
         vb = re.search(r"viewBox=\"[\d.\s-]+?\s([\d.]+)\s[\d.]+\"", svg)
-        ms = p.m("logo.minSize")
-        if texts and vb and ms and ms.get("unit") == "px" and ms.get("appliesTo", "primary") == key:
+        if texts and vb and ms and ms.get("unit") == "px":
             smallest = min(float(t) for t in texts) * ms["value"] / float(vb.group(1))
             if smallest < 6:
                 out.append(issue("warning", "logo", "logo",
-                                 f"logo.{key}: at the {ms['value']}px minimum size its smallest text renders at about {smallest:.1f}px, too small to read",
-                                 "Raise the minimum size or add a lockup without the small text"))
-        if re.search(r"<image[\s>]", svg):
-            out.append(issue("warning", "logo", "logo", f"logo.{key} embeds a raster image inside the SVG"))
-    if p.m("logo.primary.file") and not (p.m("logo.inverse.file") or p.m("logo.mono.file")):
+                                 f"logo '{vid}': at the {ms['value']}px minimum size its smallest text renders at about {smallest:.1f}px, too small to read",
+                                 "Raise the minimum size or use a version without the small text"))
+        # Visible on the background it's made for?
+        cols = _svg_colours(svg)
+        if cols:
+            bg = _theme_bg(p, v.get("background", "light"))
+            best = max(contrast(c, bg) for c in cols)
+            if best < 3:
+                out.append(issue("error", "logo", "logo",
+                                 f"logo '{vid}' is meant for {v.get('background', 'light')} backgrounds but its colours reach only {best:.2f}:1 on {bg}",
+                                 "Use the negative or single-colour version there, or fix the variant's background"))
+    if variants and not any(v.get("colour") == "negative" or v.get("background") == "dark" for v in variants):
         out.append(issue("warning", "logo", "logo", "No version of the logo for dark backgrounds",
-                         "Add an inverse or mono logo"))
+                         "Add a negative version (brand_edit.py / logo_tools.py recolor)"))
+    fav = p.m("logo.favicon") or {}
+    if fav.get("svg"):
+        for key, rel in [("svg", fav["svg"]), ("ico", fav.get("ico"))] + [(f"png {k}", v) for k, v in (fav.get("png") or {}).items()]:
+            if rel and not os.path.exists(p.path(rel)):
+                out.append(issue("error", "logo", "logo", f"favicon {key} file is missing ({rel})"))
+        src = next((v for v in variants if v["id"] == fav.get("source")), None)
+        if src and src.get("layout") != "symbol":
+            out.append(issue("warning", "logo", "logo", f"favicon is made from '{src['id']}', not a symbol; a full logo is unreadable at 16px"))
+    return out
+
+
+def primary_id(p):
+    pv = primary_logo(p)
+    return pv["id"] if pv else None
+
+
+def check_backgrounds(p):
+    out = []
+    for b in p.m("backgrounds.items", []) or []:
+        for key in ("file", "svg"):
+            if b.get(key) and not os.path.exists(p.path(b[key])):
+                out.append(issue("error", "backgrounds", "backgrounds", f"background '{b['id']}': {key} is missing ({b[key]})"))
+        theme = b.get("theme")
+        if theme not in p.themes:
+            out.append(issue("error", "backgrounds", "backgrounds", f"background '{b['id']}' is for theme '{theme}', which the brand doesn't have"))
+            continue
+        c = b["colors"]
+        darkest_or_lightest = blend(c["base"], c["ink"], c["opacity"])
+        for role in ("text", "text-muted"):
+            try:
+                fg = p.color(f"color.role.{role}", theme)
+            except BrandError:
+                continue
+            worst = min(contrast(fg, c["base"]), contrast(fg, darkest_or_lightest))
+            if worst < 4.5:
+                out.append(issue("error", "backgrounds", "backgrounds",
+                                 f"background '{b['id']}': {role} drops to {worst:.2f}:1 where the pattern is strongest",
+                                 "Lower the pattern opacity or use it only behind large text"))
     return out
 
 
@@ -218,6 +290,7 @@ CHECKS = {
     "iconography": check_iconography,
     "voice": check_voice,
     "spacing": check_spacing,
+    "backgrounds": check_backgrounds,
 }
 
 

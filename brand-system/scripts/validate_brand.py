@@ -92,10 +92,27 @@ def validate(root):
 
     # files referenced by the manifest
     refs = []
-    for key in ("primary", "mono", "inverse", "mark"):
-        f = (manifest.get("logo") or {}).get(key, {}).get("file")
-        if f:
-            refs.append((f"logo.{key}", f))
+    logo = manifest.get("logo") or {}
+    if manifest.get("schemaVersion") == "0.1" or any(k in logo for k in ("primary", "mono", "inverse", "mark")):
+        errors.append("logo uses the 0.1 layout (primary/mono/inverse/mark). Since 0.2 every file is an entry in logo.variants "
+                      "with layout and colour; re-add them with brand_edit.py logo")
+    ids = [v.get("id") for v in logo.get("variants", [])]
+    if len(ids) != len(set(ids)):
+        errors.append("logo.variants has duplicate ids")
+    if logo.get("variants") and sum(1 for v in logo["variants"] if v.get("primary")) != 1:
+        warnings.append("exactly one logo variant should be marked primary")
+    for v in logo.get("variants", []):
+        refs.append((f"logo '{v.get('id')}'", v.get("file")))
+    fav = logo.get("favicon") or {}
+    for k in ("svg", "ico"):
+        if fav.get(k):
+            refs.append((f"favicon {k}", fav[k]))
+    for size, f in (fav.get("png") or {}).items():
+        refs.append((f"favicon {size}px", f))
+    for b in (manifest.get("backgrounds") or {}).get("items", []):
+        for k in ("file", "svg"):
+            if b.get(k):
+                refs.append((f"background '{b.get('id')}'", b[k]))
     for f in (manifest.get("imagery") or {}).get("examples", []):
         refs.append(("imagery.examples", f))
     for font in (manifest.get("typography") or {}).get("fonts", []):
@@ -105,7 +122,7 @@ def validate(root):
     if icon_path:
         refs.append(("iconography.source.path", icon_path))
     for label, f in refs:
-        if not os.path.exists(os.path.join(root, f)):
+        if f and not os.path.exists(os.path.join(root, f)):
             errors.append(f"{label}: file not found: {f}")
 
     return errors, sorted(set(warnings), key=warnings.index)

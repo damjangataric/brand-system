@@ -44,4 +44,4 @@ Apply confirmed values with `brand_edit.py`, then record where they came from:
 python scripts/brand_edit.py add <pack> sources '{"type": "brand-guidelines", "file": "brand-guidelines.pdf", "date": "2026-12-12"}'
 python scripts/brand_edit.py log <pack> "Captured colours, fonts and logo from brand guidelines" --bump minor
 ```
-Copy logos into the pack with `brand_edit.py logo …`. Don't copy the whole brand book in: it may be confidential, and the pack only needs the decisions.
+Copy each logo file into the pack with `brand_edit.py logo <pack> <file> --layout … --colour …` (see `categories/logo.md` for the variation matrix). Don't copy the whole brand book in: it may be confidential, and the pack only needs the decisions.

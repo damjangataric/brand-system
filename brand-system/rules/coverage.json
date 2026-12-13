@@ -1,5 +1,5 @@
 {
-  "version": "0.1",
+  "version": "0.2",
   "depthLabels": [
     "Missing",
     "Defined",
@@ -15,64 +15,119 @@
         {
           "depth": 1,
           "id": "logo-primary",
-          "label": "Primary logo file",
+          "label": "Primary logo",
+          "action": "Add your primary logo (SVG preferred)",
           "test": {
-            "manifest": "logo.primary.file"
-          },
-          "action": "Add your primary logo (SVG preferred)"
+            "logoVariant": {}
+          }
         },
         {
           "depth": 2,
-          "id": "logo-variant",
-          "label": "Mono or inverse variant",
+          "id": "logo-negative",
+          "label": "Negative (for dark backgrounds)",
+          "action": "Add a negative logo for dark backgrounds",
           "test": {
             "anyOf": [
               {
-                "manifest": "logo.mono.file"
+                "logoVariant": {
+                  "colour": "negative"
+                }
               },
               {
-                "manifest": "logo.inverse.file"
+                "logoVariant": {
+                  "background": "dark"
+                }
               }
             ]
-          },
-          "action": "Add a logo for dark backgrounds (mono or inverse)"
+          }
+        },
+        {
+          "depth": 2,
+          "id": "logo-mono",
+          "label": "Single-colour version",
+          "action": "Add a single-colour logo",
+          "test": {
+            "logoVariant": {
+              "colour": "mono"
+            }
+          }
+        },
+        {
+          "depth": 2,
+          "id": "logo-symbol",
+          "label": "Symbol for small sizes",
+          "action": "Add the symbol (mark) for small spaces",
+          "test": {
+            "logoVariant": {
+              "layout": "symbol"
+            }
+          }
         },
         {
           "depth": 2,
           "id": "logo-minsize",
           "label": "Minimum size",
+          "action": "Set the logo's minimum size",
           "test": {
             "manifest": "logo.minSize"
-          },
-          "action": "Set the logo's minimum size"
+          }
         },
         {
           "depth": 2,
           "id": "logo-clearspace",
           "label": "Clear space rule",
+          "action": "Describe the clear space around the logo",
           "test": {
             "manifest": "logo.clearSpace"
-          },
-          "action": "Describe the clear space around the logo"
+          }
+        },
+        {
+          "depth": 3,
+          "id": "logo-orientations",
+          "label": "Horizontal and vertical versions",
+          "action": "Add horizontal and vertical (stacked) versions",
+          "test": {
+            "allOf": [
+              {
+                "logoVariant": {
+                  "layout": "horizontal"
+                }
+              },
+              {
+                "logoVariant": {
+                  "layout": "vertical"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "depth": 3,
+          "id": "logo-favicon",
+          "label": "Favicon",
+          "action": "Make a favicon from the symbol",
+          "test": {
+            "manifest": "logo.favicon.svg"
+          }
         },
         {
           "depth": 3,
           "id": "logo-misuse",
           "label": "3+ misuse rules",
+          "action": "List 3 ways the logo must never be used",
           "test": {
             "manifest": "logo.misuse",
             "minItems": 3
-          },
-          "action": "List 3 ways the logo must never be used"
+          }
         },
         {
           "depth": 3,
           "id": "logo-check",
           "label": "Logo files pass check",
+          "action": "Fix logo file issues",
           "test": {
             "check": "logo"
-          },
-          "action": "Fix logo file issues"
+          }
         }
       ]
     },
@@ -453,6 +508,71 @@
           "action": "List 2 things imagery must avoid"
         }
       ]
+    },
+    {
+      "id": "backgrounds",
+      "label": "Backgrounds",
+      "maxDepth": 3,
+      "criteria": [
+        {
+          "depth": 1,
+          "id": "bg-one",
+          "label": "A brand background",
+          "action": "Create a subtle brand background",
+          "test": {
+            "manifest": "backgrounds.items",
+            "minItems": 1
+          }
+        },
+        {
+          "depth": 2,
+          "id": "bg-themes",
+          "label": "Light and dark versions",
+          "action": "Add light and dark versions of the background",
+          "test": {
+            "allOf": [
+              {
+                "background": {
+                  "theme": "light"
+                }
+              },
+              {
+                "background": {
+                  "theme": "dark"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "depth": 2,
+          "id": "bg-sizes",
+          "label": "2+ sizes",
+          "action": "Render the background for slides, documents and social sizes",
+          "test": {
+            "backgroundSizes": 2
+          }
+        },
+        {
+          "depth": 3,
+          "id": "bg-rules",
+          "label": "2+ usage rules",
+          "action": "Write 2 rules for where backgrounds may be used",
+          "test": {
+            "manifest": "backgrounds.rules",
+            "minItems": 2
+          }
+        },
+        {
+          "depth": 3,
+          "id": "bg-check",
+          "label": "Text stays readable on every background",
+          "action": "Fix backgrounds that make text hard to read",
+          "test": {
+            "check": "backgrounds"
+          }
+        }
+      ]
     }
   ],
   "tiers": [
@@ -485,7 +605,8 @@
         "layout": 2,
         "iconography": 1,
         "voice": 1,
-        "imagery": 1
+        "imagery": 1,
+        "backgrounds": 1
       }
     }
   ]

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "0.2",
+  "brand": {
+    "name": "Orbit Labs",
+    "slug": "orbit-labs",
+    "version": "0.1.0",
+    "updated": "2026-12-13",
+    "goalTier": "advanced"
+  },
+  "tokens": {
+    "base": "tokens.json",
+    "themes": {
+      "light": [],
+      "dark": [
+        "tokens.dark.json"
+      ]
+    },
+    "defaultTheme": "light"
+  },
+  "logo": {
+    "variants": [
+      {
+        "id": "symbol-full",
+        "file": "assets/logo/symbol-full.svg",
+        "layout": "symbol",
+        "colour": "full",
+        "background": "light",
+        "primary": true,
+        "minSize": {
+          "value": 16.0,
+          "unit": "px"
+        }
+      }
+    ]
+  },
+  "typography": {
+    "fonts": [
+      {
+        "family": "Space Grotesk",
+        "role": "heading",
+        "source": "google-fonts",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Inter",
+        "role": "body",
+        "source": "google-fonts",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "iconography": {},
+  "voice": {},
+  "layout": {},
+  "imagery": {},
+  "backgrounds": {},
+  "sources": [],
+  "history": [
+    {
+      "date": "2026-12-13",
+      "text": "Brand pack started"
+    }
+  ],
+  "draft": {
+    "of": "../orbit",
+    "started": "2026-12-10"
+  }
+}

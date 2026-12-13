@@ -1,6 +1,6 @@
 ---
 name: brand-system
-description: Build, upgrade and check a brand's design system (logo, colours, typography, iconography, tone of voice, layout, imagery) so everything made with Claude comes out on-brand. Shows a coverage dashboard with what is defined, what is next and the tier reached (Basic, Advanced or Professional), and packages the result as a shareable brand skill for individuals or whole teams. Use this whenever someone wants to set up or improve brand guidelines, a design system, brand kit, style guide, visual identity or brand tokens for AI work, uploads brand guidelines, logos, templates or examples to capture their brand, asks how complete their brand is, or wants to check their design system, even if they never say design system.
+description: Build, upgrade and check a brand's design system (logo and its variations, favicon, colours in light and dark mode, typography, iconography, tone of voice, layout, imagery, brand backgrounds) so everything made with Claude comes out on-brand. Shows a coverage dashboard with what is defined, what is next and the tier reached (Basic, Advanced or Professional), and packages the result as a shareable brand skill for individuals or whole teams. Use this whenever someone wants to set up or improve brand guidelines, a design system, brand kit, style guide, visual identity or brand tokens for AI work, uploads brand guidelines, logos, templates or examples to capture their brand, asks how complete their brand is, or wants to check their design system, even if they never say design system.
 ---
 
 # Brand System
@@ -28,15 +28,15 @@ All scripts are in `scripts/` and need Python 3.8+. `jsonschema` is optional (sc
 
 ## The coverage model
 
-Seven categories, each filled to a depth: **0 Missing · 1 Defined · 2 Systematic · 3 Enforced** (imagery stops at 2). Depth is cumulative. The criteria live in `rules/coverage.json`.
+Eight categories (logo, colour, typography, iconography, tone of voice, layout, imagery, backgrounds), each filled to a depth: **0 Missing · 1 Defined · 2 Systematic · 3 Enforced** (imagery stops at 2). Depth is cumulative. The criteria live in `rules/coverage.json`.
 
 | Tier | Requires |
 |---|---|
 | Basic | Logo, Colour and Typography Defined |
 | Advanced | Basic + Colour and Typography Systematic + Layout Defined |
-| Professional | Advanced + Logo and Layout Systematic + Iconography, Tone of voice and Imagery Defined |
+| Professional | Advanced + Logo and Layout Systematic + Iconography, Tone of voice, Imagery and Backgrounds Defined |
 
-"Checked" (✓) means check me found no errors. The coverage % is the share of the whole grid that's filled (20 cells), not progress toward the goal tier. Say "55% of the full system", never "55% of the way to Professional". Typography is in Basic on purpose: every output contains text, so a brand without a font is off-brand from the first word.
+"Checked" (✓) means check me found no errors. The coverage % is the share of the whole grid that's filled (23 cells), not progress toward the goal tier. Say "55% of the full system", never "55% of the way to Professional". Typography is in Basic on purpose: every output contains text, so a brand without a font is off-brand from the first word.
 
 ## Modes
 
@@ -49,6 +49,7 @@ Work out the mode from the request and from whether a source pack already exists
 | **Status** | "How complete is my brand?" | Score, render dashboard, summarise in one or two lines |
 | **Check me** | "Check my design system" | `check_system.py`; explain each issue in plain words with its fix |
 | **Package** | Goal reached, or user asks to share or install | `package_brand.py`, then `references/sharing.md` |
+| **Finish a draft** | A pack has `pendingDraft` (dashboard banner), or the user answers your proposals | `draft.py status`, walk through the waiting categories, then `draft.py accept` / `discard` |
 
 ## Set up, step by step
 
@@ -61,7 +62,7 @@ Put the pack where it will survive: the user's project folder if you have one, o
 **2. Ask for material before asking questions.** "Do you have brand guidelines, a logo file, a PowerPoint or Word template, or a website I can look at?" Existing material is faster for them and more accurate than memory. If they share any, follow `references/ingest.md`: extract, confirm in one summary, save.
 
 **3. Fill the gaps, one category at a time,** in the order the dashboard's Next list gives (it follows the target tier). For each category, read its reference file and follow it:
-`references/categories/` → `logo.md`, `colour.md`, `typography.md`, `iconography.md`, `voice.md`, `layout.md`, `imagery.md`
+`references/categories/` → `logo.md` (variations, favicon), `colour.md` (light and dark themes), `typography.md`, `iconography.md`, `voice.md`, `layout.md`, `imagery.md`, `backgrounds.md`
 
 Keep each turn light: one or two questions, with a proposal they can accept ("I'd suggest 8px spacing and 8px corners. OK?"). Use a choice UI when the environment offers one. Derive what can be derived (neutral ramp, roles, dark theme, type scale) and show it for confirmation.
 
@@ -74,11 +75,29 @@ Show the dashboard the way this environment shows HTML: publish or update it as 
 
 **5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, package (`references/sharing.md`), deliver the `.skill` file and the source pack, and say in one line what the next tier would add.
 
+## Drafts: proposals wait for a yes, and the user gets reminded
+
+Whenever you propose more than a value or two that the user hasn't confirmed yet (a derived palette, a font pairing, generated logo variations, backgrounds, defaults for a whole category), put them in a **draft**, not the real pack:
+```bash
+python scripts/draft.py start <pack>        # creates <pack>-draft/; make all proposals there
+python scripts/draft.py status <pack>       # what's waiting, since when, and the tier it unlocks
+python scripts/draft.py accept <pack> [--only colour,typography]
+python scripts/draft.py discard <pack> [--only logo]
+```
+Then the real pack only ever holds what the owner said yes to, and the open draft drives the reminders:
+- **The dashboard** shows a banner ("3 proposals waiting for your yes · started 2 days ago · accepting gets you to Advanced"), and Next lists the draft first.
+- **At the start of every session** with an existing pack, run `draft.py status`. If something is waiting, open with one line: what's waiting, how long, and what accepting unlocks. Then offer to review it now, one category at a time. Say it once per session, not in every reply.
+- **At the end of a session** with a draft still open, list what's waiting in one line, so the user knows where to pick up.
+- Accepting confirms generated files automatically. Outside a draft, `brand_edit.py confirm` does the same.
+
+Keep the nudge useful, not nagging: lead with what accepting unlocks, offer the smallest next step ("just the colours?"), and if the user declines, don't raise it again that session.
+
 ## Principles
 
 - **The user decides; you propose.** A design system becomes the source of truth for everything made with it, so a guess saved as "the brand" spreads into every output. Present derived or extracted values as proposals and save them only after a yes. Don't invent brand facts (a Pantone conversion, a "brand font" nobody named, voice traits from thin air).
 - **Defaults are fine when labelled.** If the brand has no opinion on spacing or grids, sensible defaults are a kindness. Say they're defaults.
-- **Never alter the logo** beyond what the user approves (for example a white version of a flat logo for dark backgrounds). Don't redraw or retype wordmarks.
+- **Never alter the logo** beyond what the user approves. Recoloured single-colour and negative versions, lockups assembled from separate symbol and wordmark files, and favicons are fine **as proposals**. Don't redraw or retype wordmarks.
+- **Light and dark are both first-class.** When the brand has a dark theme, check every proposal in both (the dashboard shows them side by side), and pair dark backgrounds with the negative logo.
 - **Licences matter.** Commercial and Adobe fonts are never bundled. Copy in only images the user owns or may use. Don't copy a confidential brand book into the pack; the pack needs the decisions, not the document.
 - **Keep history.** Log each meaningful change with `brand_edit.py log`. It feeds the dashboard's Done list and the version number.
 - **Stay in scope.** If the user asks for a deck or a page during setup, finish or pause the current step, then make it using the system so far. The brand pack's apply notes (`templates/brand-pack/apply/`) say how.
@@ -99,12 +118,15 @@ In environments without a persistent project folder, the pack only exists for th
 | Script | Use |
 |---|---|
 | `init_brand.py <pack> --name … --goal …` | Start an empty pack |
-| `brand_edit.py <command> <pack> …` | All edits: `color`, `derive`, `font`, `scale`, `spacing`, `radius`, `logo`, `set`, `add`, `log` (run with `-h` for details) |
+| `brand_edit.py <command> <pack> …` | All edits: `color`, `derive`, `font`, `scale`, `spacing`, `radius`, `logo`, `set`, `add`, `log`, `confirm` (run with `-h` for details) |
 | `ingest.py <files…> -o candidates.json` | Extract candidate colours, fonts, logos and voice lines from uploads |
 | `validate_brand.py <pack>` | Schema, file and alias validation |
 | `check_system.py <pack>` | Check me |
 | `score_coverage.py <pack>` | Coverage grid, tier and next steps (writes state.json) |
 | `render_dashboard.py <pack>` | Self-contained dashboard HTML |
+| `logo_tools.py recolor / lockup / favicon <pack> …` | Single-colour and negative versions, vertical/horizontal lockups from symbol + wordmark, favicon set |
+| `backgrounds.py <pack> --style …` | Subtle brand backgrounds in every theme and standard sizes, kept readable |
+| `draft.py start / status / accept / discard <pack>` | Keep proposals separate until the owner says yes |
 | `package_brand.py <pack> -o dist/` | Build the `<slug>-brand` skill folder and `.skill` zip |
 
 `examples/acme/` in the repository is a complete fictional pack at the Advanced tier, to look at or test with.

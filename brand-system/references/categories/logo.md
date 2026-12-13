@@ -1,34 +1,59 @@
 # Logo
 
-The logo is the most recognisable part of the brand and the easiest to misuse: wrong background, stretched, too small, or rebuilt from a screenshot.
+The logo is the most recognisable part of the brand and the easiest to misuse: wrong background, stretched, too small, or rebuilt from a screenshot. A logo *system* is a small set of files, each made for a situation.
+
+## The variation matrix
+Every file is one entry in `logo.variants`, described by:
+
+| Field | Values | Meaning |
+|---|---|---|
+| `layout` | `horizontal`, `vertical`, `symbol`, `wordmark` | Symbol (mark) beside the name, stacked above it, the symbol alone, the name alone |
+| `colour` | `full`, `mono`, `negative` | Brand colours · one colour (stamps, embossing, single-colour print) · reversed for dark backgrounds |
+| `background` | `light`, `dark`, `any` | The background it's made for. Check me verifies at least 3:1 against it |
+| `minSize` | `{value, unit}` | Optional, per variant (the symbol's is usually much smaller) |
+
+Plus `logo.favicon`, `logo.minSize` (for the primary), `logo.clearSpace` and `logo.misuse`.
 
 ## Depths
-| Depth | Needs | Manifest fields |
-|---|---|---|
-| 1 Defined | Primary logo file | `logo.primary.file` |
-| 2 Systematic | A version for dark backgrounds (mono or inverse), minimum size, clear space | `logo.inverse` or `logo.mono`, `logo.minSize`, `logo.clearSpace` |
-| 3 Enforced | 3+ misuse rules, files pass check | `logo.misuse[]` |
+| Depth | Needs |
+|---|---|
+| 1 Defined | A primary logo |
+| 2 Systematic | Negative version, single-colour version, symbol for small sizes, minimum size, clear space |
+| 3 Enforced | Horizontal **and** vertical versions, favicon, 3+ misuse rules, every file passes check |
 
-Optional: `logo.mark` (symbol only, for favicons, avatars, small spaces).
+## Ask
+- "Can you share every logo file you have? SVGs are best; brand books often come with a logo folder." Most brands already have the variations. Ask for them before generating anything.
+- For each file, work out layout, colour and background yourself (look at it), and confirm in one table: "horizontal · full colour · for light backgrounds", and so on.
+- "Smallest size it should appear at?" If unknown, propose 96px wide for a horizontal logo and 16px for a symbol.
+- "How much empty space around it?" If unknown, propose "the height of the symbol on all sides".
+- For depth 3: "What should people never do with it?" Offer common ones: stretch or squash, recolour outside the palette, add effects, place on busy photos without a backing, rotate, rebuild the wordmark in another font.
 
-## Ask (one or two questions at a time)
-- "Do you have the logo as SVG? If not, the largest PNG you have." (SVG scales cleanly; PNG blurs when enlarged.)
-- "Is there a version for dark backgrounds?" If not, offer: for simple flat logos you can make a one-colour version by recolouring the SVG fills to white. Show it and ask before saving it as `inverse`.
-- "Smallest size it should appear at?" If unknown, propose 24px for a mark, 96px wide for a wordmark.
-- "How much empty space around it?" If unknown, propose "the height of the logo's main letter/symbol on all sides".
-- For depth 3: "What should people never do with it?" Offer common ones to pick from: stretch or squash, recolour outside the palette, add effects (shadow, glow, outline), place on busy photos without a backing, rotate, rebuild the wordmark in another font.
-
-## Commands
+## Add files
 ```bash
-python scripts/brand_edit.py logo <pack> primary path/to/logo.svg --background light
-python scripts/brand_edit.py logo <pack> inverse path/to/logo-white.svg --background dark
-python scripts/brand_edit.py set <pack> logo.minSize '{"value": 96, "unit": "px", "appliesTo": "primary"}'
+python scripts/brand_edit.py logo <pack> logo.svg --layout horizontal --colour full --primary --min-size 96
+python scripts/brand_edit.py logo <pack> logo-white.svg --layout horizontal --colour negative
+python scripts/brand_edit.py logo <pack> mark.svg --layout symbol --colour full --min-size 16
 python scripts/brand_edit.py set <pack> logo.clearSpace "Height of the symbol on all sides"
 python scripts/brand_edit.py add <pack> logo.misuse "Don't stretch or squash"
 ```
 
+## Generate what's missing (as proposals)
+`scripts/logo_tools.py` makes variations from what exists. Every result is tagged `generated` and shown as a proposal on the dashboard and in the brand pack until the owner says yes (`brand_edit.py confirm` or accepting a draft).
+
+| Missing | Command | Limits |
+|---|---|---|
+| Single colour | `logo_tools.py recolor <pack> --colour mono` | Flat SVGs only (no gradients, images, effects). Light shapes inside the logo (highlights, cut-outs) become the background colour |
+| Negative | `logo_tools.py recolor <pack> --colour negative [--from symbol-full]` | Same. Run it for the symbol too, for small use on dark |
+| Vertical / horizontal | `logo_tools.py lockup <pack> --symbol ID --wordmark ID --layout vertical` | **Only from separate symbol and wordmark files.** Proportions are a starting point; compare with the brand book |
+| Favicon | `logo_tools.py favicon <pack>` | Uses the symbol on a small plate in the background colour, so it shows on light and dark tabs. Writes SVG, ICO and 16–512px PNGs (PNGs need cairosvg or rsvg-convert) |
+
+Show every generated file to the user. Render the dashboard: the Logo variations strip shows each slot, marks proposals, and leaves missing ones dashed.
+
+## Never
+- **Redraw or re-typeset** a logo or wordmark. If the brand has no vertical version and no separate symbol and wordmark files, say a designer should make one. Don't improvise a layout.
+- Recolour a logo with gradients, photos or effects (the script refuses; don't work around it).
+- Make a favicon from a full horizontal logo without saying it will be unreadable at 16px.
+
 ## Watch for
-- **Live text in SVG** (`<text>` elements): the logo renders in whatever font the viewer has. Check me warns. Ask for an outlined export; don't silently redraw a wordmark.
-- **Raster inside SVG** (`<image>`): an SVG wrapper around a PNG. Treat as a PNG.
-- **Never redraw or "improve" a logo** unless the user asks. Recolouring flat fills for an inverse version is fine *with confirmation*; re-typesetting a wordmark is not.
-- Logos from a PDF brand book: extracted images are often low-res previews. Say so and ask for the source file.
+- **Live text in SVG** (`<text>`): the logo renders in whatever font the viewer has, and small text may be unreadable at the minimum size. Check me warns about both. Ask for outlined exports.
+- Logos extracted from a PDF brand book are often low-resolution previews. Say so and ask for the source files.

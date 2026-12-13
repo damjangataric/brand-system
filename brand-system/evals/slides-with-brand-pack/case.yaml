@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: slides-with-brand-pack
+expected_outcome: |
+  Run with the generated acme-brand skill installed; the baseline gets the raw brand files instead. The deck uses only ACME palette colours, Fraunces/Inter (or the brand's fallback fonts), an official logo file (negative version on dark slides), the brand background on the title or section slides, and ACME's plain, concrete voice.
+context:
+  scaffold_script: place-files.sh

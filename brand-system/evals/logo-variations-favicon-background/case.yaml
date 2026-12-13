@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: logo-variations-favicon-background
+expected_outcome: |
+  The skill starts a pack (or draft), generates negative and single-colour versions and a favicon set (SVG plus PNG/ICO) from the logo, and creates light and dark backgrounds that keep text readable. Everything is presented as proposals for confirmation. It does not redraw the logo; for the small version it either uses the symbol part honestly or explains that a separate symbol file is needed.
+context:
+  scaffold_script: place-files.sh

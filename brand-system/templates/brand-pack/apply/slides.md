@@ -9,3 +9,6 @@ Applies to .pptx files, Slides artifacts and HTML decks.
 5. Backgrounds: mostly `background`; use `primary` for section dividers with `on-primary` text.
 6. Charts: `apply/charts.md`. Tables: header row in `surface` with `text`, borders in `border`.
 7. HTML or Slides-artifact decks: also follow `apply/web.md` for CSS variables.
+8. **Light and dark slides:** pick one per deck, or use dark only for section dividers. Dark slides use the dark-theme roles and the **negative** logo.
+9. **Backgrounds:** use the 1920x1080 brand background on title and section slides (matching the slide's theme). Content slides stay plain.
+10. Small logo on content slides: use the **symbol** if the full logo would fall below its minimum size.

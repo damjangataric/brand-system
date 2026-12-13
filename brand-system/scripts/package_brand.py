@@ -14,8 +14,8 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brandlib import (SKILL_DIR, BrandError, contrast, font_stack, load_pack, resolve,  # noqa: E402
-                      to_hex)
+from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_pack,  # noqa: E402
+                      logo_variants, primary_logo, resolve, to_hex)
 from score_coverage import score  # noqa: E402
 from validate_brand import validate  # noqa: E402
 
@@ -69,6 +69,15 @@ def css_for(pack):
         merged.update(changed)
         role_lines = [line for line in block(merged).splitlines() if line.strip().startswith("--color-") and not line.strip().startswith(("--color-brand", "--color-neutral"))]
         out += [f'[data-theme="{n}"] {{', "\n".join(role_lines), "}"]
+    items = pack.m("backgrounds.items", []) or []
+    for theme in names:
+        b = next((x for x in items if x.get("theme") == theme and x.get("size") == "1920x1080"), None) \
+            or next((x for x in items if x.get("theme") == theme), None)
+        if b:
+            sel = ":root" if theme == default else f'[data-theme="{theme}"]'
+            out += [f"{sel} {{ --brand-background: url(\"../{b.get('svg') or b['file']}\"); }}"]
+    if items:
+        out += [".brand-background { background: var(--color-background) var(--brand-background) center / cover; }"]
     return "\n".join(out) + "\n"
 
 
@@ -152,22 +161,52 @@ def summary(pack, state):
 
     # logo
     lines += ["## Logo", ""]
-    if m("logo.primary.file"):
-        for k in ("primary", "inverse", "mono", "mark"):
-            f = m(f"logo.{k}.file")
-            if f:
-                bg = m(f"logo.{k}.background")
-                lines.append(f"- {k}: `{f}`" + (f" (on {bg} backgrounds)" if bg else ""))
+    if logo_variants(pack):
+        lines += ["Pick the version for the space and background. Use the files as they are; never redraw, retype or recolour the logo.", "",
+                  "| Situation | Use |", "|---|---|"]
+        def use(v, fallback):
+            return f"`{v['file']}`" + (" (proposal, not yet confirmed)" if v.get("generated") else "") if v else f"Not defined: {fallback}"
+        hz = find_variant(pack, layout="horizontal", colour="full") or primary_logo(pack)
+        rows = [("Light background, wide space (headers, title slides, letterheads)", hz, "use the primary logo"),
+                ("Light background, narrow or tall space (posters, covers, stories)", find_variant(pack, layout="vertical", colour="full"), "use the primary logo, smaller"),
+                ("Dark background or photo", find_variant(pack, colour="negative") or find_variant(pack, background="dark"), "place the primary logo on a light panel"),
+                ("One-colour use (stamps, embossing, single-colour print, watermarks)", find_variant(pack, colour="mono"), "use the primary logo"),
+                ("Small or square spaces (avatars, app icons, below the minimum size)", find_variant(pack, layout="symbol", colour="full"), "use the primary logo at its minimum size or larger"),
+                ("Small, on dark", find_variant(pack, layout="symbol", colour="negative"), "use the symbol on a light plate")]
+        for situation, v, fb in rows:
+            lines.append(f"| {situation} | {use(v, fb)} |")
+        fav = m("logo.favicon") or {}
+        if fav.get("svg"):
+            lines += ["", f"Favicon set in `assets/favicon/` (SVG, ICO, 180/192/512 PNG). See `apply/web.md` for the HTML tags."]
+        lines.append("")
         if m("logo.minSize"):
             ms = m("logo.minSize")
             lines.append(f"- Minimum size: {ms['value']}{ms['unit']}" + (f" ({ms.get('appliesTo')})" if ms.get("appliesTo") else ""))
+        for v in logo_variants(pack):
+            if v.get("minSize"):
+                lines.append(f"- Minimum size of {v['id']}: {v['minSize']['value']}{v['minSize']['unit']}")
         if m("logo.clearSpace"):
             lines.append(f"- Clear space: {m('logo.clearSpace')}")
         for r in m("logo.misuse", []) or []:
             lines.append(f"- Never: {r}")
-        lines += ["- Use the files as they are. Never redraw, retype or recolour the logo.", ""]
+        lines.append("")
     else:
         lines += ["Not defined. Use the brand name in the heading font instead of a logo.", ""]
+
+    # backgrounds
+    lines += ["## Backgrounds", ""]
+    items = m("backgrounds.items", []) or []
+    if items:
+        lines += ["Subtle brand backgrounds, tested so that body text stays at 4.5:1 or more on top of them.", "",
+                  "| Theme | Size | Use | File |", "|---|---|---|---|"]
+        for b in items:
+            lines.append(f"| {b['theme']} | {b.get('size', '')} | {b.get('use', '')} | `{b['file']}`" + (" (proposal)" if b.get("generated") else "") + " |")
+        lines.append("")
+        for r in m("backgrounds.rules", []) or []:
+            lines.append(f"- {r}")
+        lines += ["- Match the background to the theme: light background with light-theme colours, dark with dark-theme colours and the negative logo.", ""]
+    else:
+        lines += ["Not defined. Use the plain background colour; don't invent patterns or textures.", ""]
 
     # icons
     lines += ["## Icons", ""]
@@ -246,7 +285,7 @@ def description(pack):
         bits.append("colours")
     if any(p.startswith("font.family.") for p in pack.base):
         bits.append("fonts")
-    if pack.m("logo.primary.file"):
+    if logo_variants(pack):
         bits.append("logo")
     if pack.m("voice.traits"):
         bits.append("tone of voice")
@@ -315,6 +354,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     dest, zpath, state = package(a.pack, a.out, not a.no_zip)
     print(f"{dest}" + (f"\n{zpath}" if zpath else ""))
+    if state.get("draft"):
+        print("note: a draft with unconfirmed proposals is open; they are NOT in this package (draft.py status)")
     if state["checks"]["errors"]:
         print(f"note: check me reports {state['checks']['errors']} error(s); packaged anyway")
 
