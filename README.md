@@ -59,7 +59,7 @@ Typography is in Basic on purpose: every output contains text, so a brand withou
 
 ## Install
 
-**Claude apps:** download this repository (Code → Download ZIP), zip the inner `brand-system/` folder on its own, and add that zip as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation.
+**Claude apps:** download [`brand-system.skill`](https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill) from the [latest release](https://github.com/damjangataric/brand-system/releases/latest) and add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation. The release also has `acme-brand.skill`, the brand pack generated from the example brand.
 
 **Claude Code:**
 ```bash
