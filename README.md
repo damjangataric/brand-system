@@ -57,7 +57,7 @@ Eight categories, each filled to a depth:
 
 Typography is in Basic on purpose: every output contains text, so a brand without a font is off-brand from the first word.
 
-![Dashboard of the fictional example brand at the Advanced tier](docs/images/dashboard-acme.png)
+![Dashboard of the fictional example brand at the Professional tier](docs/images/dashboard-acme.png)
 
 ## Install
 
@@ -112,7 +112,7 @@ Tokens follow the [W3C Design Tokens 2025.10](https://www.designtokens.org/tr/20
 
 ## Example
 
-[`examples/acme/`](examples/acme) is a complete pack for **ACME Coffee Co.**, a fictional brand at the Advanced tier, with a dark theme and some deliberate check-me warnings (live logo text, a tagline too small at minimum size, faint borders). Open `examples/acme/dashboard.html` to see the dashboard.
+[`examples/acme/`](examples/acme) is a complete pack for **ACME Coffee Co.**, a fictional brand at the Professional tier, with a dark theme and some deliberate check-me warnings (live logo text, a tagline too small at minimum size, faint borders). Open `examples/acme/dashboard.html` to see the dashboard.
 
 ## Repository layout
 

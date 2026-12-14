@@ -90,7 +90,7 @@ def main():
     save(s3, m3)
     render(s3, "stage-3.html")
 
-    # 4 · The full example: logo variations, favicon, backgrounds, voice and icons
+    # 4 · Professional: the full example (logo variations, favicon, backgrounds, voice, icons, imagery)
     render(ACME, "stage-4.html")
     shutil.rmtree(work)
     print("wrote stage-1..4.html; open index.html")

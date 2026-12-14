@@ -181,7 +181,8 @@ def main():
             print("  Next:")
             for n in state["next"]:
                 tag = ("waiting for your yes" if n["category"] == "draft" else "fix first" if n["category"] == "check"
-                       else f"needed for {state['nextTier']['label']}" if n.get("forTier") and state["nextTier"] else "beyond the next tier")
+                       else f"needed for {state['nextTier']['label']}" if n.get("forTier") and state["nextTier"]
+                       else "beyond the next tier" if state["nextTier"] else "deepens the system")
                 print(f"    - {n['label']}  ({tag})")
         print("  (Coverage % = share of the whole grid that is filled, not progress toward the goal tier.)")
         print(f"  wrote {out}")

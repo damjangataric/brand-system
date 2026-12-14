@@ -4,9 +4,9 @@
   "brand": {
     "name": "ACME Coffee Co.",
     "slug": "acme",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "owner": "Brand team",
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "fictional": true,
     "goalTier": "professional"
   },
@@ -77,7 +77,7 @@
         "layout": "horizontal",
         "colour": "mono",
         "background": "light",
-        "generated": "recoloured from 'horizontal-full' on 2026-12-13"
+        "note": "recoloured from 'horizontal-full' on 2026-12-13; confirmed by owner"
       }
     ],
     "minSize": {
@@ -139,7 +139,13 @@
     ]
   },
   "layout": {},
-  "imagery": {},
+  "imagery": {
+    "style": "Natural daylight, close-ups of hands, beans and cups, warm tones with roast and cream in frame; illustrations are flat line drawings in ink on cream",
+    "avoid": [
+      "Generic stock smiles and staged cafe scenes",
+      "Heavy filters, cold blue casts and AI-looking faces"
+    ]
+  },
   "sources": [
     {
       "type": "manual",
@@ -175,6 +181,14 @@
     {
       "date": "2026-12-13",
       "text": "Confirmed: symbol-negative, symbol-light-1920x1080, symbol-light-1240x1754, symbol-light-1080x1080, symbol-dark-1920x1080, symbol-dark-1240x1754, symbol-dark-1080x1080"
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Imagery style and things to avoid added"
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Confirmed: horizontal-mono"
     }
   ],
   "backgrounds": {
