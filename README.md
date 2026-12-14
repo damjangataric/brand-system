@@ -2,9 +2,9 @@
 
 **A Claude skill that builds your brand's design system with you, safely and in phases: it captures what you have, proposes what's missing without ever redrawing your logo, checks the result, and shows how complete it is.**
 
-![The dashboard switching from a neutral default to each brand as it gets defined](docs/images/dashboard-flip.gif)
+![One brand's dashboard growing from a neutral default at 0% through Basic and Advanced to Professional at 83%](docs/images/dashboard-demo.gif)
 
-*To see one brand grow stage by stage, download the repo and open [`docs/demo/index.html`](docs/demo/) in a browser.*
+*One fictional brand, four stages. To click through them yourself, download the repo and open [`docs/demo/index.html`](docs/demo/) in a browser.*
 
 > Your brand, as structured data Claude can use: confirmed by you, checked, and shareable with your team.
 
@@ -162,7 +162,7 @@ The honest takeaway: the value is in building complete, confirmed, checked brand
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). The coverage rules live in `rules/coverage.json`, so proposing a change to what "Systematic" means is a one-file pull request.
+Maintained as time allows. Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). The coverage rules live in `rules/coverage.json`, so proposing a change to what "Systematic" means is a one-file pull request.
 
 ## License
 
