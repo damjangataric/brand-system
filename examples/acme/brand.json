@@ -4,7 +4,7 @@
   "brand": {
     "name": "ACME Coffee Co.",
     "slug": "acme",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "owner": "Brand team",
     "updated": "2026-12-14",
     "fictional": true,
@@ -98,7 +98,13 @@
         "512": "assets/favicon/icon-512.png"
       },
       "ico": "assets/favicon/favicon.ico"
-    }
+    },
+    "misuse": [
+      "Don't stretch, squash or rotate it",
+      "Don't recolour it outside the brand palette",
+      "Don't place it on busy photos without a plate",
+      "Don't rebuild it from a screenshot; use the files in assets/logo"
+    ]
   },
   "typography": {
     "fonts": [
@@ -116,14 +122,36 @@
         "license": "OFL-1.1",
         "url": "https://fonts.google.com/specimen/Inter"
       }
-    ]
+    ],
+    "substitutions": {
+      "slides": {
+        "Fraunces": "Georgia",
+        "Inter": "Arial"
+      },
+      "documents": {
+        "Fraunces": "Georgia",
+        "Inter": "Calibri"
+      }
+    }
   },
   "iconography": {
     "style": "line",
     "strokeWidth": {
       "value": 1.5,
       "unit": "px"
-    }
+    },
+    "source": {
+      "type": "library",
+      "name": "Lucide",
+      "url": "https://lucide.dev"
+    },
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48
+    ]
   },
   "voice": {
     "traits": [
@@ -134,7 +162,39 @@
     "examples": [
       {
         "text": "Roasted on Tuesday. In your cup by Friday.",
-        "note": "Short, concrete, no superlatives."
+        "note": "Short, concrete, no superlatives.",
+        "audience": "Customers"
+      },
+      {
+        "text": "Roast dates are on every bag. Order by Wednesday for Friday delivery.",
+        "note": "Facts first: dates, days, quantities.",
+        "audience": "Wholesale cafes"
+      }
+    ],
+    "wordList": {
+      "use": [
+        "fresh",
+        "roasted",
+        "small-batch",
+        "by hand",
+        "your cup"
+      ],
+      "avoid": [
+        "world-class",
+        "premium",
+        "artisanal",
+        "best-in-class",
+        "synergy"
+      ]
+    },
+    "audiences": [
+      {
+        "name": "Customers",
+        "notes": "Friendly, second person, short sentences"
+      },
+      {
+        "name": "Wholesale cafes",
+        "notes": "Practical: dates, quantities, roast profiles"
       }
     ]
   },
@@ -189,6 +249,10 @@
     {
       "date": "2026-12-14",
       "text": "Confirmed: horizontal-mono"
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Logo misuse rules, Office font substitutes, icon set and sizes, word lists and audiences added"
     }
   ],
   "backgrounds": {
