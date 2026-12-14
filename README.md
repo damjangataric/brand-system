@@ -4,6 +4,8 @@
 
 ![The dashboard switching from a neutral default to each brand as it gets defined](docs/images/dashboard-flip.gif)
 
+*To see one brand grow stage by stage, download the repo and open [`docs/demo/index.html`](docs/demo/) in a browser.*
+
 > Your brand, as structured data Claude can use: confirmed by you, checked, and shareable with your team.
 
 ---

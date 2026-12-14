@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brand-system · dashboard demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #111; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #eee; height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; }
+  .steps { display: flex; gap: 6px; }
+  .step { padding: 4px 10px; border-radius: 999px; background: #222; color: #888; cursor: pointer; border: 0; font: inherit; }
+  .step.on { background: #eee; color: #111; }
+  .caption { color: #bbb; }
+  .ctrl { margin-left: auto; background: none; border: 1px solid #444; color: #ccc; border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; }
+  main { position: relative; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; transition: opacity .8s ease; }
+</style>
+</head>
+<body>
+<header>
+  <div class="steps" id="steps"></div>
+  <span class="caption" id="caption"></span>
+  <button class="ctrl" id="toggle">Pause</button>
+</header>
+<main>
+  <iframe id="a" title="Dashboard"></iframe>
+  <iframe id="b" title="Dashboard" style="opacity:0"></iframe>
+</main>
+<script>
+// One brand, four stages. Plays on a loop; click a step to jump, Pause to hold.
+const STAGES = [
+  { file: "stage-1.html", label: "1 · Start", caption: "Nothing defined yet: the dashboard uses a neutral default look." },
+  { file: "stage-2.html", label: "2 · Basic", caption: "Logo, colours and fonts confirmed. Proposals wait in a draft, with a nudge to finish." },
+  { file: "stage-3.html", label: "3 · Advanced", caption: "Draft accepted: colour roles, dark theme, type scale and spacing." },
+  { file: "stage-4.html", label: "4 · Nearly Professional", caption: "Logo variations, favicon and brand backgrounds, in light and dark." },
+];
+const HOLD = 3500;
+const a = document.getElementById("a"), b = document.getElementById("b");
+let front = a, back = b, i = 0, playing = true, timer;
+const steps = document.getElementById("steps");
+STAGES.forEach((s, n) => { const el = document.createElement("button"); el.className = "step"; el.textContent = s.label; el.onclick = () => show(n, true); steps.appendChild(el); });
+function show(n, manual) {
+  i = n;
+  back.src = STAGES[n].file;
+  back.onload = () => { back.style.opacity = 1; front.style.opacity = 0; [front, back] = [back, front]; };
+  [...steps.children].forEach((el, k) => el.classList.toggle("on", k === n));
+  document.getElementById("caption").textContent = STAGES[n].caption;
+  clearTimeout(timer);
+  if (playing && !manual) timer = setTimeout(() => show((i + 1) % STAGES.length), HOLD);
+  if (manual && playing) timer = setTimeout(() => show((i + 1) % STAGES.length), HOLD * 2);
+}
+document.getElementById("toggle").onclick = e => {
+  playing = !playing; e.target.textContent = playing ? "Pause" : "Play";
+  clearTimeout(timer); if (playing) timer = setTimeout(() => show((i + 1) % STAGES.length), HOLD);
+};
+front.src = STAGES[0].file; front.onload = null;
+show(0);
+</script>
+</body>
+</html>
