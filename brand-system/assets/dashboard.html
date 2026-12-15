@@ -93,6 +93,17 @@ ul.done li span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orien
 .issues li { padding-left: 14px; position: relative; }
 .issues li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
 .issues li.error::before { background: var(--accent); }
+.issues .fix { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+section:has(details.all[open]) ul.preview { display: none; }
+section:has(details.all[open]) details.all { margin-top: 0; }
+details.all { margin-top: calc(var(--u) * 1.5); font-size: 13px; }
+details.all summary { cursor: pointer; color: var(--accent); font-weight: 600; list-style: none; }
+details.all summary::-webkit-details-marker { display: none; }
+details.all summary::after { content: " ↓"; }
+details.all[open] summary::after { content: " ↑"; }
+details.all .when-open, details.all[open] .when-closed { display: none; }
+details.all[open] .when-open { display: inline; }
+details.all h3 { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: calc(var(--u) * 2) 0 var(--u); }
 .ok-line { font-size: 14px; }
 
 /* draft banner */
@@ -239,8 +250,13 @@ function render() {
 
   const next = s.next.length ? `<ol>${s.next.map(n => `<li><span>${esc(n.label)}${n.categoryLabel ? `<span class="cat-tag">${esc(n.categoryLabel)}${n.forTier && s.nextTier ? " · for " + esc(s.nextTier.label) : ""}</span>` : ""}</span></li>`).join("")}</ol>` : `<p class="empty">Nothing left. Every category is at its maximum.</p>`;
   const done = s.done.length ? `<ul class="done">${s.done.map(d => `<li><time>${esc(d.date)}</time><span title="${esc(d.text)}">${esc(d.text)}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing yet.</p>`;
-  const iss = s.checks.issues;
-  const check = iss.length ? `<ul class="issues">${iss.slice(0, 5).map(i => `<li class="${i.severity}">${esc(i.text)}</li>`).join("")}</ul>${iss.length > 5 ? `<p class="empty" style="margin-top:8px">+${iss.length - 5} more</p>` : ""}` : `<p class="ok-line">${s.tier ? "No issues found." : "Nothing to check yet."}</p>`;
+  const iss = [...s.checks.issues].sort((a, b) => (a.severity === "error" ? 0 : 1) - (b.severity === "error" ? 0 : 1));
+  const issueLi = (i, withFix) => `<li class="${i.severity}">${esc(i.text)}${withFix && i.fix ? `<span class="fix">Fix: ${esc(i.fix)}</span>` : ""}</li>`;
+  const catLabel = id => (s.categories.find(c => c.id === id) || {}).label || id;
+  const groups = [...new Set(iss.map(i => i.category))];
+  const all = iss.length > 3 ? `<details class="all"><summary><span class="when-closed">Show all ${iss.length}, with fixes</span><span class="when-open">Show fewer</span></summary>${groups.map(g =>
+    `<h3>${esc(catLabel(g))}</h3><ul class="issues">${iss.filter(i => i.category === g).map(i => issueLi(i, true)).join("")}</ul>`).join("")}</details>` : "";
+  const check = iss.length ? `<ul class="issues preview">${iss.slice(0, 3).map(i => issueLi(i, iss.length <= 3)).join("")}</ul>${all}` : `<p class="ok-line">${s.tier ? "No issues found." : "Nothing to check yet."}</p>`;
 
   document.getElementById("app").innerHTML = header + banner + goal +
     `<div class="main">${grid}${preview}</div>` + assets +
