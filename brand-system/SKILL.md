@@ -45,9 +45,9 @@ Work out the mode from the request and from whether a source pack already exists
 | Mode | When | Do |
 |---|---|---|
 | **Set up** | No pack yet | Steps 1–5 below |
-| **Upgrade** | A pack exists; user wants more coverage | Score it, show the dashboard, work through `next` |
-| **Status** | "How complete is my brand?" | Score, render dashboard, summarise in one or two lines |
-| **Check me** | "Check my design system" | `check_system.py`; explain each issue in plain words with its fix |
+| **Upgrade** | A pack exists; user wants more coverage | `refresh.py`, show the dashboard, work through `next` |
+| **Status** | "How complete is my brand?" | `refresh.py`, show the dashboard, summarise in one or two lines |
+| **Check me** | "Check my design system" | `check_system.py`, then `refresh.py` (the dashboard lists every finding with its fix); explain each issue in plain words |
 | **Package** | Goal reached, or user asks to share or install | `package_brand.py`, then `references/sharing.md` |
 | **Finish a draft** | A pack has `pendingDraft` (dashboard banner), or the user answers your proposals | `draft.py status`, walk through the waiting categories, then `draft.py accept` / `discard` |
 
@@ -66,10 +66,10 @@ Put the pack where it will survive: the user's project folder if you have one, o
 
 Keep each turn light: one or two questions, with a proposal they can accept ("I'd suggest 8px spacing and 8px corners. OK?"). Use a choice UI when the environment offers one. Derive what can be derived (neutral ramp, roles, dark theme, type scale) and show it for confirmation.
 
-**4. Show progress after every category.**
+**4. Refresh the dashboard after every notable change.** Notable means: something confirmed or accepted, a logo or other file added, a draft started, accepted or discarded, a check run, a package built. Several small edits in one turn get one refresh, at the end of the turn. Never end a turn that changed the pack with a stale dashboard.
 ```bash
 python scripts/brand_edit.py log <pack> "Colour roles and dark theme added" --bump minor
-python scripts/render_dashboard.py <pack> -o <pack>/dashboard.html
+python scripts/refresh.py <pack>    # validate, check, score and render in one call; says what changed
 ```
 Show the dashboard the way this environment shows HTML: publish or update it as an artifact if you can, otherwise present the file (or open it in a browser in Claude Code). Reuse the same artifact on later updates instead of making new ones. The dashboard starts in a neutral theme and switches to the brand as each part gets defined (colours, then fonts, then logo). That switch is the user's visible reward, so keep chat text short and let the dashboard carry the status.
 
@@ -125,9 +125,10 @@ In environments without a persistent project folder, the pack only exists for th
 | `check_system.py <pack>` | Check me |
 | `score_coverage.py <pack>` | Coverage grid, tier and next steps (writes state.json) |
 | `render_dashboard.py <pack>` | Self-contained dashboard HTML |
+| `refresh.py <pack>` | Validate, check, score and render in one call, with a one-line summary of what changed. Use it after every notable change |
 | `logo_tools.py recolor / lockup / favicon <pack> …` | Single-colour and negative versions, vertical/horizontal lockups from symbol + wordmark, favicon set |
 | `backgrounds.py <pack> --style …` | Subtle brand backgrounds in every theme and standard sizes, kept readable |
 | `draft.py start / status / accept / discard <pack>` | Keep proposals separate until the owner says yes |
 | `package_brand.py <pack> -o dist/` | Build the `<slug>-brand` skill folder and `.skill` zip |
 
-`examples/acme/` in the repository is a complete fictional pack at the Advanced tier, to look at or test with.
+`examples/acme/` in the repository is a complete fictional pack at the Professional tier, to look at or test with.
