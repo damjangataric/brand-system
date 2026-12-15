@@ -8,7 +8,9 @@ user and keep it only after a yes (each new variant is tagged `generated` in bra
       the background the version is made for, so cut-outs stay visible.
   lockup <pack> --symbol ID --wordmark ID --layout horizontal|vertical [--gap 0.25] [--symbol-scale 1.0]
       Assemble a horizontal or vertical lockup from separate symbol and wordmark files. Never redraws either part.
-  favicon <pack> [--from ID] [--no-plate]
+  favicon <pack> [--from ID] [--no-plate] [--allow-full-logo]
+      Source, in order: a symbol variant, then a small logo (a variant named mini/icon/mark/glyph/... or roughly
+      square), else it stops and asks for one. It never shrinks the full logo unless --allow-full-logo is given.
       favicon.svg plus 16/32/48 ICO and 180/192/512 PNG (PNG/ICO need cairosvg or rsvg-convert, and Pillow).
       By default the symbol sits on a rounded plate in the brand background colour, so it shows on light and dark tabs.
 
@@ -208,14 +210,48 @@ def cmd_lockup(a):
 
 # ------------------------------------------------------------------ favicon
 
+SMALL_LOGO_NAME = re.compile(r"(mini|icon|mark|symbol|favicon|avatar|small|glyph|monogram|emblem|badge)", re.I)
+
+
+def small_logo_candidate(pack):
+    """A non-symbol variant that looks like a small logo: named like one, or roughly square."""
+    best = None
+    for v in (pack.m("logo") or {}).get("variants", []):
+        if v.get("layout") == "symbol" or not v["file"].lower().endswith(".svg"):
+            continue
+        named = bool(SMALL_LOGO_NAME.search(v["id"] + " " + os.path.basename(v["file"])))
+        try:
+            _, box = svg_inner(read_svg(pack, v))
+            square = 0.8 <= box[2] / box[3] <= 1.25
+        except (SystemExit, ZeroDivisionError, OSError):
+            square = False
+        if named or square:
+            score = (named, square, v.get("colour") == "full")
+            if best is None or score > best[0]:
+                best = (score, v)
+    return best[1] if best else None
+
+
 def cmd_favicon(a):
     pack = load_pack(a.pack)
-    src = variant_by_id(pack, a.source) if a.source else (find_variant(pack, layout="symbol", colour="full")
-                                                          or find_variant(pack, layout="symbol") or primary_logo(pack))
-    if not src:
-        sys.exit("no logo yet")
-    if src["layout"] != "symbol":
-        print("WARNING: no symbol variant, so the favicon uses the full logo. It will be unreadable at 16px; add a symbol.")
+    if a.source:
+        src = variant_by_id(pack, a.source)
+    else:
+        src = find_variant(pack, layout="symbol", colour="full") or find_variant(pack, layout="symbol")
+        if not src:
+            src = small_logo_candidate(pack)
+            if src:
+                print(f"Using '{src['id']}' as the small logo. If that's right, register it as layout 'symbol' "
+                      f"(brand_edit.py logo ... --layout symbol) so other tools find it too.")
+        if not src and a.allow_full_logo:
+            src = primary_logo(pack)
+        if not src:
+            sys.exit("No symbol or small logo found, so no favicon was made. A full logo is unreadable at 16px.\n"
+                     "Ask the user for their small logo (icon, mark, mini version) and add it with "
+                     "brand_edit.py logo <pack> <file> --layout symbol --colour full. "
+                     "Only if they have none and still want one: --allow-full-logo.")
+    if src["layout"] != "symbol" and src is primary_logo(pack):
+        print("WARNING: the favicon uses the full logo (--allow-full-logo). It will be hard to read at 16px.")
     inner, box = svg_inner(read_svg(pack, src))
     themes = list(pack.themes)
     plate = role(pack, "background", themes[0], "#FFFFFF")
@@ -274,6 +310,7 @@ def main():
     p.add_argument("--layout", required=True, choices=["horizontal", "vertical"]); p.add_argument("--gap", type=float, default=0.25)
     p.add_argument("--symbol-scale", type=float, default=1.0); p.set_defaults(fn=cmd_lockup)
     p = sp.add_parser("favicon"); p.add_argument("pack"); p.add_argument("--from", dest="source"); p.add_argument("--no-plate", action="store_true")
+    p.add_argument("--allow-full-logo", action="store_true")
     p.set_defaults(fn=cmd_favicon)
     a = ap.parse_args()
     a.fn(a)

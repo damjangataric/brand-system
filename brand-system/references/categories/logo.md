@@ -45,14 +45,14 @@ python scripts/brand_edit.py add <pack> logo.misuse "Don't stretch or squash"
 | Single colour | `logo_tools.py recolor <pack> --colour mono` | Flat SVGs only (no gradients, images, effects). Light shapes inside the logo (highlights, cut-outs) become the background colour |
 | Negative | `logo_tools.py recolor <pack> --colour negative [--from symbol-full]` | Same. Run it for the symbol too, for small use on dark |
 | Vertical / horizontal | `logo_tools.py lockup <pack> --symbol ID --wordmark ID --layout vertical` | **Only from separate symbol and wordmark files.** Proportions are a starting point; compare with the brand book |
-| Favicon | `logo_tools.py favicon <pack>` | Uses the symbol on a small plate in the background colour, so it shows on light and dark tabs. Writes SVG, ICO and 16–512px PNGs (PNGs need cairosvg or rsvg-convert) |
+| Favicon | `logo_tools.py favicon <pack>` | Uses the symbol on a small plate in the background colour, so it shows on light and dark tabs. With no symbol it uses a small logo (a file named mini, icon, mark…, or roughly square); with neither it stops and you ask for one. Writes SVG, ICO and 16–512px PNGs (PNGs need cairosvg or rsvg-convert) |
 
 Show every generated file to the user. Render the dashboard: the Logo variations strip shows each slot, marks proposals, and leaves missing ones dashed.
 
 ## Never
 - **Redraw or re-typeset** a logo or wordmark. If the brand has no vertical version and no separate symbol and wordmark files, say a designer should make one. Don't improvise a layout.
 - Recolour a logo with gradients, photos or effects (the script refuses; don't work around it).
-- Make a favicon from a full horizontal logo without saying it will be unreadable at 16px.
+- Make a favicon from a full horizontal logo when the brand has a small version. Look for one first; if there is none, ask before using `--allow-full-logo`, and say it will be unreadable at 16px.
 
 ## Watch for
 - **Live text in SVG** (`<text>`): the logo renders in whatever font the viewer has, and small text may be unreadable at the minimum size. Check me warns about both. Ask for outlined exports.

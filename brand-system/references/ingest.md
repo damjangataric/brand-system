@@ -44,4 +44,4 @@ Apply confirmed values with `brand_edit.py`, then record where they came from:
 python scripts/brand_edit.py add <pack> sources '{"type": "brand-guidelines", "file": "brand-guidelines.pdf", "date": "2026-12-12"}'
 python scripts/brand_edit.py log <pack> "Captured colours, fonts and logo from brand guidelines" --bump minor
 ```
-Copy each logo file into the pack with `brand_edit.py logo <pack> <file> --layout … --colour …` (see `categories/logo.md` for the variation matrix). Don't copy the whole brand book in: it may be confidential, and the pack only needs the decisions.
+Copy each logo file into the pack with `brand_edit.py logo <pack> <file> --layout … --colour …` (see `categories/logo.md` for the variation matrix). **Small logos count as `symbol`:** a file named mini, icon, mark, glyph, monogram, avatar or favicon, or a roughly square mark without the name, is the brand's small logo. Register it with `--layout symbol` (ask if unsure). It is what favicons, app icons and small spaces need, and missing it was a real failure in testing. Don't copy the whole brand book in: it may be confidential, and the pack only needs the decisions.

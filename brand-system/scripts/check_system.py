@@ -219,7 +219,20 @@ def check_logo(p):
                 pass
         src = next((v for v in variants if v["id"] == fav.get("source")), None)
         if src and src.get("layout") != "symbol":
-            out.append(issue("warning", "logo", "logo", f"favicon is made from '{src['id']}', not a symbol; a full logo is unreadable at 16px"))
+            from logo_tools import small_logo_candidate  # local import: logo_tools is a CLI module
+            small = small_logo_candidate(p)
+            if small and small["id"] == src["id"]:
+                out.append(issue("warning", "logo", "logo",
+                                 f"favicon is made from '{src['id']}', which looks like your small logo but isn't marked as one",
+                                 f"Register '{src['id']}' as layout 'symbol' so every tool uses it as the small logo"))
+            elif small:
+                out.append(issue("warning", "logo", "logo",
+                                 f"favicon is made from the full logo '{src['id']}', but '{small['id']}' looks like a small logo; a full logo is unreadable at 16px",
+                                 f"Re-run logo_tools.py favicon --from {small['id']}"))
+            else:
+                out.append(issue("warning", "logo", "logo",
+                                 f"favicon is made from '{src['id']}', not a symbol; a full logo is unreadable at 16px",
+                                 "Ask for the brand's small logo (icon, mark, mini version) and rebuild the favicon from it"))
     return out
 
 
