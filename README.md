@@ -2,9 +2,9 @@
 
 **A Claude skill that builds your brand's design system with you, safely and in phases: it captures what you have, proposes what's missing without ever redrawing your logo, checks the result, and shows how complete it is.**
 
-![One brand's dashboard growing from a neutral default at 0% through Basic and Advanced to Professional at 83%](docs/images/dashboard-demo.gif)
+[![One brand's dashboard growing from a neutral default at 0% through Basic and Advanced to Professional at 83%](docs/images/dashboard-demo.gif)](https://damjangataric.github.io/brand-system/demo/)
 
-*One fictional brand, four stages. To click through them yourself, download the repo and open [`docs/demo/index.html`](docs/demo/) in a browser.*
+*One fictional brand, four stages. [Play the live demo](https://damjangataric.github.io/brand-system/demo/) to click through them yourself.*
 
 > Your brand, as structured data Claude can use: confirmed by you, checked, and shareable with your team.
 
