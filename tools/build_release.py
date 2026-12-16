@@ -4,7 +4,7 @@ brand's pack). Also checks that the version agrees everywhere, and prints the CH
 
 Usage:
   python tools/build_release.py [-o dist/]           build both .skill files
-  python tools/build_release.py --check-version 0.3.0 fail unless plugin.json, marketplace.json and SKILL.md say 0.3.0
+  python tools/build_release.py --check-version 0.3.0 fail unless plugin.json, marketplace.json, SKILL.md and CITATION.cff say 0.3.0
   python tools/build_release.py --notes 0.3.0         print that version's CHANGELOG section (release notes)
 """
 import argparse
@@ -50,6 +50,9 @@ def versions():
         head = fh.read().split("\n---", 1)[0]
     m = re.search(r'^\s+version:\s*"?([^"\s]+)"?\s*$', head, re.M)
     found["brand-system/SKILL.md metadata.version"] = m.group(1) if m else None
+    with open(os.path.join(REPO, "CITATION.cff"), encoding="utf-8") as fh:
+        m = re.search(r"^version:\s*\"?([^\"\s]+)", fh.read(), re.M)
+    found["CITATION.cff"] = m.group(1) if m else None
     return found
 
 

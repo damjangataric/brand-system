@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use or adapt brand-system, please credit it like this."
+title: "brand-system"
+type: software
+authors:
+  - given-names: Damjan
+    family-names: Gataric
+    alias: damjangataric
+    website: "https://github.com/damjangataric"
+repository-code: "https://github.com/damjangataric/brand-system"
+url: "https://damjangataric.github.io/brand-system/"
+license: MIT
+version: 0.3.0
+abstract: "A Claude skill that builds your brand's design system with you, safely and in phases: it captures what you have, proposes what's missing without redrawing your logo, checks it, and shows how complete it is."
+keywords:
+  - claude
+  - claude-skill
+  - agent-skills
+  - design-system
+  - design-tokens
+  - brand-guidelines

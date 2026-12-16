@@ -43,6 +43,7 @@ class ExampleBrand(unittest.TestCase):
                 names = z.namelist()
                 skill_md = z.read("acme-brand/SKILL.md").decode("utf-8")
         self.assertTrue(skill_md.startswith("---\nname: acme-brand\n"))
+        self.assertIn("generated-by: \"brand-system", skill_md.split("\n---", 1)[0])
         self.assertIn("acme-brand/css/brand.css", names)
         self.assertIn("acme-brand/brand.json", names)
         fonts = [n for n in names if n.lower().endswith((".otf", ".ttf", ".woff", ".woff2"))]

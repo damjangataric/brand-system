@@ -1,6 +1,11 @@
 ---
 name: brand-system
 description: Build, upgrade and check a brand's design system (logo and its variations, favicon, colours in light and dark mode, typography, iconography, tone of voice, layout, imagery, brand backgrounds) so everything made with Claude comes out on-brand. Shows a coverage dashboard with what is defined, what is next and the tier reached (Basic, Advanced or Professional), and packages the result as a shareable brand skill for individuals or whole teams. Use this whenever someone wants to set up or improve brand guidelines, a design system, brand kit, style guide, visual identity or brand tokens for AI work, uploads brand guidelines, logos, templates or examples to capture their brand, asks how complete their brand is, or wants to check their design system, even if they never say design system.
+license: MIT
+metadata:
+  author: Damjan Gataric
+  version: "0.3.0"
+  repository: https://github.com/damjangataric/brand-system
 ---
 
 # Brand System

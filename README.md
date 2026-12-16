@@ -10,6 +10,8 @@
 
 > Your brand, as structured data Claude can use: confirmed by you, checked, and shareable with your team.
 
+Created by [Damjan Gataric](https://github.com/damjangataric).
+
 ---
 
 ## Why
@@ -181,4 +183,4 @@ Maintained as time allows. Issues and pull requests are welcome. See [CONTRIBUTI
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). If you use or adapt brand-system, please credit it as [CITATION.cff](CITATION.cff) describes.

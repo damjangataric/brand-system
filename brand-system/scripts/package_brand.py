@@ -9,6 +9,7 @@ Usage:  python package_brand.py <pack_dir> [-o dist/] [--no-zip]
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import zipfile
@@ -25,6 +26,14 @@ APPLY = [("web.md", "Web pages, dashboards, HTML artifacts"), ("slides.md", "Sli
          ("documents.md", "Documents, reports, PDFs"), ("spreadsheets.md", "Spreadsheets"),
          ("charts.md", "Charts and data visualisation"), ("images.md", "Images, SVG, social graphics"),
          ("motion.md", "GIFs and video"), ("writing.md", "Wording in any output")]
+
+
+def generator():
+    """Credit line for generated packs: this skill's name, version and home, read from its SKILL.md."""
+    with open(os.path.join(SKILL_DIR, "SKILL.md"), encoding="utf-8") as fh:
+        head = fh.read().split("\n---", 1)[0]
+    version = re.search(r'^\s+version:\s*"?([^"\s]+)"?\s*$', head, re.M)
+    return "brand-system" + (f" {version.group(1)}" if version else "") + " (https://github.com/damjangataric/brand-system)"
 
 
 def tok_hex(flat, path):
@@ -331,7 +340,8 @@ def package(pack_dir, out_dir, make_zip=True):
     shutil.copytree(os.path.join(TEMPLATES, "apply"), os.path.join(dest, "apply"))
 
     with open(os.path.join(dest, "SKILL.md"), "w", encoding="utf-8") as fh:
-        fh.write(f"---\nname: {name}\ndescription: {json.dumps(description(pack), ensure_ascii=False)}\n---\n\n")
+        fh.write(f"---\nname: {name}\ndescription: {json.dumps(description(pack), ensure_ascii=False)}\n"
+                 f"metadata:\n  generated-by: {json.dumps(generator())}\n---\n\n")
         fh.write(summary(pack, state))
 
     zpath = None
