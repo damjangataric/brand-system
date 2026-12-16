@@ -14,9 +14,26 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brandlib import SKILL_DIR, count_tokens, load_pack, logo_variants, read_json, write_json  # noqa: E402
-from check_system import run_checks  # noqa: E402
+from check_system import counts, run_checks  # noqa: E402
 
 RULES = read_json(os.path.join(SKILL_DIR, "rules", "coverage.json"))
+STEPS = read_json(os.path.join(SKILL_DIR, "rules", "next-steps.json"))["steps"]
+
+
+def hub_info(n, brand, errors):
+    """Add what the dashboard hub shows for a next step: why, minutes, what to prepare, and a ready prompt."""
+    if n["category"] == "check":
+        n.update(kind="decision", minutes=max(2, 2 * errors), why="Errors break something for the people using the brand, like unreadable text.",
+                 prepare="Nothing. Each error comes with a proposed fix.",
+                 prompt=f"Check me for {brand}: walk me through the errors one at a time, with a fix for each.")
+    elif n["category"] == "draft":
+        n.update(kind="decision", minutes=5, why="Proposals only count once you say yes; until then they stay in the draft.",
+                 prepare="Nothing. I'll show them one category at a time.",
+                 prompt=f"Show me the proposals waiting in the {brand} draft, one category at a time.")
+    else:
+        n.update(STEPS.get(n["criterion"], {}))
+        n["prompt"] = f"Next step for {brand}: {n['label'][0].lower() + n['label'][1:]}."
+    return n
 
 
 def _present(v):
@@ -133,6 +150,9 @@ def score(pack, with_draft=True):
             nxt = [n for n in nxt if n["category"] not in waiting]
             nxt.insert(0, dict(category="draft", categoryLabel="Draft", label=label, criterion=None, forTier=True))
 
+    for n in nxt:
+        hub_info(n, pack.name, len(errors))
+
     total = sum(c["maxDepth"] for c in cats)
     met = sum(c["depth"] for c in cats)
     history = list(reversed(pack.m("history", []) or []))
@@ -151,7 +171,7 @@ def score(pack, with_draft=True):
         "nextAll": nxt,
         "done": history[:5],
         "draft": draft,
-        "checks": {"errors": len(errors), "warnings": len(issues) - len(errors), "issues": issues},
+        "checks": dict(zip(("errors", "warnings", "accepted"), counts(issues)), issues=issues),
         "theme": {
             "colour": "brand" if by_id["colour"]["depth"] >= 1 else "default",
             "typography": "brand" if by_id["typography"]["depth"] >= 1 else "default",

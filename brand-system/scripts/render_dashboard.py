@@ -109,10 +109,12 @@ def thumb_uri(path, width=480):
     return data_uri(path)
 
 
-def render(pack_dir, out=None):
+def render(pack_dir, out=None, changed=None):
     pack = load_pack(pack_dir)
     default = load_default()
     state = score(pack)
+    state["changed"] = changed
+    state["share"] = pack.m("sharing")
     themes, heading, body = theme_vars(pack, default, state)
 
     # Header logo: symbol if there is one (the name sits next to it), else the primary; negative versions in dark.
@@ -179,8 +181,9 @@ def main():
     ap = argparse.ArgumentParser(description="Render the brand dashboard")
     ap.add_argument("pack")
     ap.add_argument("-o", "--out")
+    ap.add_argument("--changed", help="one line on what changed since the last refresh (refresh.py passes it)")
     a = ap.parse_args()
-    out, state = render(a.pack, a.out)
+    out, state = render(a.pack, a.out, a.changed)
     tier = state["tier"]["label"] if state["tier"] else "no tier yet"
     print(f"{out}  ({tier}, {state['progress']['percent']}% covered)")
 

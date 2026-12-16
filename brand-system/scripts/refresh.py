@@ -68,17 +68,22 @@ def main():
     if code:
         print("Scoring failed:\n" + out)
         sys.exit(1)
+    with open(state_path, encoding="utf-8") as fh:
+        st = json.load(fh)
+    after = summary(st)
+    changed = describe(before, after)
+    st["changed"] = changed
+    with open(state_path, "w", encoding="utf-8") as fh:
+        json.dump(st, fh, indent=2, ensure_ascii=False)
     dash = os.path.join(a.pack, "dashboard.html")
-    code, out = run("render_dashboard.py", a.pack, "-o", dash)
+    code, out = run("render_dashboard.py", a.pack, "-o", dash, "--changed", changed)
     if code:
         print("Rendering failed:\n" + out)
         sys.exit(1)
 
-    with open(state_path, encoding="utf-8") as fh:
-        after = summary(json.load(fh))
     tier = after["tier"] or "no tier yet"
     print(f"{tier} · {after['percent']}% · {after['errors']} errors · {after['warnings']} warnings"
-          f"{' · draft waiting' if after['draft'] else ''} | changed: {describe(before, after)}")
+          f"{' · draft waiting' if after['draft'] else ''} | changed: {changed}")
     print(f"dashboard: {dash}")
 
 
