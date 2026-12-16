@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} (${{ matrix.deps }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Python the README promises, with the standard library only.
+          - python: "3.8"
+            deps: stdlib only
+            os: ubuntu-22.04
+          # Current Python with every optional dependency, as in Claude's code environment.
+          - python: "3.13"
+            deps: optional deps
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install optional dependencies
+        if: matrix.deps == 'optional deps'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q librsvg2-bin
+          python -m pip install --quiet jsonschema Pillow pypdf
+      - name: Run tests
+        working-directory: tests
+        run: python -m unittest -v
+      - name: Check the example brand, as CONTRIBUTING.md describes
+        working-directory: brand-system
+        run: |
+          python scripts/validate_brand.py ../examples/acme
+          python scripts/check_system.py ../examples/acme
+          python scripts/score_coverage.py ../examples/acme -o "$RUNNER_TEMP/state.json" --print
+          python scripts/package_brand.py ../examples/acme -o "$RUNNER_TEMP/dist"

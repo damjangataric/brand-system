@@ -1,5 +1,7 @@
 # brand-system
 
+[![CI](https://github.com/damjangataric/brand-system/actions/workflows/ci.yml/badge.svg)](https://github.com/damjangataric/brand-system/actions/workflows/ci.yml)
+
 **A Claude skill that builds your brand's design system with you, safely and in phases: it captures what you have, proposes what's missing without ever redrawing your logo, checks the result, and shows how complete it is.**
 
 [![One brand's dashboard growing from a neutral default at 0% through Basic and Advanced to Professional at 83%](docs/images/dashboard-demo.gif)](https://damjangataric.github.io/brand-system/demo/)
@@ -138,8 +140,9 @@ brand-system/                 the skill (this folder is what gets installed)
 ├── assets/                   dashboard template, neutral default theme
 ├── templates/brand-pack/     apply notes copied into each brand pack
 └── evals/                    test cases (claude plugin eval format)
-examples/acme/             fictional example brand
-docs/                         spec and images
+examples/acme/                fictional example brand
+tests/                        unit and regression tests for the scripts (standard library only)
+docs/                         spec, images and the live demo (served on GitHub Pages)
 ```
 
 ## How it was tested
