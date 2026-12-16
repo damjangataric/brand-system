@@ -63,12 +63,24 @@ Typography is in Basic on purpose: every output contains text, so a brand withou
 
 **Claude apps:** download [`brand-system.skill`](https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill) from the [latest release](https://github.com/damjangataric/brand-system/releases/latest) and add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation. The release also has `acme-brand.skill`, the brand pack generated from the example brand.
 
-**Claude Code:**
+**Claude Code:** install it as a plugin, in a terminal:
+```bash
+claude plugin install brand-system --marketplace damjangataric/brand-system
+```
+On an older Claude Code without `--marketplace`, use two steps:
+```bash
+claude plugin marketplace add damjangataric/brand-system
+claude plugin install brand-system@damjangataric
+```
+Add `--scope project` to the install command to turn it on for everyone who works in the current project, and commit `.claude/settings.json`. Then start a new session, or run `/reload-plugins`. To update, run `claude plugin update brand-system@damjangataric`, or turn on auto-update for the marketplace in `/plugin`.
+
+To copy the files by hand instead:
 ```bash
 git clone https://github.com/damjangataric/brand-system.git
 cp -r brand-system/brand-system ~/.claude/skills/          # personal
 # or: cp -r brand-system/brand-system .claude/skills/      # this project only
 ```
+If you copied it by hand before, delete that copy when you switch to the plugin, so only one version loads.
 
 Requirements: Python 3.8+ (Claude's code environment has it). Optional: `jsonschema` (stricter validation), `Pillow` and `pypdf` (reading images and PDFs), `cairosvg` or `rsvg-convert` (PNG favicons and backgrounds, and more accurate logo recolouring).
 

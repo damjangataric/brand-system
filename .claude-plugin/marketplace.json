@@ -1,0 +1,18 @@
+{
+  "name": "damjangataric",
+  "owner": {
+    "name": "Damjan Gataric",
+    "url": "https://github.com/damjangataric"
+  },
+  "description": "Damjan Gataric's Claude skills.",
+  "plugins": [
+    {
+      "name": "brand-system",
+      "source": "./",
+      "version": "0.3.0",
+      "description": "Builds your brand's design system with you, safely and in phases, and packages it as a brand skill your team can install.",
+      "category": "design",
+      "keywords": ["brand", "design-system", "design-tokens"]
+    }
+  ]
+}
