@@ -1,0 +1,14 @@
+{
+  "name": "brand-system",
+  "version": "0.3.0",
+  "description": "Builds your brand's design system with you, safely and in phases: captures what you have, proposes what's missing without redrawing your logo, checks it, shows how complete it is, and packages it as a brand skill your team can install.",
+  "author": {
+    "name": "Damjan Gataric",
+    "url": "https://github.com/damjangataric"
+  },
+  "homepage": "https://damjangataric.github.io/brand-system/",
+  "repository": "https://github.com/damjangataric/brand-system",
+  "license": "MIT",
+  "keywords": ["brand", "design-system", "design-tokens", "brand-guidelines", "style-guide", "logo", "favicon"],
+  "skills": ["./brand-system"]
+}

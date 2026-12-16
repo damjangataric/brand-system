@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brand-system: a Claude skill that builds your brand's design system</title>
+<meta name="description" content="A Claude skill that builds your brand's design system with you, safely and in phases: it captures what you have, proposes what's missing without redrawing your logo, checks it, and shows how complete it is.">
+<meta property="og:title" content="brand-system">
+<meta property="og:description" content="A Claude skill that builds your brand's design system with you, safely and in phases.">
+<meta property="og:image" content="https://damjangataric.github.io/brand-system/images/dashboard-acme.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fafaf9; color: #1c1917; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 24px 72px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.01em; }
+  h2 { font-size: 22px; margin: 48px 0 12px; }
+  .lead { font-size: 20px; color: #44403c; margin: 0 0 28px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  .primary { background: #1c1917; color: #fafaf9; }
+  .secondary { border: 1px solid #d6d3d1; color: #1c1917; }
+  img { width: 100%; border-radius: 10px; border: 1px solid #e7e5e4; display: block; }
+  .caption { color: #78716c; font-size: 15px; margin-top: 8px; }
+  pre { background: #1c1917; color: #f5f5f4; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 14px; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  footer { margin-top: 56px; color: #78716c; font-size: 15px; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>brand-system</h1>
+  <p class="lead">A Claude skill that builds your brand's design system with you, safely and in phases. It captures what you have, proposes what's missing without ever redrawing your logo, checks the result, and shows how complete it is.</p>
+  <div class="actions">
+    <a class="btn primary" href="demo/">Play the live demo</a>
+    <a class="btn secondary" href="https://github.com/damjangataric/brand-system/releases/latest">Download the skill</a>
+    <a class="btn secondary" href="https://github.com/damjangataric/brand-system">View on GitHub</a>
+  </div>
+  <a href="demo/"><img src="images/dashboard-demo.gif" alt="One brand's dashboard growing from a neutral default at 0% through Basic and Advanced to Professional at 83%"></a>
+  <p class="caption">One fictional brand, four stages. The demo plays them in a loop; click a stage to jump to it.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li><strong>You confirm; it proposes.</strong> Extracted and generated values wait in a draft until you say yes.</li>
+    <li><strong>It never redraws your logo.</strong> It recolours flat logos, assembles lockups from your own files, and makes favicons from your symbol, all as proposals.</li>
+    <li><strong>It checks itself.</strong> Contrast in light and dark, fonts and licences, logo legibility at minimum size, background readability.</li>
+    <li><strong>It shows the gaps.</strong> A coverage grid and tiers (Basic, Advanced, Professional) let you build in phases.</li>
+    <li><strong>It packages the result</strong> as a brand skill your whole team can install.</li>
+  </ul>
+
+  <h2>Install</h2>
+  <p><strong>Claude apps:</strong> download <a href="https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill">brand-system.skill</a> and add it as a skill where your Claude settings allow uploading skills.</p>
+  <p><strong>Claude Code:</strong></p>
+  <pre>claude plugin install brand-system --marketplace damjangataric/brand-system</pre>
+  <p>Then ask Claude: <em>"Set up our design system. Here's our brand guidelines PDF and logo."</em></p>
+
+  <footer>Created by <a href="https://github.com/damjangataric">Damjan Gataric</a>. MIT licence.</footer>
+</main>
+</body>
+</html>

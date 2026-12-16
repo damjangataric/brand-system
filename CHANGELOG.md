@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to brand-system. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): patch releases are fixes only, and new features wait for the next minor release.
+
+Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
+
+## [0.3.0] - Unreleased
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and add it as a skill, where your Claude settings allow uploading skills.
+- **Claude Code:** `claude plugin install brand-system --marketplace damjangataric/brand-system`. Add `--scope project` to turn it on for everyone in a project.
+
+**Added**
+- **Install as a Claude Code plugin.** One command installs it, the plugin manager keeps it up to date, and `--scope project` turns it on for a whole team.
+- **Live demo on the web.** The four-stage dashboard demo opens in a browser at [damjangataric.github.io/brand-system](https://damjangataric.github.io/brand-system/), with no download needed.
+- **Author and licence in the skill.** SKILL.md now carries the licence, author and version, and each generated brand pack names brand-system as its source.
+- **Tests and CI.** Regression tests for the bugs fixed in v0.2, run by GitHub Actions on every change, on Python 3.8 and on current Python.
+- **Release workflow.** A version tag builds both `.skill` files and drafts the release from this changelog.
+- This changelog, and `CITATION.cff` for crediting the project.
+
+**Also attached:** `acme-brand.skill`, the brand pack for the fictional example brand.
+
+## [0.2.2] - 2026-12-15
+
+Fixes from the first real-brand trial. No changes to how you set up or score a brand.
+
+**Fixed**
+- **Favicon uses the brand's small logo.** It now picks a symbol, then a small logo (a file named mini, icon, mark… or a roughly square mark), and otherwise asks for one. It no longer shrinks the full logo to 16px without asking. Check me points to a small logo when one exists.
+- **Check me shows everything.** The dashboard shows the top 3 findings, errors first, then "Show all N, with fixes" opens the full list, grouped by category. Previously it stopped at 5.
+- **The dashboard stays up to date.** The new `refresh.py` validates, checks, scores and renders in one call and says what changed. The skill now refreshes the dashboard after every notable change.
+
+## [0.2.1] - 2026-12-14
+
+Polish release. No changes to how you set up or score a brand.
+
+**Changed**
+- Dashboard: at the top tier, the legend no longer shows an empty "Needed for" item, and long entries in the Done list are cut to two lines (hover for the full text).
+- At the top tier, next steps are labelled "deepens the system" instead of "beyond the next tier".
+- The ACME example now reaches Professional at 83%, with 0 check errors. The added parts are imagery style, logo misuse rules, Office font substitutes, an icon set and sizes, and word lists and audiences with example lines.
+- New README GIF: one brand growing from 0% to Professional.
+
+## [0.2.0] - 2026-12-14
+
+First public release.
+
+**Added**
+- Captures your brand from guidelines PDFs, logo files, Office templates and images, as proposals you confirm
+- Builds the system in phases: 8 categories × 3 depths, with Basic / Advanced / Professional tiers on a live dashboard
+- Proposes what's missing without redrawing your logo: single-colour and negative versions, lockups from your own symbol and wordmark, favicon set, light and dark themes, subtle brand backgrounds
+- Keeps proposals in a draft until you say yes, and reminds you what accepting them unlocks
+- "Check me": contrast in light and dark, fonts and licences, logo legibility, background readability
+- Packages everything as a `<brand>-brand` skill your team can install
+
+[0.3.0]: https://github.com/damjangataric/brand-system/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/damjangataric/brand-system/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/damjangataric/brand-system/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/damjangataric/brand-system/releases/tag/v0.2.0
