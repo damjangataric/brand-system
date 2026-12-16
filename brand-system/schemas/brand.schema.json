@@ -616,6 +616,30 @@
           }
         }
       }
+    },
+    "sharing": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Written by package_brand.py: when and for whom the brand pack was last packaged.",
+      "properties": {
+        "packaged": {
+          "type": "string",
+          "format": "date"
+        },
+        "version": {
+          "type": "string"
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "solo",
+            "team"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        }
+      }
     }
   },
   "$defs": {
