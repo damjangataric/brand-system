@@ -584,6 +584,38 @@
           "format": "date"
         }
       }
+    },
+    "decisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Decisions the owner made about check me findings and the like. The brand book wins over generic advice.",
+      "properties": {
+        "acceptedWarnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "reason"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

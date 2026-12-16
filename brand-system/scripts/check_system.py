@@ -8,6 +8,7 @@ Usage:  python check_system.py <pack_dir> [--json]
 Exit code 0 = no errors (warnings allowed), 1 = errors.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -29,8 +30,13 @@ CONTRAST_PAIRS = [
 ]
 
 
+def issue_id(category, check, text):
+    """Stable short id, so an owner's decision about a warning survives re-runs."""
+    return hashlib.sha1(f"{category}|{check}|{text}".encode("utf-8")).hexdigest()[:8]
+
+
 def issue(sev, category, check, text, fix=None):
-    d = {"severity": sev, "category": category, "check": check, "text": text}
+    d = {"id": issue_id(category, check, text), "severity": sev, "category": category, "check": check, "text": text}
     if fix:
         d["fix"] = fix
     return d
@@ -323,14 +329,34 @@ CHECKS = {
 }
 
 
+def accepted_warnings(pack):
+    """Warnings the owner decided to keep, by id: {id: {"reason": ..., "date": ...}}."""
+    return {d["id"]: d for d in (pack.m("decisions.acceptedWarnings", []) or []) if d.get("id")}
+
+
 def run_checks(pack):
+    """Every check's issues. Warnings the owner accepted get accepted=True and their reason;
+    they stay in the results (so nothing is hidden) but no longer count as warnings."""
     results = {}
     for name, fn in CHECKS.items():
         try:
             results[name] = fn(pack)
         except BrandError as e:
             results[name] = [issue("error", "system", name, str(e))]
+    ok = accepted_warnings(pack)
+    for v in results.values():
+        for i in v:
+            if i["severity"] == "warning" and i["id"] in ok:
+                i["accepted"] = True
+                i["reason"] = ok[i["id"]].get("reason", "")
     return results
+
+
+def counts(issues):
+    """(errors, open warnings, accepted warnings)."""
+    e = sum(1 for i in issues if i["severity"] == "error")
+    acc = sum(1 for i in issues if i.get("accepted"))
+    return e, len(issues) - e - acc, acc
 
 
 def main():
@@ -341,17 +367,22 @@ def main():
     pack = load_pack(a.pack)
     results = run_checks(pack)
     issues = [i for v in results.values() for i in v]
-    errors = [i for i in issues if i["severity"] == "error"]
+    n_err, n_warn, n_acc = counts(issues)
     if a.json:
-        print(json.dumps({"brand": pack.name, "errors": len(errors), "issues": issues}, indent=2))
+        print(json.dumps({"brand": pack.name, "errors": n_err, "warnings": n_warn, "accepted": n_acc, "issues": issues}, indent=2))
     else:
         print(f"Check me: {pack.name}")
         if not issues:
             print("  No issues.")
         for i in issues:
-            print(f"  {i['severity'].upper():7s} [{i['category']}] {i['text']}" + (f"\n          fix: {i['fix']}" if i.get("fix") else ""))
-        print(f"{len(errors)} error(s), {len(issues) - len(errors)} warning(s)")
-    sys.exit(1 if errors else 0)
+            if i.get("accepted"):
+                continue
+            print(f"  {i['severity'].upper():7s} {i['id']} [{i['category']}] {i['text']}" + (f"\n          fix: {i['fix']}" if i.get("fix") else ""))
+        for i in issues:
+            if i.get("accepted"):
+                print(f"  ACCEPTED {i['id']} [{i['category']}] {i['text']}\n          reason: {i.get('reason') or '(none given)'}")
+        print(f"{n_err} error(s), {n_warn} warning(s)" + (f", {n_acc} accepted by the owner" if n_acc else ""))
+    sys.exit(1 if n_err else 0)
 
 
 if __name__ == "__main__":
