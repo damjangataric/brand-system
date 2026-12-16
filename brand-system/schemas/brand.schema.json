@@ -500,7 +500,9 @@
                   "symbol",
                   "gradient",
                   "waves",
-                  "custom"
+                  "custom",
+                  "image",
+                  "solid"
                 ]
               },
               "size": {
@@ -537,6 +539,37 @@
               },
               "generated": {
                 "type": "string"
+              },
+              "layout": {
+                "enum": [
+                  "over",
+                  "beside",
+                  "solid"
+                ],
+                "description": "over: text may sit anywhere on it (subtle patterns). beside: text only in textArea, never on the image. solid: plain colour."
+              },
+              "textArea": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "side": {
+                    "enum": [
+                      "left",
+                      "top"
+                    ]
+                  },
+                  "box": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "description": "x0, y0, x1, y1 as fractions"
+                  }
+                }
               }
             }
           }
@@ -546,6 +579,11 @@
           "items": {
             "type": "string"
           }
+        },
+        "recipe": {
+          "type": "object",
+          "description": "How the backgrounds were made, so new sizes can be generated later",
+          "additionalProperties": true
         }
       }
     },

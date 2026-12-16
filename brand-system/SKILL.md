@@ -143,7 +143,8 @@ In environments without a persistent project folder, the pack only exists for th
 | `render_dashboard.py <pack>` | Self-contained dashboard HTML |
 | `refresh.py <pack>` | Validate, check, score and render in one call, with a one-line summary of what changed. Use it after every notable change |
 | `logo_tools.py recolor / lockup / favicon <pack> …` | Single-colour and negative versions, vertical/horizontal lockups from symbol + wordmark, favicon set |
-| `backgrounds.py <pack> --style …` | Subtle brand backgrounds in every theme and standard sizes, kept readable |
+| `backgrounds.py <pack> --style …` | Solid, gradient or quiet pattern backgrounds in every theme and standard sizes, kept readable |
+| `adapt_background.py <pack> <image> --uses …` | Adapt the brand's own cover or key visual to each use: image on one side, text on a solid area |
 | `draft.py start / status / accept / discard <pack>` | Keep proposals separate until the owner says yes |
 | `package_brand.py <pack> -o dist/ [--audience solo\|team] [--owner "Name"]` | Build the `<slug>-brand` skill folder and `.skill` zip; for a team, with `TEAM.md` |
 

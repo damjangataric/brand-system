@@ -207,10 +207,17 @@ def summary(pack, state):
     lines += ["## Backgrounds", ""]
     items = m("backgrounds.items", []) or []
     if items:
-        lines += ["Subtle brand backgrounds, tested so that body text stays at 4.5:1 or more on top of them.", "",
-                  "| Theme | Size | Use | File |", "|---|---|---|---|"]
+        lines += ["Brand backgrounds. **Over text** ones are tested so body text stays at 4.5:1 or more anywhere on them. "
+                  "**Beside text** ones carry the brand's image on one side: put text only in the clear area named, never on the image. "
+                  "**Solid** ones are for light pages and content slides.", "",
+                  "| Theme | Size | Use | Text goes | File |", "|---|---|---|---|---|"]
         for b in items:
-            lines.append(f"| {b['theme']} | {b.get('size', '')} | {b.get('use', '')} | `{b['file']}`" + (" (proposal)" if b.get("generated") else "") + " |")
+            lay = b.get("layout", "over")
+            ta = b.get("textArea") or {}
+            box = ta.get("box", [0, 0, 1, 1])
+            where = "anywhere" if lay in ("over", "solid") else \
+                (f"left {round(100 * box[2])}% only" if ta.get("side") == "left" else f"top {round(100 * box[3])}% only")
+            lines.append(f"| {b['theme']} | {b.get('size', '')} | {b.get('use', '')} | {where} | `{b['file']}`" + (" (proposal)" if b.get("generated") else "") + " |")
         lines.append("")
         for r in m("backgrounds.rules", []) or []:
             lines.append(f"- {r}")

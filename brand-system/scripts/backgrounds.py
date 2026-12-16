@@ -6,7 +6,7 @@ colour at low opacity over the theme's background colour, and the script refuses
 text below 4.5:1 anywhere on the background (check me re-verifies this from the recorded colours).
 
 Usage:
-  python backgrounds.py <pack> --style dots|grid|lines|symbol|gradient|waves [--themes light,dark]
+  python backgrounds.py <pack> --style solid|gradient|dots|grid|lines|symbol|waves [--themes light,dark]
                          [--sizes 1920x1080,1240x1754,1080x1080,1200x630] [--opacity 0.07] [--ink primary|accent|text]
 
 Sizes: 1920x1080 slides and web (16:9) · 1240x1754 A4 portrait at 150 dpi · 1080x1080 square social · 1200x630 link previews.
@@ -56,6 +56,8 @@ def pattern(style, w, h, ink, opacity, symbol_uri=None):
             pts = " ".join(f"L {x:.1f} {y0 + math.sin(x / (u * 9) + i * 0.6) * u * 0.9:.1f}" for x in range(0, int(w) + 40, 40))
             paths.append(f'<path d="M 0 {y0:.1f} {pts}" fill="none" stroke="{ink}" stroke-width="{max(1, u * 0.08):.2f}"/>')
         return f'<g opacity="{opacity}">{"".join(paths)}</g>'
+    if style == "solid":
+        return ""
     if style == "gradient":
         return (f'<defs><radialGradient id="g" cx="0.85" cy="0.1" r="0.9"><stop offset="0" stop-color="{ink}" stop-opacity="{opacity}"/>'
                 f'<stop offset="1" stop-color="{ink}" stop-opacity="0"/></radialGradient></defs>'
@@ -78,7 +80,7 @@ def pattern(style, w, h, ink, opacity, symbol_uri=None):
 def main():
     ap = argparse.ArgumentParser(description="Generate subtle brand backgrounds", formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     ap.add_argument("pack")
-    ap.add_argument("--style", required=True, choices=["dots", "grid", "lines", "symbol", "gradient", "waves"])
+    ap.add_argument("--style", required=True, choices=["solid", "gradient", "dots", "grid", "lines", "symbol", "waves"])
     ap.add_argument("--themes", help="comma list; default: every theme the brand has")
     ap.add_argument("--sizes", default=DEFAULT_SIZES)
     ap.add_argument("--opacity", type=float, default=0.07)
