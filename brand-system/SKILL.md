@@ -53,8 +53,17 @@ Work out the mode from the request and from whether a source pack already exists
 | **Upgrade** | A pack exists; user wants more coverage | `refresh.py`, show the dashboard, work through `next` |
 | **Status** | "How complete is my brand?" | `refresh.py`, show the dashboard, summarise in one or two lines |
 | **Check me** | "Check my design system" | `check_system.py`, then `refresh.py` (the dashboard lists every finding with its fix); explain each issue in plain words |
-| **Package** | Goal reached, or user asks to share or install | `package_brand.py`, then `references/sharing.md` |
+| **Package** | Goal reached, or user asks to share or install | Ask "just you, or a team?", then `package_brand.py --audience …`, then `references/sharing.md` |
 | **Finish a draft** | A pack has `pendingDraft` (dashboard banner), or the user answers your proposals | `draft.py status`, walk through the waiting categories, then `draft.py accept` / `discard` |
+
+## Guide the owner: interview mode
+
+Lead the owner through the work; never leave them guessing what to do next. Follow `references/interview.md`:
+- Ask in three forms: **upload** (say which file works best), **decision** (options with your recommendation first), **info** (one short question with an example). One line on why each matters, and always a "skip for now".
+- **At most three questions per turn,** uploads before typed answers, with the environment's choice tool when there is one.
+- **After material arrives, review it with the owner:** contradictions, then errors, then decisions for the goal, then warnings (fix, or keep with the owner's reason via `brand_edit.py accept`), then optional extras.
+- **End every step by offering the next two or three** as choices, plus "stop here".
+- **Fast lane:** if the owner uploads material or says "use defaults", skip the questions and go straight to the review.
 
 ## Set up, step by step
 
@@ -69,7 +78,7 @@ Put the pack where it will survive: the user's project folder if you have one, o
 **3. Fill the gaps, one category at a time,** in the order the dashboard's Next list gives (it follows the target tier). For each category, read its reference file and follow it:
 `references/categories/` → `logo.md` (variations, favicon), `colour.md` (light and dark themes), `typography.md`, `iconography.md`, `voice.md`, `layout.md`, `imagery.md`, `backgrounds.md`
 
-Keep each turn light: one or two questions, with a proposal they can accept ("I'd suggest 8px spacing and 8px corners. OK?"). Use a choice UI when the environment offers one. Derive what can be derived (neutral ramp, roles, dark theme, type scale) and show it for confirmation.
+Keep each turn light: up to three questions in the forms from `references/interview.md`, each with a proposal they can accept ("I'd suggest 8px spacing and 8px corners. OK?"). Derive what can be derived (neutral ramp, roles, dark theme, type scale) and show it for confirmation. End the step by offering the next ones.
 
 **4. Refresh the dashboard after every notable change.** Notable means: something confirmed or accepted, a logo or other file added, a draft started, accepted or discarded, a check run, a package built. Several small edits in one turn get one refresh, at the end of the turn. Never end a turn that changed the pack with a stale dashboard.
 ```bash
@@ -78,7 +87,9 @@ python scripts/refresh.py <pack>    # validate, check, score and render in one c
 ```
 Show the dashboard the way this environment shows HTML: publish or update it as an artifact if you can, otherwise present the file (or open it in a browser in Claude Code). Reuse the same artifact on later updates instead of making new ones. The dashboard starts in a neutral theme and switches to the brand as each part gets defined (colours, then fonts, then logo). That switch is the user's visible reward, so keep chat text short and let the dashboard carry the status.
 
-**5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, package (`references/sharing.md`), deliver the `.skill` file and the source pack, and say in one line what the next tier would add.
+The dashboard is also the owner's hub. Each next step shows why it matters, about how long it takes and what to have ready, and a **Start** button that copies a ready prompt for the chat (a dashboard can't post into the chat itself). Each category row has a "review or change" prompt, and the Share card shows whether the team's pack is up to date. When the owner pastes one of these prompts, begin that step.
+
+**5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, ask "just you, or a team?", package (`references/sharing.md`), deliver the `.skill` file and the source pack, and say in one line what the next tier would add. For a team, the pack includes `TEAM.md`, a one-page guide for colleagues; give the owner only the sharing steps that fit their plan.
 
 ## Drafts: proposals wait for a yes, and the user gets reminded
 
@@ -113,7 +124,7 @@ Keep the nudge useful, not nagging: lead with what accepting unlocks, offer the 
 ```bash
 python scripts/check_system.py <pack>
 ```
-It checks the system, not finished artifacts: contrast of every colour role in every theme (WCAG AA), fallbacks and licences for fonts, logo files (missing, raster, live text), icon rules, voice word lists, and the spacing grid. Errors block the Enforced depth. Warnings are advice; contrast warnings are carried into the brand pack as usage limits. **The script is a floor, not a ceiling.** After running it, look at the pack yourself for what scripts can't judge: whether the logo still reads at its minimum size, which brand colours people will be tempted to use as text, gaps a user of this brand would hit first, and rules that contradict each other. Add what you find to the reply. Explain issues in plain words, for example "Your accent orange is too light to use for text on the dark background. It's fine for icons and buttons with large text."
+It checks the system, not finished artifacts: contrast of every colour role in every theme (WCAG AA), fallbacks and licences for fonts, logo files (missing, raster, live text), icon rules, voice word lists, and the spacing grid. Errors block the Enforced depth. Warnings are advice; contrast warnings are carried into the brand pack as usage limits. Each finding has an id. When the owner keeps a warning on purpose (often because the brand book says so), record it with `brand_edit.py accept <pack> <id> --reason "…"`; it then shows as kept, with the reason, instead of coming back. Errors can only be fixed. **The script is a floor, not a ceiling.** After running it, look at the pack yourself for what scripts can't judge: whether the logo still reads at its minimum size, which brand colours people will be tempted to use as text, gaps a user of this brand would hit first, and rules that contradict each other. Add what you find to the reply. Explain issues in plain words, for example "Your accent orange is too light to use for text on the dark background. It's fine for icons and buttons with large text."
 
 ## Keeping the pack
 
@@ -124,7 +135,7 @@ In environments without a persistent project folder, the pack only exists for th
 | Script | Use |
 |---|---|
 | `init_brand.py <pack> --name … --goal …` | Start an empty pack |
-| `brand_edit.py <command> <pack> …` | All edits: `color`, `derive`, `font`, `scale`, `spacing`, `radius`, `logo`, `set`, `add`, `log`, `confirm` (run with `-h` for details) |
+| `brand_edit.py <command> <pack> …` | All edits: `color`, `derive`, `font`, `scale`, `spacing`, `radius`, `logo`, `set`, `add`, `log`, `confirm`, `accept` / `unaccept` (keep a warning on purpose) (run with `-h` for details) |
 | `ingest.py <files…> -o candidates.json` | Extract candidate colours, fonts, logos and voice lines from uploads |
 | `validate_brand.py <pack>` | Schema, file and alias validation |
 | `check_system.py <pack>` | Check me |
@@ -132,8 +143,9 @@ In environments without a persistent project folder, the pack only exists for th
 | `render_dashboard.py <pack>` | Self-contained dashboard HTML |
 | `refresh.py <pack>` | Validate, check, score and render in one call, with a one-line summary of what changed. Use it after every notable change |
 | `logo_tools.py recolor / lockup / favicon <pack> …` | Single-colour and negative versions, vertical/horizontal lockups from symbol + wordmark, favicon set |
-| `backgrounds.py <pack> --style …` | Subtle brand backgrounds in every theme and standard sizes, kept readable |
+| `backgrounds.py <pack> --style …` | Solid, gradient or quiet pattern backgrounds in every theme and standard sizes, kept readable |
+| `adapt_background.py <pack> <image> --uses …` | Adapt the brand's own cover or key visual to each use: image on one side, text on a solid area |
 | `draft.py start / status / accept / discard <pack>` | Keep proposals separate until the owner says yes |
-| `package_brand.py <pack> -o dist/` | Build the `<slug>-brand` skill folder and `.skill` zip |
+| `package_brand.py <pack> -o dist/ [--audience solo\|team] [--owner "Name"]` | Build the `<slug>-brand` skill folder and `.skill` zip; for a team, with `TEAM.md` |
 
 `examples/acme/` in the repository is a complete fictional pack at the Professional tier, to look at or test with.

@@ -346,5 +346,10 @@
       "Title, section and cover pages only; content pages stay plain",
       "Never under photos, charts or long text"
     ]
+  },
+  "sharing": {
+    "packaged": "2026-12-16",
+    "version": "0.6.0",
+    "audience": "solo"
   }
 }

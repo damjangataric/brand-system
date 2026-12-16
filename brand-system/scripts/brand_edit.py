@@ -376,6 +376,36 @@ def cmd_confirm(a):
     print("confirmed: " + ", ".join(done))
 
 
+def cmd_accept(a):
+    """Record the owner's decision to keep a warning, so check me stops raising it (the brand book wins)."""
+    from brandlib import load_pack
+    from check_system import run_checks
+    issues = {i["id"]: i for v in run_checks(load_pack(a.pack)).values() for i in v}
+    i = issues.get(a.id)
+    if not i:
+        sys.exit(f"no current check-me finding has id {a.id} (run check_system.py to see the ids)")
+    if i["severity"] == "error":
+        sys.exit("errors can't be accepted: they break something for the people using the brand. Fix it, or change the rule that causes it.")
+    if not a.reason.strip():
+        sys.exit("give the owner's reason with --reason, in their words")
+    m, t, tp = load(a.pack)
+    acc = m.setdefault("decisions", {}).setdefault("acceptedWarnings", [])
+    acc[:] = [d for d in acc if d.get("id") != a.id]
+    acc.append({"id": a.id, "text": i["text"], "reason": a.reason.strip(), "date": dt.date.today().isoformat()})
+    m.setdefault("history", []).append({"date": dt.date.today().isoformat(), "text": f"Kept on purpose: {i['text']} ({a.reason.strip()})"})
+    save(a.pack, m, t, tp)
+
+
+def cmd_unaccept(a):
+    m, t, tp = load(a.pack)
+    acc = (m.get("decisions") or {}).get("acceptedWarnings", [])
+    keep = [d for d in acc if d.get("id") != a.id]
+    if len(keep) == len(acc):
+        sys.exit(f"no accepted warning has id {a.id}")
+    m["decisions"]["acceptedWarnings"] = keep
+    save(a.pack, m, t, tp)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Edit a brand pack", formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -401,6 +431,9 @@ def main():
 
     p = sp.add_parser("confirm"); p.add_argument("pack"); p.add_argument("--logo", nargs="*"); p.add_argument("--backgrounds", action="store_true")
     p.add_argument("--all", action="store_true"); p.set_defaults(fn=cmd_confirm)
+    p = sp.add_parser("accept", help="keep a check-me warning on purpose, with the owner's reason")
+    p.add_argument("pack"); p.add_argument("id"); p.add_argument("--reason", required=True); p.set_defaults(fn=cmd_accept)
+    p = sp.add_parser("unaccept", help="raise an accepted warning again"); p.add_argument("pack"); p.add_argument("id"); p.set_defaults(fn=cmd_unaccept)
 
     a = ap.parse_args()
     a.fn(a)

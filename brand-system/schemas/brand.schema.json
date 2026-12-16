@@ -500,7 +500,9 @@
                   "symbol",
                   "gradient",
                   "waves",
-                  "custom"
+                  "custom",
+                  "image",
+                  "solid"
                 ]
               },
               "size": {
@@ -537,6 +539,37 @@
               },
               "generated": {
                 "type": "string"
+              },
+              "layout": {
+                "enum": [
+                  "over",
+                  "beside",
+                  "solid"
+                ],
+                "description": "over: text may sit anywhere on it (subtle patterns). beside: text only in textArea, never on the image. solid: plain colour."
+              },
+              "textArea": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "side": {
+                    "enum": [
+                      "left",
+                      "top"
+                    ]
+                  },
+                  "box": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "description": "x0, y0, x1, y1 as fractions"
+                  }
+                }
               }
             }
           }
@@ -546,6 +579,11 @@
           "items": {
             "type": "string"
           }
+        },
+        "recipe": {
+          "type": "object",
+          "description": "How the backgrounds were made, so new sizes can be generated later",
+          "additionalProperties": true
         }
       }
     },
@@ -582,6 +620,62 @@
         "started": {
           "type": "string",
           "format": "date"
+        }
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Decisions the owner made about check me findings and the like. The brand book wins over generic advice.",
+      "properties": {
+        "acceptedWarnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "reason"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sharing": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Written by package_brand.py: when and for whom the brand pack was last packaged.",
+      "properties": {
+        "packaged": {
+          "type": "string",
+          "format": "date"
+        },
+        "version": {
+          "type": "string"
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "solo",
+            "team"
+          ]
+        },
+        "owner": {
+          "type": "string"
         }
       }
     }

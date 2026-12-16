@@ -7,6 +7,7 @@ image assets, css/brand.css, and apply notes for each output type. Commercial fo
 Usage:  python package_brand.py <pack_dir> [-o dist/] [--no-zip]
 """
 import argparse
+import datetime as dt
 import json
 import os
 import re
@@ -16,7 +17,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_pack,  # noqa: E402
-                      logo_variants, primary_logo, resolve, to_hex)
+                      logo_variants, primary_logo, read_json, resolve, to_hex, write_json)
 from score_coverage import score  # noqa: E402
 from validate_brand import validate  # noqa: E402
 
@@ -206,10 +207,17 @@ def summary(pack, state):
     lines += ["## Backgrounds", ""]
     items = m("backgrounds.items", []) or []
     if items:
-        lines += ["Subtle brand backgrounds, tested so that body text stays at 4.5:1 or more on top of them.", "",
-                  "| Theme | Size | Use | File |", "|---|---|---|---|"]
+        lines += ["Brand backgrounds. **Over text** ones are tested so body text stays at 4.5:1 or more anywhere on them. "
+                  "**Beside text** ones carry the brand's image on one side: put text only in the clear area named, never on the image. "
+                  "**Solid** ones are for light pages and content slides.", "",
+                  "| Theme | Size | Use | Text goes | File |", "|---|---|---|---|---|"]
         for b in items:
-            lines.append(f"| {b['theme']} | {b.get('size', '')} | {b.get('use', '')} | `{b['file']}`" + (" (proposal)" if b.get("generated") else "") + " |")
+            lay = b.get("layout", "over")
+            ta = b.get("textArea") or {}
+            box = ta.get("box", [0, 0, 1, 1])
+            where = "anywhere" if lay in ("over", "solid") else \
+                (f"left {round(100 * box[2])}% only" if ta.get("side") == "left" else f"top {round(100 * box[3])}% only")
+            lines.append(f"| {b['theme']} | {b.get('size', '')} | {b.get('use', '')} | {where} | `{b['file']}`" + (" (proposal)" if b.get("generated") else "") + " |")
         lines.append("")
         for r in m("backgrounds.rules", []) or []:
             lines.append(f"- {r}")
@@ -306,7 +314,55 @@ def description(pack):
     return d.replace("<", "").replace(">", "")[:1000]
 
 
-def package(pack_dir, out_dir, make_zip=True):
+def team_guide(pack, name, owner):
+    """TEAM.md: one page for colleagues who use the brand pack (not for the owner who builds it)."""
+    brand, version = pack.name, pack.m("brand.version") or "1.0.0"
+    folders = []
+    for sub, what in (("assets/logo", "logo files, every version"), ("assets/favicon", "favicons for websites"),
+                      ("assets/backgrounds", "brand backgrounds for slides, covers and social posts"),
+                      ("assets/icons", "icons"), ("assets/imagery", "example images")):
+        if os.path.isdir(pack.path(sub)):
+            folders.append(f"- `{sub}/`: {what}")
+    folders.append("- `css/brand.css`: colours and fonts as CSS variables, for web pages")
+    folders.append("- `tokens.json`: design tokens, for Figma Tokens Studio and similar tools")
+    who = owner or "the person who shared it with you"
+    dot = "" if brand.endswith(".") else "."
+    return f"""# {brand} brand for Claude: team guide
+
+This is `{name}` v{version}. With it switched on, Claude makes decks, documents, pages, charts and images for {brand} with the right logo, colours, fonts and voice. You don't need to ask for "on-brand": it applies whenever you make something for {brand}{dot}
+
+## Check it's on
+
+- **Claude apps:** Customize > Skills (in some apps, Settings > Capabilities): `{name}` should be listed and switched on. If it was shared with you, it may be under "Shared with you" and need switching on once.
+- **Claude Code:** the `{name}` folder is in `.claude/skills/` in the project, or in `~/.claude/skills/`.
+
+If you have another brand skill switched on, turn it off while you work for {brand}, so the two don't mix.
+
+## What to ask for
+
+- "Make a 6-slide deck for {brand} about our Q1 results."
+- "Write a one-page proposal for {brand}, as a Word document."
+- "Build a landing page for {brand}'s new service."
+- "Make a LinkedIn post image for {brand} announcing the event."
+
+Bring the content; the brand comes from the skill. Check the first result the way a client would: logo, colours, fonts, tone.
+
+## Where things are
+
+Inside the skill folder:
+{chr(10).join(folders)}
+
+## Who owns the brand
+
+{who} owns the {brand} brand and is the only one who changes it. Spotted something wrong, like an outdated colour or a missing logo version? Tell them rather than working around it. The fix then reaches everyone.
+
+## How updates arrive
+
+The owner fixes the brand and shares a new version. Depending on how you got it, it updates by itself (organisation or shared skills), or you upload the new `{name}.skill` in place of the old one. The version above tells you which one you have.
+"""
+
+
+def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None, record=True):
     errors, _ = validate(pack_dir)
     if errors:
         raise SystemExit("Fix these first:\n  " + "\n  ".join(errors))
@@ -343,6 +399,9 @@ def package(pack_dir, out_dir, make_zip=True):
         fh.write(f"---\nname: {name}\ndescription: {json.dumps(description(pack), ensure_ascii=False)}\n"
                  f"metadata:\n  generated-by: {json.dumps(generator())}\n---\n\n")
         fh.write(summary(pack, state))
+    if audience == "team":
+        with open(os.path.join(dest, "TEAM.md"), "w", encoding="utf-8") as fh:
+            fh.write(team_guide(pack, name, owner))
 
     zpath = None
     if make_zip:
@@ -352,6 +411,13 @@ def package(pack_dir, out_dir, make_zip=True):
                 for fn in files:
                     full = os.path.join(root, fn)
                     z.write(full, os.path.join(name, os.path.relpath(full, dest)))
+    # Remember what was packaged, so the dashboard's Share card can tell when the team's copy is out of date.
+    if not record:
+        return dest, zpath, state
+    m = read_json(pack.path("brand.json"))
+    m["sharing"] = {k: v for k, v in {"packaged": dt.date.today().isoformat(), "version": pack.m("brand.version") or "1.0.0",
+                                       "audience": audience, "owner": owner}.items() if v}
+    write_json(pack.path("brand.json"), m)
     return dest, zpath, state
 
 
@@ -360,9 +426,13 @@ def main():
     ap.add_argument("pack")
     ap.add_argument("-o", "--out", default="dist")
     ap.add_argument("--no-zip", action="store_true")
+    ap.add_argument("--audience", choices=["solo", "team"], default="solo",
+                    help="team adds TEAM.md, a one-page guide for colleagues who use the pack")
+    ap.add_argument("--owner", help="who owns the brand, named in TEAM.md")
+    ap.add_argument("--no-record", action="store_true", help="don't note the packaging in brand.json (for builds from a read-only example)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    dest, zpath, state = package(a.pack, a.out, not a.no_zip)
+    dest, zpath, state = package(a.pack, a.out, not a.no_zip, a.audience, a.owner, not a.no_record)
     print(f"{dest}" + (f"\n{zpath}" if zpath else ""))
     if state.get("draft"):
         print("note: a draft with unconfirmed proposals is open; they are NOT in this package (draft.py status)")
