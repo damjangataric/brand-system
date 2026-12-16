@@ -35,7 +35,8 @@ def build_skill(out_dir):
 
 def build_example(out_dir):
     subprocess.run([sys.executable, os.path.join(SKILL, "scripts", "package_brand.py"),
-                    os.path.join(REPO, "examples", "acme"), "-o", out_dir], check=True, stdout=subprocess.DEVNULL)
+                    os.path.join(REPO, "examples", "acme"), "-o", out_dir,
+                    "--audience", "team", "--owner", "ACME's brand lead", "--no-record"], check=True, stdout=subprocess.DEVNULL)
     return os.path.join(out_dir, "acme-brand.skill")
 
 

@@ -35,10 +35,11 @@ The result is packaged as a brand skill your whole team can install.
 |---|---|
 | **Captures** | Reads your brand guidelines PDF, logo files, PowerPoint/Word templates and images, and proposes colours, fonts, logos and voice for you to confirm |
 | **Guides** | Fills the gaps one category at a time with short questions and sensible proposals (a neutral palette from your brand colour, a type scale, a dark theme), always confirmed by you |
+| **Guides** | Short interview questions with a recommended answer, a review of whatever you upload, and the next steps offered as choices. The dashboard doubles as a hub: each next step says why it matters, how long it takes and what to have ready, with a Start prompt |
 | **Shows progress** | A dashboard that starts neutral and switches to your brand as each part gets defined: coverage grid, tier, next steps, history, check results |
-| **Checks** | "Check me" finds gaps and conflicts: colour pairs that fail contrast, fonts without fallbacks or licences, logos with live text, clashing voice rules |
+| **Checks** | "Check me" finds gaps and conflicts: colour pairs that fail contrast, fonts without fallbacks or licences, logos with live text, clashing voice rules. Where your brand book disagrees, keep the warning with your reason and it stops coming back |
 | **Completes** | Proposes what's missing: single-colour and negative logos, vertical lockups (only from your symbol and wordmark), a favicon set, light and dark themes, subtle brand backgrounds. Proposals wait in a draft until you say yes, and the dashboard reminds you what accepting them unlocks |
-| **Packages** | Builds a `<brand>-brand` skill with your tokens, logos, CSS variables and short apply notes for each output type. Install it for yourself or share it with your team |
+| **Packages** | Builds a `<brand>-brand` skill with your tokens, logos, CSS variables and short apply notes for each output type. Install it for yourself, or package it for a team with a one-page `TEAM.md` guide for colleagues |
 
 It builds the system. It doesn't make your artifacts: once the brand skill is installed, Claude makes them as usual, with your brand data at hand.
 

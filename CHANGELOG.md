@@ -11,6 +11,11 @@ Each section below becomes the notes of its GitHub release, so write it for the 
 - **Claude Code:** `claude plugin install brand-system --marketplace damjangataric/brand-system`. Add `--scope project` to turn it on for everyone in a project.
 
 **Added**
+- **Interview mode.** The skill guides you with short questions in three forms: upload a file, pick an option (with a recommendation), or answer briefly (with an example). At most three at a time, always with "skip for now". After you upload material, it reviews it with you: contradictions, errors, decisions for your goal, warnings, then extras. Every step ends with the next two or three offered as choices.
+- **The dashboard is a hub.** Each next step says why it matters, about how long it takes and what to have ready, with a Start button that copies a ready prompt for the chat. All steps open in one list, each category row has a review-or-change prompt, and the footer says what changed since the last refresh.
+- **Keep a warning on purpose.** When your brand book disagrees with a Check me warning, keep it with your reason (`brand_edit.py accept`). It shows as "kept on purpose" instead of coming back. Errors can only be fixed.
+- **Team packs.** Packaging asks "just you, or a team?". Team packs include `TEAM.md`, a one-page guide for colleagues: how to check the skill is on, what to ask for, where the logos and backgrounds are, who owns the brand and how updates arrive. A Share card on the dashboard shows when the team's copy is out of date.
+- **Sharing guide, rewritten** simplest first (organisation-wide, shared with colleagues, organisation library, individual upload, Claude Code), with how updates reach people and a troubleshooting table.
 - **Install as a Claude Code plugin.** One command installs it, the plugin manager keeps it up to date, and `--scope project` turns it on for a whole team.
 - **Live demo on the web.** The four-stage dashboard demo opens in a browser at [damjangataric.github.io/brand-system](https://damjangataric.github.io/brand-system/), with no download needed.
 - **Author and licence in the skill.** SKILL.md now carries the licence, author and version, and each generated brand pack names brand-system as its source.
@@ -18,7 +23,7 @@ Each section below becomes the notes of its GitHub release, so write it for the 
 - **Release workflow.** A version tag builds both `.skill` files and drafts the release from this changelog.
 - This changelog, and `CITATION.cff` for crediting the project.
 
-**Also attached:** `acme-brand.skill`, the brand pack for the fictional example brand.
+**Also attached:** `acme-brand.skill`, the brand pack for the fictional example brand, packaged for a team, so it includes `TEAM.md`.
 
 ## [0.2.2] - 2026-12-15
 

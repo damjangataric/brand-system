@@ -355,7 +355,7 @@ The owner fixes the brand and shares a new version. Depending on how you got it,
 """
 
 
-def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None):
+def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None, record=True):
     errors, _ = validate(pack_dir)
     if errors:
         raise SystemExit("Fix these first:\n  " + "\n  ".join(errors))
@@ -405,6 +405,8 @@ def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None):
                     full = os.path.join(root, fn)
                     z.write(full, os.path.join(name, os.path.relpath(full, dest)))
     # Remember what was packaged, so the dashboard's Share card can tell when the team's copy is out of date.
+    if not record:
+        return dest, zpath, state
     m = read_json(pack.path("brand.json"))
     m["sharing"] = {k: v for k, v in {"packaged": dt.date.today().isoformat(), "version": pack.m("brand.version") or "1.0.0",
                                        "audience": audience, "owner": owner}.items() if v}
@@ -420,9 +422,10 @@ def main():
     ap.add_argument("--audience", choices=["solo", "team"], default="solo",
                     help="team adds TEAM.md, a one-page guide for colleagues who use the pack")
     ap.add_argument("--owner", help="who owns the brand, named in TEAM.md")
+    ap.add_argument("--no-record", action="store_true", help="don't note the packaging in brand.json (for builds from a read-only example)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    dest, zpath, state = package(a.pack, a.out, not a.no_zip, a.audience, a.owner)
+    dest, zpath, state = package(a.pack, a.out, not a.no_zip, a.audience, a.owner, not a.no_record)
     print(f"{dest}" + (f"\n{zpath}" if zpath else ""))
     if state.get("draft"):
         print("note: a draft with unconfirmed proposals is open; they are NOT in this package (draft.py status)")
