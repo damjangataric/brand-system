@@ -56,7 +56,7 @@ def versions():
 def notes(version):
     with open(os.path.join(REPO, "CHANGELOG.md"), encoding="utf-8") as fh:
         text = fh.read()
-    m = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+    m = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|^\[\d|\Z)", text, re.M | re.S)
     if not m:
         sys.exit(f"CHANGELOG.md has no section for {version}")
     return m.group(1).strip() + "\n"
