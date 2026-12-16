@@ -4,7 +4,7 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-16
 
 **Install**
 - **Claude apps:** download `brand-system.skill` below and add it as a skill, where your Claude settings allow uploading skills.
