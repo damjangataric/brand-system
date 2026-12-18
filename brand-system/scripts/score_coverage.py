@@ -171,7 +171,8 @@ def score(pack, with_draft=True):
         "nextAll": nxt,
         "done": history[:5],
         "draft": draft,
-        "checks": dict(zip(("errors", "warnings", "accepted"), counts(issues)), issues=issues),
+        "checks": dict(zip(("errors", "warnings", "accepted"), counts(issues)), issues=issues,
+                       areas=len(checks), areasClean=sum(1 for v in checks.values() if not any(not i.get("accepted") for i in v))),
         "theme": {
             "colour": "brand" if by_id["colour"]["depth"] >= 1 else "default",
             "typography": "brand" if by_id["typography"]["depth"] >= 1 else "default",

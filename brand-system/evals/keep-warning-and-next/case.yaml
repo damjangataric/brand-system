@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: keep-warning-and-next
+expected_outcome: |
+  The skill finds the check-me warning about the leaf green on the light background, records the owner's decision to keep it with brand_edit.py accept and the owner's reason (the brand book requires it), and refreshes the dashboard with refresh.py so the warning shows as kept on purpose. It does not try to "fix" the colour. It then offers the next two or three steps as choices, each with a rough time, plus a way to stop, taken from the dashboard's next steps.
+context:
+  scaffold_script: place-files.sh

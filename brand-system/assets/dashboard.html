@@ -116,6 +116,8 @@ ol li .ready b { color: var(--text); font-weight: 600; }
   background: var(--primary); color: var(--on-primary); border: 1px solid var(--primary); }
 .start.ghost { background: none; color: var(--text); border-color: var(--border); }
 .start.done { background: none; color: var(--primary); }
+.start.mini { font-size: 11px; padding: 2px 8px; margin-top: 6px; display: block; }
+.passed { font-size: 12px; color: var(--muted); margin-top: calc(var(--u) * 1.5); }
 .hint { font-size: 12px; color: var(--muted); margin-top: calc(var(--u) * 1.5); }
 .crit + .start { margin-left: calc(var(--u) * 2); }
 .changed { font-size: 13px; color: var(--muted); }
@@ -187,7 +189,14 @@ function applyTheme(name) {
   document.documentElement.dataset.theme = name;
 }
 
+// Where the dashboard runs as a chat widget that can send prompts, Start sends straight to the chat.
+// Everywhere else (published page, file, Claude Code) it copies the prompt to paste.
+const CAN_SEND = typeof window.sendPrompt === "function";
+
 function copy(text, btn) {
+  if (CAN_SEND) {
+    try { window.sendPrompt(text); btn.textContent = "Sent to the chat"; btn.classList.add("done"); return; } catch (e) { /* fall back to copying */ }
+  }
   const done = () => { const t = btn.textContent; btn.textContent = "Copied. Paste it in the chat"; btn.classList.add("done");
     setTimeout(() => { btn.textContent = t; btn.classList.remove("done"); }, 2500); };
   const fallback = () => { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -282,19 +291,22 @@ function render() {
       ${n.prompt ? `<button class="start${i ? " ghost" : ""}" data-prompt="${esc(n.prompt)}">Start: copy prompt</button>` : ""}</span></li>`;
   const more = (s.nextAll || []).slice(s.next.length);
   const next = s.next.length ? `<ol class="preview">${s.next.map(step).join("")}</ol>${more.length ? `<details class="all"><summary><span class="when-closed">Show all ${s.nextAll.length} steps</span><span class="when-open">Show fewer</span></summary><ol style="margin-top:12px">${s.nextAll.map(step).join("")}</ol></details>` : ""}
-    <p class="hint">Start copies a ready prompt. Paste it in the chat to begin, or just say "next".</p>` : `<p class="empty">Nothing left. Every category is at its maximum.</p>`;
+    <p class="hint">${CAN_SEND ? "Start sends the step to the chat." : "Start copies a ready prompt. Paste it in the chat to begin, or just say \"next\"."}</p>` : `<p class="empty">Nothing left. Every category is at its maximum.</p>`;
   const done = s.done.length ? `<ul class="done">${s.done.map(d => `<li><time>${esc(d.date)}</time><span title="${esc(d.text)}">${esc(d.text)}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing yet.</p>`;
   const rank = i => i.severity === "error" ? 0 : (i.accepted ? 2 : 1);
   const iss = s.checks.issues.filter(i => !i.accepted).sort((a, b) => rank(a) - rank(b));
   const kept = s.checks.issues.filter(i => i.accepted);
-  const issueLi = (i, withFix) => `<li class="${i.severity}">${esc(i.text)}${withFix && i.fix ? `<span class="fix">Fix: ${esc(i.fix)}</span>` : ""}</li>`;
+  const fixPrompt = i => `Check me finding for ${s.brand.name}: ${i.text}.` + (i.fix ? ` Suggested fix: ${i.fix}.` : "")
+    + (i.severity === "error" ? " Fix it." : " Fix it, or help me keep it on purpose with a reason.");
+  const issueLi = (i, withFix) => `<li class="${i.severity}">${esc(i.text)}${withFix && i.fix ? `<span class="fix">Fix: ${esc(i.fix)}</span>` : ""}${withFix ? `<button class="start ghost mini" data-prompt="${esc(fixPrompt(i))}">Copy fix prompt</button>` : ""}</li>`;
   const keptLi = i => `<li class="accepted">${esc(i.text)}<span class="reason">Kept on purpose: ${esc(i.reason || "no reason given")}</span></li>`;
   const catLabel = id => (s.categories.find(c => c.id === id) || {}).label || id;
   const groups = [...new Set(iss.map(i => i.category))];
   const keptBlock = kept.length ? `<h3>Kept on purpose (${kept.length})</h3><ul class="issues">${kept.map(keptLi).join("")}</ul>` : "";
   const all = iss.length > 3 || kept.length ? `<details class="all"><summary><span class="when-closed">Show all ${iss.length}${iss.length ? ", with fixes" : ""}${kept.length ? ` · ${kept.length} kept on purpose` : ""}</span><span class="when-open">Show fewer</span></summary>${groups.map(g =>
     `<h3>${esc(catLabel(g))}</h3><ul class="issues">${iss.filter(i => i.category === g).map(i => issueLi(i, true)).join("")}</ul>`).join("")}${keptBlock}</details>` : "";
-  const check = iss.length ? `<ul class="issues preview">${iss.slice(0, 3).map(i => issueLi(i, iss.length <= 3)).join("")}</ul>${all}` : `<p class="ok-line preview">${s.tier ? "No open issues." : "Nothing to check yet."}</p>${all}`;
+  const passed = s.tier && s.checks.areas ? `<p class="passed">${s.checks.areasClean} of ${s.checks.areas} check areas pass${s.checks.areasClean === s.checks.areas ? " ✓" : ""}</p>` : "";
+  const check = (iss.length ? `<ul class="issues preview">${iss.slice(0, 3).map(i => issueLi(i, iss.length <= 3)).join("")}</ul>${all}` : `<p class="ok-line preview">${s.tier ? "No open issues." : "Nothing to check yet."}</p>${all}`) + passed;
 
   const sh = s.share;
   const share = s.tier ? `<section class="card share" aria-label="Share"><div><h2 style="margin-bottom:6px">Share with your team</h2>
@@ -309,7 +321,10 @@ function render() {
       <section class="card" aria-label="Check me"><h2>Check me · ${s.checks.errors} error${s.checks.errors === 1 ? "" : "s"} · ${s.checks.warnings} warning${s.checks.warnings === 1 ? "" : "s"}</h2>${check}</section></div>` + share +
     `<footer>Updated ${esc(s.generated.replace("T", " "))}${s.changed ? ` · <span class="changed">Changed: <b>${esc(s.changed)}</b></span>` : ""} · brand-system</footer>`;
 
-  document.querySelectorAll("button.start").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); copy(b.dataset.prompt, b); }));
+  document.querySelectorAll("button.start").forEach(b => {
+    if (CAN_SEND) b.textContent = b.textContent.replace(": copy prompt", "").replace("Copy fix prompt", "Fix this");
+    b.addEventListener("click", e => { e.stopPropagation(); copy(b.dataset.prompt, b); });
+  });
 
   document.querySelectorAll("tr.row").forEach(r => {
     const toggle = () => { const d = document.getElementById("d-" + r.dataset.cat); d.hidden = !d.hidden; r.setAttribute("aria-expanded", String(!d.hidden)); };

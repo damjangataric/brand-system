@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120.00 119.50" role="img" aria-label="ACME Coffee Co."><title>ACME Coffee Co. (vertical lockup)</title><svg x="33.00" y="0.00" width="54.00" height="54.00" viewBox="0 0 64 64">
+  
+  <ellipse cx="32" cy="32" rx="18" ry="24" transform="rotate(-24 32 32)" fill="#3B2A20"/>
+  <path d="M24 12 C 38 24, 26 40, 40 52" fill="none" stroke="#F3E9DC" stroke-width="3.5" stroke-linecap="round"/>
+</svg><svg x="0.00" y="67.50" width="120.00" height="52.00" viewBox="0 0 120 52">
+  
+  <text x="60" y="30" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="30" font-weight="700" fill="#3B2A20">ACME</text>
+  <text x="60" y="47" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="9.5" letter-spacing="2.5" fill="#B5462F">COFFEE CO.</text>
+</svg></svg>

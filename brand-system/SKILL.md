@@ -4,7 +4,7 @@ description: Build, upgrade and check a brand's design system (logo and its vari
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.3.0"
+  version: "0.3.1"
   repository: https://github.com/damjangataric/brand-system
 ---
 

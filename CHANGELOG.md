@@ -4,6 +4,24 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
+## [0.3.1] - 2026-12-18
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and add it as a skill, where your Claude settings allow uploading skills.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
+
+**Changed**
+- **A fix prompt on every Check me finding.** Each finding in the full list has its own "Copy fix prompt" button, and the card says how many check areas pass.
+- **Start sends straight to the chat** when the dashboard is open inside Claude. Elsewhere it still copies the prompt.
+- **A clearer first run.** A new chat opens with a short interview: the brand name, just you or a team, the goal, light or dark, then upload what you have.
+- **TEAM.md has a quick check:** ask Claude "Which brand skill do you have?" and it should name the pack and its version.
+- **New demo GIF** in the README, smaller and quicker to load.
+
+**Fixed**
+- The ACME example no longer picks up a local packaging record when the tests run.
+- The package-for-team eval now expects a team pack with TEAM.md.
+- New evals for the first-run interview and for keeping a warning on purpose.
+
 ## [0.3.0] - 2026-12-16
 
 **Install**

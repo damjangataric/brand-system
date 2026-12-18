@@ -2,6 +2,18 @@
 
 The skill guides the owner like a good designer would: short questions, a recommended answer for each, and a clear next step. Use it from the first message to the last. The owner should never have to work out what to do next on their own.
 
+## The opening interview
+
+For a new brand, start with these five, in this order, over two or three turns. Skip any the owner already answered.
+
+1. **Brand name** (info): "What's the brand called, as it should appear in documents?"
+2. **Who will use it** (decision): "Just you, or a team? **A team (recommended if colleagues make decks or documents too)** · Just me". Remember the answer: it decides how you package at the end (`--audience team`, and ask who owns the brand).
+3. **Goal** (decision): "**Basic: logo, colours, fonts. About 15 minutes (recommended to start)** · Advanced: plus a full colour and type system and spacing · Professional: everything, including voice, icons, imagery and backgrounds". They can upgrade any time.
+4. **Light, dark or both** (decision): "Will your slides and pages be light, dark or both? **Both (recommended if any of your material is dark)** · Light · Dark".
+5. **Upload what you have now** (upload): "Upload anything that shows the brand: logo files (SVG best), a brand book PDF, a PowerPoint or Word template, a cover or banner, or a website address. Nothing yet? We'll build it together."
+
+Run `init_brand.py` after questions 1 and 3. If material arrives, go to the review below. If not, work through Next, one category at a time.
+
 ## Three kinds of question
 
 Each next step in `state.json` has a `kind` (from `rules/next-steps.json`). Ask it in that form:
