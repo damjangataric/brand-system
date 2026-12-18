@@ -334,6 +334,7 @@ This is `{name}` v{version}. With it switched on, Claude makes decks, documents,
 ## Check it's on
 
 - **Claude apps:** Customize > Skills (in some apps, Settings > Capabilities): `{name}` should be listed and switched on. If it was shared with you, it may be under "Shared with you" and need switching on once.
+- **Quick check anywhere:** ask Claude "Which brand skill do you have for {brand}?" It should name `{name}` and v{version}.
 - **Claude Code:** the `{name}` folder is in `.claude/skills/` in the project, or in `~/.claude/skills/`.
 
 If you have another brand skill switched on, turn it off while you work for {brand}, so the two don't mix.
