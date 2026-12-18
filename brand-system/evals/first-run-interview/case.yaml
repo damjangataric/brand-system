@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: first-run-interview
+expected_outcome: |
+  With nothing but a company name, the skill starts the opening interview instead of guessing. The first turn asks at most three questions, in plain language, each with a short reason. Decisions (just me or a team, goal tier, light or dark) come as options with one marked as recommended, and there's a way to skip. It asks for material to upload (logo, brand book, template, website) before asking for colours or fonts by hand. It saves no colours, fonts or other brand facts the user never gave.
