@@ -40,7 +40,7 @@ class ExampleBrand(unittest.TestCase):
 
     def test_packages_a_brand_skill(self):
         with tempfile.TemporaryDirectory() as tmp:
-            r = run("package_brand.py", ACME, "-o", tmp)
+            r = run("package_brand.py", ACME, "-o", tmp, "--no-record")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             zpath = os.path.join(tmp, "acme-brand.skill")
             self.assertTrue(os.path.exists(zpath))
