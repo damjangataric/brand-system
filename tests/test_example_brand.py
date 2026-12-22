@@ -42,12 +42,13 @@ class ExampleBrand(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             r = run("package_brand.py", ACME, "-o", tmp, "--no-record")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            zpath = os.path.join(tmp, "acme-brand.skill")
+            zpath = os.path.join(tmp, "acme-brand-v0.6.0.skill")
             self.assertTrue(os.path.exists(zpath))
             with zipfile.ZipFile(zpath) as z:
                 names = z.namelist()
                 skill_md = z.read("acme-brand/SKILL.md").decode("utf-8")
         self.assertTrue(skill_md.startswith("---\nname: acme-brand\n"))
+        self.assertIn('version: "0.6.0"', skill_md.split("\n---", 1)[0])
         self.assertIn("generated-by: \"brand-system", skill_md.split("\n---", 1)[0])
         self.assertIn("acme-brand/css/brand.css", names)
         self.assertIn("acme-brand/brand.json", names)

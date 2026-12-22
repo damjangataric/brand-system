@@ -20,7 +20,7 @@ Helps a brand owner capture their visual and verbal identity once, in phases, so
 ```
 source pack (working folder)          brand-system scripts              shareable output
   brand.json   manifest: logo,  ──►  validate · score · check   ──►  <slug>-brand/      (skill folder)
-  tokens.json  colours, fonts,       render_dashboard                 <slug>-brand.skill (zip to install)
+  tokens.json  colours, fonts,       render_dashboard                 <slug>-brand-v<version>.skill (zip to install)
   tokens.dark.json  …                package_brand
   assets/      logos, images
 ```
@@ -89,7 +89,7 @@ Show the dashboard the way this environment shows HTML: publish or update it as 
 
 The dashboard is also the owner's hub. Each next step shows why it matters, about how long it takes and what to have ready, and a **Start** button that copies a ready prompt for the chat (a dashboard can't post into the chat itself). Each category row has a "review or change" prompt, and the Share card shows whether the team's pack is up to date. When the owner pastes one of these prompts, begin that step.
 
-**5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, ask "just you, or a team?", package (`references/sharing.md`), deliver the `.skill` file and the source pack, and say in one line what the next tier would add. For a team, the pack includes `TEAM.md`, a one-page guide for colleagues; give the owner only the sharing steps that fit their plan.
+**5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, ask "just you, or a team?", package (`references/sharing.md`), deliver the `.skill` file and a copy of the source pack (`save_copy.py`), run `refresh.py` so the dashboard shows the packaged version, and say in one line what the next tier would add. For a team, the pack includes `TEAM.md`, a one-page guide for colleagues; give the owner only the sharing steps that fit their plan.
 
 ## Drafts: proposals wait for a yes, and the user gets reminded
 
@@ -128,7 +128,14 @@ It checks the system, not finished artifacts: contrast of every colour role in e
 
 ## Keeping the pack
 
-In environments without a persistent project folder, the pack only exists for this session. At the end of each working session, zip the source pack (`brand.json`, token files, `assets/`) and deliver it alongside any `.skill` file, and tell the user to bring it back to continue. When they do, unzip it and resume in Upgrade mode.
+In environments without a persistent project folder, the pack only exists for this session. At the end of each working session, run `save_copy.py <pack> -o dist/` and deliver the zip alongside any `.skill` file, and tell the user to bring it back to continue. When they do, unzip it and resume in Upgrade mode. If they bring several, use the one with the latest date and time in its name.
+
+**Every file the user downloads has a version in its name.** Deliver files under the names the scripts give them; don't rename them or hand over a bare `dashboard.html` or `<slug>.zip`:
+- **Brand pack:** `<slug>-brand-v0.6.1.skill`. The brand's version. If the brand changed since the last package and nobody raised the version, `package_brand.py` raises the patch number and says so; pass that on in one line. For a bigger change, use `brand_edit.py log --bump minor` first.
+- **Source pack:** `<slug>-source-v0.6.1-2026-12-22-174405.zip`, from `save_copy.py`. The date and time tell working copies of one version apart.
+- **Dashboard as a file:** `<slug>-dashboard-v0.6.1-2026-12-22-174405.html`, from `save_copy.py --dashboard`. When you show it as an artifact, keep updating the same one.
+
+The skill's name and folder stay `<slug>-brand` with no version. With a version in the name, each update would be a separate skill, and the old one would stay on next to it.
 
 ## Scripts
 
@@ -146,6 +153,7 @@ In environments without a persistent project folder, the pack only exists for th
 | `backgrounds.py <pack> --style …` | Solid, gradient or quiet pattern backgrounds in every theme and standard sizes, kept readable |
 | `adapt_background.py <pack> <image> --uses …` | Adapt the brand's own cover or key visual to each use: image on one side, text on a solid area |
 | `draft.py start / status / accept / discard <pack>` | Keep proposals separate until the owner says yes |
-| `package_brand.py <pack> -o dist/ [--audience solo\|team] [--owner "Name"]` | Build the `<slug>-brand` skill folder and `.skill` zip; for a team, with `TEAM.md` |
+| `package_brand.py <pack> -o dist/ [--audience solo\|team] [--owner "Name"]` | Build the `<slug>-brand` skill folder and `<slug>-brand-v<version>.skill`; for a team, with `TEAM.md`. Raises the patch number if the brand changed since the last package |
+| `save_copy.py <pack> -o dist/ [--dashboard]` | Dated, versioned copy of the source pack (or the dashboard) for the user to download |
 
 `examples/acme/` in the repository is a complete fictional pack at the Professional tier, to look at or test with.

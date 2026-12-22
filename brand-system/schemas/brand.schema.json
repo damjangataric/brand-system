@@ -667,6 +667,10 @@
         "version": {
           "type": "string"
         },
+        "fingerprint": {
+          "type": "string",
+          "description": "Hash of the brand as packaged, so package_brand.py can tell when it changed under the same version."
+        },
         "audience": {
           "type": "string",
           "enum": [
