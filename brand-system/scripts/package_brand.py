@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Turn a brand pack into a shareable skill: <slug>-brand/ (folder) and <slug>-brand.skill (zip).
+"""Turn a brand pack into a shareable skill: <slug>-brand/ (folder) and <slug>-brand-v<version>.skill (zip).
 
 The generated skill holds a one-screen brand summary in SKILL.md, the tokens and manifest, logo and
 image assets, css/brand.css, and apply notes for each output type. Commercial font files are never copied.
+
+The version is in the file name and the metadata, never in the skill's name or folder: a new version must stay the same
+skill. If the brand changed since it was last packaged under this version, the patch number goes up first.
 
 Usage:  python package_brand.py <pack_dir> [-o dist/] [--no-zip]
 """
@@ -20,6 +23,7 @@ from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack,
                       logo_variants, primary_logo, read_json, resolve, to_hex, write_json)
 from score_coverage import score  # noqa: E402
 from validate_brand import validate  # noqa: E402
+from versioning import bump_if_changed, fingerprint  # noqa: E402
 
 TEMPLATES = os.path.join(SKILL_DIR, "templates", "brand-pack")
 ROLES = ["background", "surface", "text", "text-muted", "primary", "on-primary", "accent", "border"]
@@ -359,7 +363,7 @@ Inside the skill folder:
 
 ## How updates arrive
 
-The owner fixes the brand and shares a new version. Depending on how you got it, it updates by itself (organisation or shared skills), or you upload the new `{name}.skill` in place of the old one. The version above tells you which one you have.
+The owner fixes the brand and shares a new version. Depending on how you got it, it updates by itself (organisation or shared skills), or you upload the new file in place of the old one. The version is in the file name (`{name}-v{version}.skill`), so the highest number in your downloads is the latest. The version above tells you which one you have.
 """
 
 
@@ -367,8 +371,11 @@ def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None, recor
     errors, _ = validate(pack_dir)
     if errors:
         raise SystemExit("Fix these first:\n  " + "\n  ".join(errors))
+    bumped = bump_if_changed(pack_dir) if record else None
     pack = load_pack(pack_dir)
     state = score(pack)
+    state["bumped"] = bumped
+    version = pack.m("brand.version") or "1.0.0"
     name = f"{pack.slug}-brand"[:64]
     dest = os.path.join(out_dir, name)
     if os.path.exists(dest):
@@ -398,7 +405,7 @@ def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None, recor
 
     with open(os.path.join(dest, "SKILL.md"), "w", encoding="utf-8") as fh:
         fh.write(f"---\nname: {name}\ndescription: {json.dumps(description(pack), ensure_ascii=False)}\n"
-                 f"metadata:\n  generated-by: {json.dumps(generator())}\n---\n\n")
+                 f"metadata:\n  version: {json.dumps(version)}\n  generated-by: {json.dumps(generator())}\n---\n\n")
         fh.write(summary(pack, state))
     if audience == "team":
         with open(os.path.join(dest, "TEAM.md"), "w", encoding="utf-8") as fh:
@@ -406,7 +413,7 @@ def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None, recor
 
     zpath = None
     if make_zip:
-        zpath = os.path.join(out_dir, f"{name}.skill")
+        zpath = os.path.join(out_dir, f"{name}-v{version}.skill")
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             for root, _, files in os.walk(dest):
                 for fn in files:
@@ -416,7 +423,7 @@ def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None, recor
     if not record:
         return dest, zpath, state
     m = read_json(pack.path("brand.json"))
-    m["sharing"] = {k: v for k, v in {"packaged": dt.date.today().isoformat(), "version": pack.m("brand.version") or "1.0.0",
+    m["sharing"] = {k: v for k, v in {"packaged": dt.date.today().isoformat(), "version": version, "fingerprint": fingerprint(pack.root),
                                        "audience": audience, "owner": owner}.items() if v}
     write_json(pack.path("brand.json"), m)
     return dest, zpath, state
@@ -435,6 +442,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     dest, zpath, state = package(a.pack, a.out, not a.no_zip, a.audience, a.owner, not a.no_record)
     print(f"{dest}" + (f"\n{zpath}" if zpath else ""))
+    if state["bumped"]:
+        print("note: the brand changed since v{} was packaged, so this is v{}".format(*state["bumped"]))
     if state.get("draft"):
         print("note: a draft with unconfirmed proposals is open; they are NOT in this package (draft.py status)")
     if state["checks"]["errors"]:
