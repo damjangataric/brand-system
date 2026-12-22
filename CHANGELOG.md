@@ -4,13 +4,22 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
-## [Unreleased]
+## [0.3.2] - 2026-12-22
 
-**Added**
-- **Versions in file names.** Brand packs download as `acme-brand-v0.6.1.skill` instead of `acme-brand.skill`, so you can see which is the latest and keep older ones. The skill inside keeps its name (`acme-brand`), so a new version is still the same skill.
-- **No two packs with the same version.** If the brand changed since you last packaged it and the version didn't, packaging raises the patch number and says so.
-- **Dated copies of your working files.** `save_copy.py` saves the source pack (with any open draft) or the dashboard with the version, date and time in the name.
+**Install**
+- **Claude apps:** download `brand-system.skill` below and add it as a skill, where your Claude settings allow uploading skills.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
+
+**Fixed**
+- **Exported brand packs no longer all have the same name.** A pack now downloads as `acme-brand-v0.6.1.skill` instead of `acme-brand.skill`, so you can see which is the latest and keep older ones.
+- **Two different packs no longer share a version.** If the brand changed since you last packaged it and the version didn't, packaging raises the last number and says so.
+- **Copies of your working files are told apart too.** The source pack and dashboard download with the version, date and time in the name.
+
+**Changed**
+- **Update anything that expects the old file name.** A script or link that points to `<brand>-brand.skill` needs the new name, `<brand>-brand-v<version>.skill`. The skill inside is still called `<brand>-brand`, so a new version is the same skill as before.
 - The pack's SKILL.md carries the brand's version in its metadata.
+
+**Also attached:** `acme-brand-v0.6.0.skill`, the brand pack for the fictional example brand.
 
 ## [0.3.1] - 2026-12-18
 
