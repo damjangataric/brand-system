@@ -12,7 +12,7 @@ Ask before packaging. The answer decides what goes in the pack and which steps y
 ```bash
 python scripts/package_brand.py <pack> -o dist/ --audience team --owner "Maya Novak"
 ```
-This writes `dist/<slug>-brand/` and `dist/<slug>-brand.skill` (a zip of that folder), and records the version and date in the source pack, so the dashboard's Share card can say when the team's copy is out of date. The pack contains:
+This writes `dist/<slug>-brand/` and `dist/<slug>-brand-v<version>.skill` (a zip of that folder), and records the version and date in the source pack, so the dashboard's Share card can say when the team's copy is out of date. If the brand changed since it was last packaged and the version didn't, the patch number goes up first, so two different packs never share a version. The version is in the file name only: the skill inside is always `<slug>-brand`, so a new version is the same skill, not a second one. The pack contains:
 
 | File | Purpose |
 |---|---|
@@ -43,7 +43,7 @@ After sharing, the best test is one colleague with nothing but `TEAM.md`: the fi
 
 ## Updating
 
-Change the source pack with brand-system, log it with `--bump`, and package again. The version in `brand.json` shows in the pack's SKILL.md and TEAM.md, so people can tell which version they have. How the new version reaches people depends on how it was shared:
+Change the source pack with brand-system, log it with `--bump`, and package again. The version in `brand.json` shows in the file name and in the pack's SKILL.md and TEAM.md, so people can tell which version they have. How the new version reaches people depends on how it was shared:
 - **Shared with colleagues or published to the library:** save or approve the new version; people get it automatically.
 - **Added by an organisation owner:** the owner uploads the new version in Organization settings. Claude's help pages don't describe replacing an owner-added skill in place, so if there's no update option, remove the old one from the library and upload the new one.
 - **Uploaded by each person, or copied into Claude Code:** everyone replaces their copy.

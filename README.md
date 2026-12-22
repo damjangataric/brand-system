@@ -66,7 +66,7 @@ Typography is in Basic on purpose: every output contains text, so a brand withou
 
 ## Install
 
-**Claude apps:** download [`brand-system.skill`](https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill) from the [latest release](https://github.com/damjangataric/brand-system/releases/latest) and add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation. The release also has `acme-brand.skill`, the brand pack generated from the example brand.
+**Claude apps:** download [`brand-system.skill`](https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill) from the [latest release](https://github.com/damjangataric/brand-system/releases/latest) and add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation. The release also has `acme-brand-v<version>.skill`, the brand pack generated from the example brand.
 
 **Claude Code:** install it as a plugin, in a terminal:
 ```bash
@@ -126,6 +126,8 @@ acme-brand/
 ```
 
 Tokens follow the [W3C Design Tokens 2025.10](https://www.designtokens.org/tr/2025.10/) format, so they also work in Figma Tokens Studio, Style Dictionary and other token tools.
+
+Files you download carry a version, so the latest is easy to find: `acme-brand-v0.6.1.skill` for the brand pack, `acme-source-v0.6.1-2026-12-22-174405.zip` for a copy of the source pack. If you change the brand and forget to raise the version, packaging raises it for you.
 
 ## Example
 

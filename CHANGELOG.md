@@ -4,6 +4,14 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
+## [Unreleased]
+
+**Added**
+- **Versions in file names.** Brand packs download as `acme-brand-v0.6.1.skill` instead of `acme-brand.skill`, so you can see which is the latest and keep older ones. The skill inside keeps its name (`acme-brand`), so a new version is still the same skill.
+- **No two packs with the same version.** If the brand changed since you last packaged it and the version didn't, packaging raises the patch number and says so.
+- **Dated copies of your working files.** `save_copy.py` saves the source pack (with any open draft) or the dashboard with the version, date and time in the name.
+- The pack's SKILL.md carries the brand's version in its metadata.
+
 ## [0.3.1] - 2026-12-18
 
 **Install**
