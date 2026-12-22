@@ -4,12 +4,18 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
-## [Unreleased]
+## [0.3.3] - 2026-12-22
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and upload it under Plugins > Add > Upload plugin (or Customize > Skills, if your sidebar still says Customize). If Claude only takes a ZIP, rename the ending to `.zip`.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
 
 **Fixed**
 - **Several brand packs no longer get in each other's way.** Each pack now carries a rule for choosing: the brand you name, then your default, otherwise Claude asks. One output never mixes two brands. Package existing brands again to get this. If the brand itself didn't change, its version stays the same, so ask for a version bump first if you want to tell the two files apart.
 - **The handover explains the setup.** You add a pack once, not to every chat; you can keep several; and you can set a default in your Claude instructions or per project. The team guide says the same instead of asking colleagues to switch other brands off.
 - **Menu paths match Claude's current Plugins page,** with the older Customize path as the alternative.
+
+**Also attached:** `acme-brand-v0.6.0.skill`, the brand pack for the fictional example brand, packaged again with the new rule. The brand itself didn't change, so its version didn't either.
 
 ## [0.3.2] - 2026-12-22
 
