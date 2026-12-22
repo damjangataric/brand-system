@@ -89,7 +89,7 @@ Show the dashboard the way this environment shows HTML: publish or update it as 
 
 The dashboard is also the owner's hub. Each next step shows why it matters, about how long it takes and what to have ready, and a **Start** button that copies a ready prompt for the chat (a dashboard can't post into the chat itself). Each category row has a "review or change" prompt, and the Share card shows whether the team's pack is up to date. When the owner pastes one of these prompts, begin that step.
 
-**5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, ask "just you, or a team?", package (`references/sharing.md`), deliver the `.skill` file and a copy of the source pack (`save_copy.py`), run `refresh.py` so the dashboard shows the packaged version, and say in one line what the next tier would add. For a team, the pack includes `TEAM.md`, a one-page guide for colleagues; give the owner only the sharing steps that fit their plan.
+**5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, ask "just you, or a team?", package (`references/sharing.md`), deliver the `.skill` file and a copy of the source pack (`save_copy.py`), run `refresh.py` so the dashboard shows the packaged version, and say in one line what the next tier would add. For a team, the pack includes `TEAM.md`, a one-page guide for colleagues; give the owner only the sharing steps that fit their plan. Always say that the pack is added once, not to each chat, and how to keep several brands and set a default ("Set it up once" in `references/sharing.md`).
 
 ## Drafts: proposals wait for a yes, and the user gets reminded
 
