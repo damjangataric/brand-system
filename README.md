@@ -68,6 +68,8 @@ Typography is in Basic on purpose: every output contains text, so a brand withou
 
 **Claude apps:** download [`brand-system.skill`](https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill) from the [latest release](https://github.com/damjangataric/brand-system/releases/latest) and add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation. The release also has `acme-brand-v<version>.skill`, the brand pack generated from the example brand.
 
+**The brand packs you make** are added the same way, once each, and then work in every new chat. You can keep several and set a default: write "Use the <Brand> brand unless I name another" in your Claude instructions, or name a client's brand in that project's instructions.
+
 **Claude Code:** install it as a plugin, in a terminal:
 ```bash
 claude plugin install brand-system --marketplace damjangataric/brand-system
