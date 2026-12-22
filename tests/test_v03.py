@@ -90,6 +90,10 @@ class TeamPackage(unittest.TestCase):
             guide = fh.read()
         self.assertIn("Maya owns", guide)
         self.assertNotIn("Co..", guide)
+        self.assertIn('"Use the ACME Coffee Co. brand unless I name another."', guide)
+        self.assertNotIn("turn it off", guide)
+        with open(os.path.join(out, "acme-brand", "SKILL.md"), encoding="utf-8") as fh:
+            self.assertIn("## If several brand packs are installed", fh.read())
         sharing = read_json(os.path.join(pack, "brand.json"))["sharing"]
         self.assertEqual(sharing["audience"], "team")
         self.assertEqual(run("validate_brand.py", pack).returncode, 0)
