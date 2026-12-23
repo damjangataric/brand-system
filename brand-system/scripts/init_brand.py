@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Start a new, empty brand pack.
 
-Usage:  python init_brand.py <pack_dir> --name "Acme Studio" [--goal basic|advanced|professional]
+Usage:  python init_brand.py <pack_dir> --name "Vertigoat" [--goal basic|advanced|professional]
 Creates brand.json, an empty tokens.json and an assets/ folder. Refuses to overwrite an existing brand.json.
 """
 import argparse

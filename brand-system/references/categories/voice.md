@@ -18,7 +18,7 @@ The verbal part of the identity. It decides whether a perfectly styled deck stil
 ## Commands
 ```bash
 python scripts/brand_edit.py add <pack> voice.traits "warm"
-python scripts/brand_edit.py add <pack> voice.examples '{"text": "Roasted on Tuesday. In your cup by Friday.", "note": "Short, concrete, no superlatives."}'
+python scripts/brand_edit.py add <pack> voice.examples '{"text": "Your parcel is at 2,140 metres. So is Klaus.", "note": "The fact first, then one dry line."}'
 python scripts/brand_edit.py add <pack> voice.wordList.use "fresh"
 python scripts/brand_edit.py add <pack> voice.wordList.avoid "world-class"
 python scripts/brand_edit.py add <pack> voice.audiences '{"name": "Customers", "notes": "Friendly, second person"}'
