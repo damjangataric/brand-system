@@ -21,7 +21,7 @@ def rendered(pack, tmp):
 
     def const(name):
         return json.loads(re.search(rf"^const {name} = (.*);$", html, re.M).group(1))
-    return const("STATE"), const("THEMES")
+    return const("STATE"), const("THEMES"), const("ROLES")
 
 
 class DashboardLook(unittest.TestCase):
@@ -46,6 +46,28 @@ class DashboardLook(unittest.TestCase):
             run("brand_edit.py", "logo", pack, os.path.join(EXAMPLE, "assets", "logo", "horizontal-full.svg"),
                 "--layout", "horizontal", "--colour", "full", "--background", "light", "--id", "horizontal-full", "--primary")
             self.assertTrue(rendered(pack, tmp)[0]["logoHasName"]["light"])
+
+    def test_four_logo_versions_with_where_to_use_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            roles = rendered(EXAMPLE, tmp)[2]
+        self.assertEqual([r["role"] for r in roles], ["primary", "secondary", "brandmark", "favicon"])
+        for r in roles:
+            self.assertTrue(r["src"] and r["use"], r["role"])
+
+    def test_secondary_logo_is_the_other_arrangement(self):
+        logos = os.path.join(EXAMPLE, "assets", "logo")
+        for first, second in (("horizontal", "vertical"), ("vertical", "horizontal")):
+            with tempfile.TemporaryDirectory() as tmp:
+                pack = os.path.join(tmp, "pack")
+                run("init_brand.py", pack, "--name", "Test")
+                run("brand_edit.py", "logo", pack, os.path.join(logos, first + "-full.svg"), "--layout", first, "--colour", "full", "--primary", "--min-size", "96")
+                roles = rendered(pack, tmp)[2]
+                self.assertEqual([bool(r.get("src")) for r in roles], [True, False, False, False])
+                self.assertEqual(roles[0]["min"], "96px")
+                run("brand_edit.py", "logo", pack, os.path.join(logos, second + "-full.svg"), "--layout", second, "--colour", "full")
+                after = rendered(pack, tmp)[2]
+                self.assertTrue(after[1]["src"])
+                self.assertNotEqual(after[1]["src"], after[0]["src"])
 
     def test_example_uses_its_own_blues(self):
         with tempfile.TemporaryDirectory() as tmp:

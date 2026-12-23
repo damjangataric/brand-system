@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_default,  # noqa: E402
-                      load_pack, logo_variants, primary_logo, resolve, to_hex)
+                      load_pack, logo_roles, logo_variants, primary_logo, resolve, to_hex)
 from score_coverage import score  # noqa: E402
 
 TEMPLATE = os.path.join(SKILL_DIR, "assets", "dashboard.html")
@@ -201,13 +201,22 @@ def render(pack_dir, out=None, changed=None):
             return {"label": label}
         return {"label": label, "src": data_uri(pack.path(v["file"])), "bg": tile.get(v.get("background", "light"), tile["light"]),
                 "proposed": bool(v.get("generated"))}
-    slots = [slot("Horizontal", find_variant(pack, layout="horizontal", colour="full")),
-             slot("Vertical", find_variant(pack, layout="vertical")),
-             slot("Symbol", find_variant(pack, layout="symbol")),
-             slot("Single colour", find_variant(pack, colour="mono")),
-             slot("Negative", find_variant(pack, colour="negative") or find_variant(pack, background="dark"))]
-    fav = pack.m("logo.favicon") or {}
-    slots.append({"label": "Favicon", "src": data_uri(pack.path(fav["svg"])), "bg": tile["any"]} if fav.get("svg") else {"label": "Favicon"})
+    # The four versions every brand needs (primary, secondary, brandmark, favicon), then the versions for other backgrounds
+    roles = []
+    for r in logo_roles(pack):
+        v = r["variant"]
+        if r["role"] == "favicon":
+            item = {"label": r["label"], "src": data_uri(pack.path(v["svg"])), "bg": tile["light"], "ink": first["--muted"]} if v else {"label": r["label"]}
+        else:
+            item = slot(r["label"], v)
+            size = v and (v.get("minSize") or (pack.m("logo.minSize") if r["role"] == "primary" else None))
+            if size:
+                item["min"] = f"{size['value']:g}{size['unit']}"
+        roles.append({**item, "role": r["role"], "use": r["use"]})
+    negative = find_variant(pack, colour="negative") or find_variant(pack, background="dark")
+    small = find_variant(pack, layout="symbol", colour="negative")
+    slots = [slot("On dark", negative), slot("Small, on dark", small if small is not negative else None),
+             slot("Single colour", find_variant(pack, colour="mono"))]
 
     bgs = []
     for theme in ("light", "dark"):
@@ -233,6 +242,7 @@ def render(pack_dir, out=None, changed=None):
                 .replace("/*__STATE__*/null", safe(state))
                 .replace("/*__THEMES__*/{}", safe(themes))
                 .replace("/*__LOGOS__*/{}", safe(logos))
+                .replace("/*__ROLES__*/[]", safe(roles))
                 .replace("/*__SLOTS__*/[]", safe(slots))
                 .replace("/*__BGS__*/[]", safe(bgs)))
     out = out or os.path.join(pack.root, "dashboard.html")

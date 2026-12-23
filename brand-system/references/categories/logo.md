@@ -2,6 +2,18 @@
 
 The logo is the most recognisable part of the brand and the easiest to misuse: wrong background, stretched, too small, or rebuilt from a screenshot. A logo *system* is a small set of files, each made for a situation.
 
+## The four versions every brand needs
+Use these names with the user. They are what designers call them, and the dashboard and the brand pack use the same ones.
+
+| Version | What it is | Where it goes | In the pack |
+|---|---|---|---|
+| **Primary logo** | The full logo, the one to use when there is room | Website header, title slides, letterheads | the variant marked `primary` |
+| **Secondary logo** | The same parts in the other arrangement: stacked if the primary is side by side, side by side if it is stacked | Where the primary doesn't fit: covers, posters, stories (or headers, the other way round) | `vertical` or `horizontal` |
+| **Brandmark** | The symbol on its own | Profile pictures, app icons, watermarks | `symbol` |
+| **Favicon** | The simplest version, still clear at 16px | Browser tabs and bookmarks only | `logo.favicon` |
+
+Get these four first. The single-colour and negative versions come on top of them, for one-colour print and dark backgrounds. A brand whose logo is only its name may have no secondary logo or brandmark: say so, and don't invent one.
+
 ## The variation matrix
 Every file is one entry in `logo.variants`, described by:
 
@@ -47,7 +59,7 @@ python scripts/brand_edit.py add <pack> logo.misuse "Don't stretch or squash"
 | Vertical / horizontal | `logo_tools.py lockup <pack> --symbol ID --wordmark ID --layout vertical` | **Only from separate symbol and wordmark files.** Proportions are a starting point; compare with the brand book |
 | Favicon | `logo_tools.py favicon <pack>` | Uses the symbol on a small plate in the background colour, so it shows on light and dark tabs. With no symbol it uses a small logo (a file named mini, icon, mark…, or roughly square); with neither it stops and you ask for one. Writes SVG, ICO and 16–512px PNGs (PNGs need cairosvg or rsvg-convert) |
 
-Show every generated file to the user. Render the dashboard: the Logo variations strip shows each slot, marks proposals, and leaves missing ones dashed.
+Show every generated file to the user. Render the dashboard: Logo variations shows the four versions with where each one goes (the favicon at 48, 32 and 16px), marks proposals, and offers a prompt for each missing one. The versions for dark and one-colour use are in the card below it.
 
 ## Never
 - **Redraw or re-typeset** a logo or wordmark. If the brand has no vertical version and no separate symbol and wordmark files, say a designer should make one. Don't improvise a layout.

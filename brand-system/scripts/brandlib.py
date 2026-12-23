@@ -209,6 +209,34 @@ def find_variant(pack, layout=None, colour=None, background=None):
     return None
 
 
+# The four versions every brand needs, and where each one goes. Primary and secondary depend on the layout.
+LOGO_USES = {"horizontal": "Wide spaces: website header, title slides, letterheads",
+             "vertical": "Narrow or tall spaces: covers, posters, stories",
+             "wordmark": "Wide, low spaces: website header, letterheads",
+             "symbol": "Small or square spaces: profile pictures, app icons, watermarks"}
+
+
+def logo_roles(pack):
+    """The brand's logos as primary, secondary (the other arrangement), brandmark (the symbol alone) and favicon.
+
+    Returns [{role, label, use, variant | None}] in that order. For the favicon, `variant` is the logo.favicon entry.
+    """
+    def pick(*layouts):
+        return next((v for colour in ("full", None) for lay in layouts for v in [find_variant(pack, layout=lay, colour=colour)] if v), None)
+
+    primary = primary_logo(pack)
+    layout = primary["layout"] if primary else "horizontal"
+    others = {"horizontal": ("vertical",), "vertical": ("horizontal",)}.get(layout, ("horizontal", "vertical"))
+    secondary = pick(*others)
+    fav = pack.m("logo.favicon") or {}
+    return [{"role": "primary", "label": "Primary logo", "variant": primary, "use": LOGO_USES[layout]},
+            {"role": "secondary", "label": "Secondary logo", "variant": secondary,
+             "use": LOGO_USES[secondary["layout"] if secondary else others[0]]},
+            {"role": "brandmark", "label": "Brandmark", "variant": pick("symbol"), "use": LOGO_USES["symbol"]},
+            {"role": "favicon", "label": "Favicon", "variant": fav if fav.get("svg") else None,
+             "use": "Browser tabs and bookmarks only"}]
+
+
 # ---------------------------------------------------------------- rendering
 
 def render_svg(svg_text, out_png, width, height=None):
