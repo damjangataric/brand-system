@@ -12,8 +12,13 @@ Each section below becomes the notes of its GitHub release, so write it for the 
 
 **Changed**
 - **Meet Vertigoat, the new example brand.** It replaces ACME Coffee Co. in the example pack, the live demo and the README. Vertigoat is a made-up software company that gets parcels to places vans give up on, and its logo is an ibex whose horn is a mountain road.
-- **The example is cleaner.** Its logos have no live text, so check me now shows 3 warnings instead of 10. It still reaches Professional at 83%.
-- The skill works as before, so there's no need to package your own brands again.
+- **The example is cleaner.** Check me now shows 1 warning instead of 10. It still reaches Professional at 83%.
+
+**Fixed**
+- **The dashboard uses your brand's colours, not mostly white and grey.** This applies to every brand. It follows the 60-30-10 rule: light background first, then your primary colour and its shades (a strong goal panel, tinted side panels, coverage in three depths), then the accent for the coverage number, waiting proposals and the next step. Text stays readable: a colour that would make it hard to read isn't used.
+- **The brand name no longer appears twice in the dashboard header.** A logo that already spells the name now stands alone; a symbol still sits next to the name.
+- **The waiting-proposals banner fits on a phone.**
+- Brand packs now tell Claude to use the same 60-30-10 balance on web pages. Refresh your dashboard to see the new look, and package your brand again if you want this guidance in it.
 
 **Also attached:** `vertigoat-brand-v1.0.0.skill`, the brand pack for the example brand, packaged for a team. If you installed `acme-brand` to try things out, you can remove it.
 
