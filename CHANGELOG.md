@@ -4,6 +4,19 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
+## [0.3.4] - 2026-12-23
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and upload it under Plugins > Add > Upload plugin (or Customize > Skills, if your sidebar still says Customize). If Claude only takes a ZIP, rename the ending to `.zip`.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
+
+**Changed**
+- **Meet Vertigoat, the new example brand.** It replaces ACME Coffee Co. in the example pack, the live demo and the README. Vertigoat is a made-up software company that gets parcels to places vans give up on, and its logo is an ibex whose horn is a mountain road.
+- **The example is cleaner.** Its logos have no live text, so check me now shows 3 warnings instead of 10. It still reaches Professional at 83%.
+- The skill works as before, so there's no need to package your own brands again.
+
+**Also attached:** `vertigoat-brand-v1.0.0.skill`, the brand pack for the example brand, packaged for a team. If you installed `acme-brand` to try things out, you can remove it.
+
 ## [0.3.3] - 2026-12-22
 
 **Install**

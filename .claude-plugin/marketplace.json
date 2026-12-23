@@ -9,7 +9,7 @@
     {
       "name": "brand-system",
       "source": "./",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "description": "Builds your brand's design system with you, safely and in phases, and packages it as a brand skill your team can install.",
       "category": "design",
       "keywords": ["brand", "design-system", "design-tokens"]

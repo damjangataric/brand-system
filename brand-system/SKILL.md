@@ -4,7 +4,7 @@ description: Build, upgrade and check a brand's design system (logo and its vari
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.3.3"
+  version: "0.3.4"
   repository: https://github.com/damjangataric/brand-system
 ---
 
@@ -69,7 +69,7 @@ Lead the owner through the work; never leave them guessing what to do next. Foll
 
 **1. Start the pack.** Ask the brand name and which tier they're aiming for. Describe the tiers in one line each; default to Basic, since they can upgrade any time. Then:
 ```bash
-python scripts/init_brand.py <pack> --name "Acme Studio" --goal basic
+python scripts/init_brand.py <pack> --name "Vertigoat" --goal basic
 ```
 Put the pack where it will survive: the user's project folder if you have one, otherwise the working directory, and deliver it as a zip at the end of the session (see "Keeping the pack").
 
@@ -156,4 +156,4 @@ The skill's name and folder stay `<slug>-brand` with no version. With a version 
 | `package_brand.py <pack> -o dist/ [--audience solo\|team] [--owner "Name"]` | Build the `<slug>-brand` skill folder and `<slug>-brand-v<version>.skill`; for a team, with `TEAM.md`. Raises the patch number if the brand changed since the last package |
 | `save_copy.py <pack> -o dist/ [--dashboard]` | Dated, versioned copy of the source pack (or the dashboard) for the user to download |
 
-`examples/acme/` in the repository is a complete fictional pack at the Professional tier, to look at or test with.
+`examples/vertigoat/` in the repository is a complete fictional pack at the Professional tier, to look at or test with.
