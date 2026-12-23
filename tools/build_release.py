@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the release files: brand-system.skill (the skill folder, without evals) and
-acme-brand-v<version>.skill (the example brand's pack). Also checks that the version agrees everywhere, and prints the CHANGELOG section for a version.
+vertigoat-brand-v<version>.skill (the example brand's pack). Also checks that the version agrees everywhere, and prints the CHANGELOG section for a version.
 
 Usage:
   python tools/build_release.py [-o dist/]           build both .skill files
@@ -35,8 +35,8 @@ def build_skill(out_dir):
 
 def build_example(out_dir):
     out = subprocess.run([sys.executable, os.path.join(SKILL, "scripts", "package_brand.py"),
-                    os.path.join(REPO, "examples", "acme"), "-o", out_dir,
-                    "--audience", "team", "--owner", "ACME's brand lead", "--no-record"], check=True, stdout=subprocess.PIPE, universal_newlines=True).stdout
+                    os.path.join(REPO, "examples", "vertigoat"), "-o", out_dir,
+                    "--audience", "team", "--owner", "Vertigoat's brand lead", "--no-record"], check=True, stdout=subprocess.PIPE, universal_newlines=True).stdout
     return next(line for line in out.splitlines() if line.endswith(".skill"))
 
 

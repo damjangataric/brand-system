@@ -2,7 +2,7 @@
 import os
 import unittest
 
-from helpers import copy_acme, has, run
+from helpers import copy_example, has, run
 
 from brandlib import load_pack, read_json  # noqa: E402
 from check_system import check_backgrounds  # noqa: E402
@@ -23,7 +23,7 @@ def make_cover(path):
 @unittest.skipUnless(has("PIL") and has("numpy"), "needs Pillow and numpy")
 class AdaptImage(unittest.TestCase):
     def setUp(self):
-        self.pack = copy_acme(self)
+        self.pack = copy_example(self)
         self.img = os.path.join(os.path.dirname(self.pack), "cover.png")
         make_cover(self.img)
 
@@ -60,7 +60,7 @@ class AdaptImage(unittest.TestCase):
 
 class Solid(unittest.TestCase):
     def test_solid_style(self):
-        pack = copy_acme(self)
+        pack = copy_example(self)
         r = run("backgrounds.py", pack, "--style", "solid", "--sizes", "1920x1080")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(run("validate_brand.py", pack).returncode, 0)

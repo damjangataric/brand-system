@@ -8,7 +8,7 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(REPO, "brand-system")
 SCRIPTS = os.path.join(SKILL, "scripts")
-ACME = os.path.join(REPO, "examples", "acme")
+EXAMPLE = os.path.join(REPO, "examples", "vertigoat")
 
 sys.path.insert(0, SCRIPTS)
 
@@ -19,12 +19,12 @@ def run(script, *args):
                           capture_output=True, text=True, timeout=300)
 
 
-def copy_acme(test):
+def copy_example(test):
     """A writable copy of the example brand, removed when the test ends."""
     tmp = tempfile.mkdtemp(prefix="brand-system-test-")
     test.addCleanup(shutil.rmtree, tmp, True)
-    dest = os.path.join(tmp, "acme")
-    shutil.copytree(ACME, dest)
+    dest = os.path.join(tmp, "vertigoat")
+    shutil.copytree(EXAMPLE, dest)
     return dest
 
 

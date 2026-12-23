@@ -16,10 +16,10 @@ cd tests && python -m unittest
 Then the example-brand checks:
 ```bash
 cd brand-system
-python scripts/validate_brand.py ../examples/acme
-python scripts/check_system.py ../examples/acme        # expect 0 errors, 10 warnings
-python scripts/score_coverage.py ../examples/acme -o /tmp/state.json   # expect Professional, 83%
-python scripts/package_brand.py ../examples/acme -o /tmp/dist
+python scripts/validate_brand.py ../examples/vertigoat
+python scripts/check_system.py ../examples/vertigoat        # expect 0 errors, 3 warnings
+python scripts/score_coverage.py ../examples/vertigoat -o /tmp/state.json   # expect Professional, 83%
+python scripts/package_brand.py ../examples/vertigoat -o /tmp/dist
 ```
 GitHub Actions runs both on every push and pull request, on Python 3.8 without optional dependencies and on current Python with them. If you fix a bug, add a test for it in `tests/test_regressions.py`. If you change behaviour, update `docs/spec.md` and, where it applies, a test case in `brand-system/evals/`.
 

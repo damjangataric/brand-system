@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs/demo/: one brand (ACME) at four stages, plus index.html that plays them in a loop.
+"""Build docs/demo/: one brand (Vertigoat) at four stages, plus index.html that plays them in a loop.
 
 Open docs/demo/index.html in a browser (online, so the brand fonts load) and screen-record it for the README GIF.
 Usage: python docs/demo/build_demo.py
@@ -14,7 +14,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SCRIPTS = os.path.join(REPO, "brand-system", "scripts")
-ACME = os.path.join(REPO, "examples", "acme")
+EXAMPLE = os.path.join(REPO, "examples", "vertigoat")
 
 
 def run(*args):
@@ -51,12 +51,12 @@ def main():
 
     # 1 · Empty: just started
     s1 = os.path.join(work, "s1")
-    run(os.path.join(SCRIPTS, "init_brand.py"), s1, "--name", "ACME Coffee Co.", "--goal", "professional")
+    run(os.path.join(SCRIPTS, "init_brand.py"), s1, "--name", "Vertigoat", "--goal", "professional")
     render(s1, "stage-1.html")
 
     # 2 · Basic: logo, brand colours and fonts confirmed; roles, dark theme and type scale waiting in a draft
-    s2 = os.path.join(work, "acme")
-    shutil.copytree(ACME, s2, ignore=shutil.ignore_patterns("dashboard.html", "state.json"))
+    s2 = os.path.join(work, "vertigoat")
+    shutil.copytree(EXAMPLE, s2, ignore=shutil.ignore_patterns("dashboard.html", "state.json"))
     m = load(s2)
     m["logo"] = {"variants": [v for v in m["logo"]["variants"] if v["id"] == "horizontal-full"]}
     for k in ("iconography", "voice", "layout", "imagery", "backgrounds"):
@@ -66,18 +66,18 @@ def main():
     m["history"] = [{"date": "2026-12-01", "text": "Brand pack started"},
                     {"date": "2026-12-01", "text": "Logo, brand colours and fonts captured from the brand book"}]
     save(s2, m)
-    full_tokens = json.load(open(os.path.join(ACME, "tokens.json"), encoding="utf-8"))
+    full_tokens = json.load(open(os.path.join(EXAMPLE, "tokens.json"), encoding="utf-8"))
     tokens(s2, {"color": {"brand": 1}, "font": 1})
-    # the draft: everything the real ACME has beyond Basic, waiting for a yes
-    d2 = os.path.join(work, "acme-draft")
-    shutil.copytree(ACME, d2, ignore=shutil.ignore_patterns("dashboard.html", "state.json"))
+    # the draft: everything the full example has beyond Basic, waiting for a yes
+    d2 = os.path.join(work, "vertigoat-draft")
+    shutil.copytree(EXAMPLE, d2, ignore=shutil.ignore_patterns("dashboard.html", "state.json"))
     dm = load(d2)
-    dm["draft"] = {"of": "../acme", "started": "2026-12-11"}
+    dm["draft"] = {"of": "../vertigoat", "started": "2026-12-11"}
     for k in ("iconography", "voice", "imagery", "backgrounds"):
         dm[k] = {}
     dm["logo"] = {"variants": [v for v in dm["logo"]["variants"] if v["id"] == "horizontal-full"]}
     save(d2, dm)
-    m["pendingDraft"] = {"path": "../acme-draft", "started": "2026-12-11"}
+    m["pendingDraft"] = {"path": "../vertigoat-draft", "started": "2026-12-11"}
     save(s2, m)
     render(s2, "stage-2.html")
 
@@ -91,7 +91,7 @@ def main():
     render(s3, "stage-3.html")
 
     # 4 · Professional: the full example (logo variations, favicon, backgrounds, voice, icons, imagery)
-    render(ACME, "stage-4.html")
+    render(EXAMPLE, "stage-4.html")
     shutil.rmtree(work)
     print("wrote stage-1..4.html; open index.html")
 

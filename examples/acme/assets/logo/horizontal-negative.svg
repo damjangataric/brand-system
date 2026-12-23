@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-label="ACME Coffee Co.">
-  <title>ACME Coffee Co. (fictional brand), inverse</title>
-  <g fill="#F3E9DC">
-    <ellipse cx="32" cy="32" rx="18" ry="24" transform="rotate(-24 32 32)"/>
-  </g>
-  <path d="M24 12 C 38 24, 26 40, 40 52" fill="none" stroke="#241E19" stroke-width="3.5" stroke-linecap="round"/>
-  <text x="64" y="40" font-family="Fraunces, Georgia, serif" font-size="28" font-weight="700" fill="#F3E9DC">ACME</text>
-  <text x="66" y="56" font-family="Inter, Arial, sans-serif" font-size="9" letter-spacing="2.5" fill="#F3E9DC">COFFEE CO.</text>
-</svg>
