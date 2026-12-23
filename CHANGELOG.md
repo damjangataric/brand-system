@@ -4,12 +4,18 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
-## [Unreleased]
+## [0.3.5] - 2026-12-23
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and upload it under Plugins > Add > Upload plugin (or Customize > Skills, if your sidebar still says Customize). If Claude only takes a ZIP, rename the ending to `.zip`.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
 
 **Changed**
 - **Logo variations show the four versions every brand needs.** The dashboard now has a larger panel with the primary logo, secondary logo, brandmark and favicon, each with where to use it and its minimum width. The favicon is shown at 48, 32 and 16px, so you can judge it at the size people see. A missing version comes with a prompt to add it.
 - **Versions for dark and one-colour use have their own card** below, next to the backgrounds.
-- **Brand packs use the same names.** The logo table in a packaged brand now says which file is the primary logo, secondary logo, brandmark and favicon. Package your brand again to get it.
+- **Brand packs use the same names.** The logo table in a packaged brand now says which file is the primary logo, secondary logo, brandmark and favicon. Package your brand again to get it. If the brand itself didn't change, its version stays the same.
+
+**Also attached:** `vertigoat-brand-v1.0.0.skill`, the brand pack for the fictional example brand, packaged again with the new logo table. The brand itself didn't change, so its version didn't either.
 
 ## [0.3.4] - 2026-12-23
 
