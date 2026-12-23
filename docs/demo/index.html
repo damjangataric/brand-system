@@ -6,29 +6,35 @@
 <title>brand-system · dashboard demo</title>
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { background: #111; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #eee; height: 100vh; display: grid; grid-template-rows: auto 1fr; }
-  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; }
-  .steps { display: flex; gap: 6px; }
-  .step { padding: 4px 10px; border-radius: 999px; background: #222; color: #888; cursor: pointer; border: 0; font: inherit; }
-  .step.on { background: #eee; color: #111; }
-  .caption { color: #bbb; }
-  .ctrl { margin-left: auto; background: none; border: 1px solid #444; color: #ccc; border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; }
-  main { position: relative; }
-  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; transition: opacity .8s ease; }
+  body { background: #14213D; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #F7FAFC; }
+  header { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px; padding: 10px 16px; background: #14213D; }
+  .steps { display: flex; gap: 6px; overflow-x: auto; }
+  button { font: inherit; border-radius: 999px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+  button:focus-visible { outline: 2px solid #CFE3EF; outline-offset: -2px; }
+  .step { background: #2F4B70; color: #F7FAFC; border: 0; }
+  .step.on { background: #FF6B1A; color: #14213D; font-weight: 600; }
+  .caption { grid-column: 1 / -1; color: #CFE3EF; min-height: 1.4em; }
+  .ctrl { background: none; border: 1px solid #64809D; color: #F7FAFC; }
+  main { position: relative; overflow: hidden; min-height: calc(100vh - 80px); }
+  iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #F7FAFC; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; }
+  iframe.on { opacity: 1; visibility: visible; z-index: 1; transition: opacity .8s ease; }
+  .more { position: fixed; z-index: 3; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 10px 18px; border: 2px solid #F7FAFC; background: #14213D; color: #F7FAFC; font-weight: 600; box-shadow: 0 4px 16px rgba(20, 33, 61, .3); }
+  .more[hidden] { display: none; }
+  @media (max-width: 600px) { .caption { min-height: 2.8em; } }
+  @media (prefers-reduced-motion: reduce) { iframe, iframe.on { transition: none; } }
 </style>
 </head>
 <body>
 <header>
   <div class="steps" id="steps"></div>
-  <span class="caption" id="caption"></span>
   <button class="ctrl" id="toggle">Pause</button>
+  <p class="caption" id="caption"></p>
 </header>
-<main>
-  <iframe id="a" title="Dashboard"></iframe>
-  <iframe id="b" title="Dashboard" style="opacity:0"></iframe>
-</main>
+<main id="main"></main>
+<button class="more" id="more">Scroll for the full dashboard ↓</button>
 <script>
-// One brand, four stages. Plays on a loop; click a step to jump, Pause to hold.
+// One brand, four stages. Plays on a loop until someone scrolls, clicks or types; Play starts it again.
+// Every stage is shown at its full height, so the page itself scrolls and nothing is cut off.
 const STAGES = [
   { file: "stage-1.html", label: "1 · Start", caption: "Nothing defined yet: the dashboard uses a neutral default look." },
   { file: "stage-2.html", label: "2 · Basic", caption: "Logo, colours and fonts confirmed. Proposals wait in a draft, with a nudge to finish." },
@@ -36,26 +42,65 @@ const STAGES = [
   { file: "stage-4.html", label: "4 · Professional", caption: "Logo variations, favicon, backgrounds, voice, icons and imagery: the top tier, checked." },
 ];
 const HOLD = 3500;
-const a = document.getElementById("a"), b = document.getElementById("b");
-let front = a, back = b, i = 0, playing = true, timer;
-const steps = document.getElementById("steps");
-STAGES.forEach((s, n) => { const el = document.createElement("button"); el.className = "step"; el.textContent = s.label; el.onclick = () => show(n, true); steps.appendChild(el); });
-function show(n, manual) {
-  i = n;
-  back.src = STAGES[n].file;
-  back.onload = () => { back.style.opacity = 1; front.style.opacity = 0; [front, back] = [back, front]; };
-  [...steps.children].forEach((el, k) => el.classList.toggle("on", k === n));
-  document.getElementById("caption").textContent = STAGES[n].caption;
-  clearTimeout(timer);
-  if (playing && !manual) timer = setTimeout(() => show((i + 1) % STAGES.length), HOLD);
-  if (manual && playing) timer = setTimeout(() => show((i + 1) % STAGES.length), HOLD * 2);
+const $ = id => document.getElementById(id);
+const main = $("main"), steps = $("steps"), toggle = $("toggle"), more = $("more");
+let current = 0, playing = false, timer;
+
+const frames = STAGES.map((s, n) => {
+  const step = document.createElement("button");
+  step.className = "step"; step.textContent = s.label;
+  step.onclick = () => { pause(); show(n); scrollTo(0, 0); };
+  steps.appendChild(step);
+  const frame = document.createElement("iframe");
+  frame.title = "Dashboard, stage " + s.label;
+  frame.onload = () => {
+    const doc = frame.contentDocument;
+    if (!doc) { // opened straight from disk: the frame keeps the window's height and scrolls inside
+      more.remove();
+      main.addEventListener("pointerenter", pause);
+      return;
+    }
+    doc.documentElement.style.overflowY = "hidden";
+    new ResizeObserver(() => fit(n)).observe(doc.body);
+    fit(n);
+    stopOnUse(doc);
+  };
+  frame.src = s.file;
+  main.appendChild(frame);
+  return frame;
+});
+
+function fit(n) {
+  const height = Math.ceil(frames[n].contentDocument.body.getBoundingClientRect().height);
+  frames[n].style.height = height + "px";
+  if (n === current) main.style.height = height + "px";
 }
-document.getElementById("toggle").onclick = e => {
-  playing = !playing; e.target.textContent = playing ? "Pause" : "Play";
-  clearTimeout(timer); if (playing) timer = setTimeout(() => show((i + 1) % STAGES.length), HOLD);
-};
-front.src = STAGES[0].file; front.onload = null;
+function show(n) {
+  current = n;
+  frames.forEach((f, k) => f.classList.toggle("on", k === n));
+  [...steps.children].forEach((el, k) => { el.classList.toggle("on", k === n); el.setAttribute("aria-pressed", k === n); });
+  $("caption").textContent = STAGES[n].caption;
+  main.style.height = frames[n].style.height;
+  steps.scrollTo({ left: steps.children[n].offsetLeft - steps.offsetLeft - 40 });
+}
+function play() {
+  playing = true; toggle.textContent = "Pause";
+  clearInterval(timer); timer = setInterval(() => show((current + 1) % STAGES.length), HOLD);
+}
+function pause() { playing = false; toggle.textContent = "Play"; clearInterval(timer); }
+function stopOnUse(target) {
+  ["wheel", "touchmove", "pointerdown", "keydown"].forEach(type =>
+    target.addEventListener(type, e => { if (e.target !== toggle) pause(); }, { passive: true }));
+}
+toggle.onclick = () => playing ? pause() : (scrollTo(0, 0), play());
+more.onclick = () => { pause(); scrollBy({ top: innerHeight * .7, behavior: "smooth" }); };
+addEventListener("scroll", () => {
+  more.hidden = scrollY > 40;
+  if (scrollY > 40) pause(); // also when the scrollbar is dragged
+}, { passive: true });
+stopOnUse(document);
 show(0);
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) pause(); else play();
 </script>
 </body>
 </html>
