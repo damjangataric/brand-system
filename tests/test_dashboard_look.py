@@ -50,8 +50,8 @@ class DashboardLook(unittest.TestCase):
     def test_example_uses_its_own_blues(self):
         with tempfile.TemporaryDirectory() as tmp:
             light = rendered(EXAMPLE, tmp)[1]["light"]
-        self.assertEqual([light[k] for k in ("--panel", "--tint", "--shade-2", "--action")],
-                         ["#14213D", "#CFE3EF", "#2F6096", "#FF6B1A"])
+        self.assertEqual([light[k] for k in ("--badge", "--badge-ink", "--tint", "--shade-2", "--action")],
+                         ["#14213D", "#FF6B1A", "#CFE3EF", "#2F6096", "#FF6B1A"])
 
     def test_middle_shade_is_never_a_shade_of_the_accent(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -68,12 +68,11 @@ class DashboardLook(unittest.TestCase):
             for derive in (False, True):
                 with tempfile.TemporaryDirectory() as tmp:
                     for name, v in self.brand(tmp, primary, accent, derive).items():
-                        for fg, bg in (("--text", "--tint"), ("--on-panel", "--panel"), ("--on-action", "--action")):
+                        for fg, bg in (("--text", "--tint"), ("--on-badge", "--badge"), ("--badge-ink", "--badge"), ("--on-action", "--action")):
                             self.assertGreaterEqual(contrast(v[fg], v[bg]), 4.5, (primary, derive, name, fg, bg))
                         self.assertGreaterEqual(contrast(v["--muted-on-tint"], v["--tint"]), 7, (primary, derive, name))
                         self.assertGreaterEqual(contrast(v["--line-on-tint"], v["--tint"]), 1.5, (primary, derive, name))
-                        if v["--panel"] == v["--primary"]:
-                            self.assertGreaterEqual(contrast(v["--panel-muted"], v["--panel"]), 4.5, (primary, derive, name))
+                        self.assertGreaterEqual(contrast(v["--bar"], v["--line-on-tint"]), 3, (primary, derive, name))
 
 
 if __name__ == "__main__":
