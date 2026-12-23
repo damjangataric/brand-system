@@ -52,10 +52,11 @@ def supporting_vars(v, brand, accents, branded):
     """The colours that give a theme its 60-30-10 balance: background, then shades of the primary, then the accent.
 
     Brand colours in the primary's hue are used for the shades where the brand has them, else they are mixed.
+    A shade of the accent is never one of them: with a brown primary and an orange accent the two would look alike.
     A colour is only used where the text on it stays readable; otherwise the theme's own surface or primary is kept.
     """
     primary, surface = v["--primary"], v["--surface"]
-    family = [h for h in brand if h != primary and same_family(h, primary)]
+    family = [h for h in brand if h != primary and same_family(h, primary) and not same_family(h, v["--accent"])]
     dark = contrast("#FFFFFF", v["--bg"]) > contrast("#000000", v["--bg"])
 
     def readable(bg):
@@ -63,7 +64,7 @@ def supporting_vars(v, brand, accents, branded):
 
     tints = family + [mix(primary, surface, share) for share in (.12, .08)]
     v["--tint"] = next((h for h in tints if readable(h)), surface) if branded and not dark else surface
-    mid = next((h for h in family if 3 <= contrast(h, surface) < contrast(primary, surface)), mix(primary, surface, .75))
+    mid = next((h for h in family if 3 <= contrast(h, surface) < contrast(primary, surface)), mix(primary, surface, .68))
     v["--shade-1"], v["--shade-2"], v["--shade-3"] = mix(mid, surface, .6), mid, primary
     # One strong panel in the primary colour. A dark theme keeps its surface: there the primary is a light colour.
     filled = branded and not dark and contrast(v["--on-primary"], primary) >= 4.5

@@ -53,6 +53,16 @@ class DashboardLook(unittest.TestCase):
         self.assertEqual([light[k] for k in ("--panel", "--tint", "--shade-2", "--action")],
                          ["#14213D", "#CFE3EF", "#2F6096", "#FF6B1A"])
 
+    def test_middle_shade_is_never_a_shade_of_the_accent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = os.path.join(tmp, "pack")
+            run("init_brand.py", pack, "--name", "Test")
+            for name, colour in (("bark", "#3B2A20"), ("clay", "#C96F4A"), ("brick", "#B5462F")):
+                run("brand_edit.py", "color", pack, name, colour)
+            r = run("brand_edit.py", "derive", pack, "--primary", "bark", "--accent", "clay")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn(rendered(pack, tmp)[1]["light"]["--shade-2"], ("#C96F4A", "#B5462F"))
+
     def test_text_stays_readable_for_other_brands(self):
         for primary, accent in (("#241E19", "#FCAB01"), ("#F2C230", "#1D3D8F"), ("#1B7F79", "#E4572E"), ("#D9D9D9", "#EEEEEE")):
             for derive in (False, True):
