@@ -133,7 +133,7 @@ Files you download carry a version, so the latest is easy to find: `vertigoat-br
 
 ## Example
 
-[`examples/vertigoat/`](examples/vertigoat) is a complete pack for **Vertigoat**, a made-up software company that gets parcels to places vans give up on. It reaches the Professional tier, has a dark theme, and keeps a few check-me warnings on purpose (faint borders, one orange too dark for text on dark, an audience without an example line). Open `examples/vertigoat/dashboard.html` to see the dashboard.
+[`examples/vertigoat/`](examples/vertigoat) is a complete pack for **Vertigoat**, a made-up software company that gets parcels to places vans give up on. It reaches the Professional tier, has a dark theme, and keeps one check-me warning on purpose (an audience without an example line). Open `examples/vertigoat/dashboard.html` to see the dashboard.
 
 ## Repository layout
 

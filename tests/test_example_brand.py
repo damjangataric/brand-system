@@ -19,13 +19,13 @@ class ExampleBrand(unittest.TestCase):
         with open(os.path.join(EXAMPLE, "brand.json"), encoding="utf-8") as fh:
             self.assertNotIn("sharing", json.load(fh))
 
-    def test_check_me_finds_no_errors_and_three_warnings(self):
+    def test_check_me_finds_no_errors_and_one_warning(self):
         r = run("check_system.py", EXAMPLE, "--json")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         result = json.loads(r.stdout)
         warnings = [i for i in result["issues"] if i["severity"] != "error"]
         self.assertEqual(result["errors"], 0)
-        self.assertEqual(len(warnings), 3, [i["text"] for i in warnings])
+        self.assertEqual(len(warnings), 1, [i["text"] for i in warnings])
 
     def test_scores_professional_at_83_percent(self):
         with tempfile.TemporaryDirectory() as tmp:

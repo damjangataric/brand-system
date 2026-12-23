@@ -3,7 +3,7 @@
     "role": {
       "background": {
         "$type": "color",
-        "$value": "{color.neutral.900}",
+        "$value": "{color.brand.night}",
         "$description": "Page / slide / document background"
       },
       "surface": {
@@ -23,7 +23,7 @@
       },
       "primary": {
         "$type": "color",
-        "$value": "{color.brand.snow}",
+        "$value": "{color.brand.glacier}",
         "$description": "Main brand action / highlight colour"
       },
       "on-primary": {

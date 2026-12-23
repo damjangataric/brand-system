@@ -17,7 +17,7 @@ Then the example-brand checks:
 ```bash
 cd brand-system
 python scripts/validate_brand.py ../examples/vertigoat
-python scripts/check_system.py ../examples/vertigoat        # expect 0 errors, 3 warnings
+python scripts/check_system.py ../examples/vertigoat        # expect 0 errors, 1 warning
 python scripts/score_coverage.py ../examples/vertigoat -o /tmp/state.json   # expect Professional, 83%
 python scripts/package_brand.py ../examples/vertigoat -o /tmp/dist
 ```
