@@ -70,6 +70,8 @@ class DashboardLook(unittest.TestCase):
                     for name, v in self.brand(tmp, primary, accent, derive).items():
                         for fg, bg in (("--text", "--tint"), ("--on-panel", "--panel"), ("--on-action", "--action")):
                             self.assertGreaterEqual(contrast(v[fg], v[bg]), 4.5, (primary, derive, name, fg, bg))
+                        self.assertGreaterEqual(contrast(v["--muted-on-tint"], v["--tint"]), 7, (primary, derive, name))
+                        self.assertGreaterEqual(contrast(v["--line-on-tint"], v["--tint"]), 1.5, (primary, derive, name))
                         if v["--panel"] == v["--primary"]:
                             self.assertGreaterEqual(contrast(v["--panel-muted"], v["--panel"]), 4.5, (primary, derive, name))
 

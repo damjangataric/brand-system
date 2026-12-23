@@ -64,6 +64,9 @@ def supporting_vars(v, brand, accents, branded):
 
     tints = family + [mix(primary, surface, share) for share in (.12, .08)]
     v["--tint"] = next((h for h in tints if readable(h)), surface) if branded and not dark else surface
+    # Quiet text and lines that sit on the tint: 7:1 for the text, and lines you can see
+    v["--muted-on-tint"] = next((c for c in (mix(v["--text"], v["--muted"], s) for s in (0, .25, .5, .75)) if contrast(c, v["--tint"]) >= 7), v["--text"])
+    v["--line-on-tint"] = next((c for c in (mix(primary, v["--tint"], s) for s in (.25, .35, .45, .6)) if contrast(c, v["--tint"]) >= 1.6), v["--muted"])
     mid = next((h for h in family if 3 <= contrast(h, surface) < contrast(primary, surface)), mix(primary, surface, .68))
     v["--shade-1"], v["--shade-2"], v["--shade-3"] = mix(mid, surface, .6), mid, primary
     # One strong panel in the primary colour. A dark theme keeps its surface: there the primary is a light colour.

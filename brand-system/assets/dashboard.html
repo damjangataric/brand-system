@@ -23,7 +23,7 @@ body {
 h1, h2, h3, .num { font-family: var(--font-heading); }
 h2 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: calc(var(--u) * 2); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: calc(var(--u) * 3); }
-.card.tint { background: var(--tint); }
+.card.tint { background: var(--tint); border-color: var(--tint); --muted: var(--muted-on-tint); --border: var(--line-on-tint); }
 
 /* header */
 header { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); }
