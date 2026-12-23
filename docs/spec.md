@@ -77,7 +77,7 @@ Next steps: check-me errors first; then unmet criteria toward the target tier (t
 
 ## 4. Dashboard
 
-`scripts/render_dashboard.py` fills `assets/dashboard.html` with the state from `score_coverage.py`, theme variables and logos (as data URIs, so no SVG script can run). Blocks: header (logo, name, tier badge, checked badge, theme toggle), draft banner (when a draft is open), goal (percent + tier track), coverage grid (click a row for criteria), your system (swatches, type sample, light and dark previews side by side), logo variations (horizontal, vertical, symbol, single colour, negative, favicon; missing ones dashed, proposals marked), backgrounds (light and dark), next, done, check me.
+`scripts/render_dashboard.py` fills `assets/dashboard.html` with the state from `score_coverage.py`, theme variables and logos (as data URIs, so no SVG script can run). Blocks: header (logo, name, tier badge, checked badge, theme toggle), draft banner (when a draft is open), goal (percent + tier track), coverage grid (click a row for criteria), your system (swatches, type sample, light and dark previews side by side), logo variations (primary, secondary, brandmark, favicon, each with where it goes; missing ones dashed with a prompt, proposals marked; roles come from `brandlib.logo_roles`), logo for dark and one-colour use, backgrounds (light and dark), next, done, check me.
 
 Switching from default to brand:
 - Colour depth 0: neutral default theme

@@ -20,7 +20,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_pack,  # noqa: E402
-                      logo_variants, primary_logo, read_json, resolve, to_hex, write_json)
+                      logo_roles, logo_variants, read_json, resolve, to_hex, write_json)
 from score_coverage import score  # noqa: E402
 from validate_brand import validate  # noqa: E402
 from versioning import bump_if_changed, fingerprint  # noqa: E402
@@ -182,21 +182,19 @@ def summary(pack, state):
     lines += ["## Logo", ""]
     if logo_variants(pack):
         lines += ["Pick the version for the space and background. Use the files as they are; never redraw, retype or recolour the logo.", "",
-                  "| Situation | Use |", "|---|---|"]
+                  "| Version | Where | Use |", "|---|---|---|"]
         def use(v, fallback):
             return f"`{v['file']}`" + (" (proposal, not yet confirmed)" if v.get("generated") else "") if v else f"Not defined: {fallback}"
-        hz = find_variant(pack, layout="horizontal", colour="full") or primary_logo(pack)
-        rows = [("Light background, wide space (headers, title slides, letterheads)", hz, "use the primary logo"),
-                ("Light background, narrow or tall space (posters, covers, stories)", find_variant(pack, layout="vertical", colour="full"), "use the primary logo, smaller"),
-                ("Dark background or photo", find_variant(pack, colour="negative") or find_variant(pack, background="dark"), "place the primary logo on a light panel"),
-                ("One-colour use (stamps, embossing, single-colour print, watermarks)", find_variant(pack, colour="mono"), "use the primary logo"),
-                ("Small or square spaces (avatars, app icons, below the minimum size)", find_variant(pack, layout="symbol", colour="full"), "use the primary logo at its minimum size or larger"),
-                ("Small, on dark", find_variant(pack, layout="symbol", colour="negative"), "use the symbol on a light plate")]
-        for situation, v, fb in rows:
-            lines.append(f"| {situation} | {use(v, fb)} |")
+        fallback = {"secondary": "use the primary logo, smaller", "brandmark": "use the primary logo at its minimum size or larger"}
+        rows = [(r["label"], r["use"], r["variant"], fallback.get(r["role"], "")) for r in logo_roles(pack) if r["role"] != "favicon"]
+        rows += [("On dark", "Dark background or photo", find_variant(pack, colour="negative") or find_variant(pack, background="dark"), "place the primary logo on a light panel"),
+                ("Single colour", "One-colour use (stamps, embossing, single-colour print)", find_variant(pack, colour="mono"), "use the primary logo"),
+                ("Brandmark on dark", "Small or square spaces on dark", find_variant(pack, layout="symbol", colour="negative"), "use the symbol on a light plate")]
+        for label, where, v, fb in rows:
+            lines.append(f"| {label} | {where} | {use(v, fb)} |")
         fav = m("logo.favicon") or {}
         if fav.get("svg"):
-            lines += ["", f"Favicon set in `assets/favicon/` (SVG, ICO, 180/192/512 PNG). See `apply/web.md` for the HTML tags."]
+            lines += [f"| Favicon | Browser tabs and bookmarks only | `{fav['svg']}` |", "", "Favicon set in `assets/favicon/` (SVG, ICO, 180/192/512 PNG). See `apply/web.md` for the HTML tags."]
         lines.append("")
         if m("logo.minSize"):
             ms = m("logo.minSize")

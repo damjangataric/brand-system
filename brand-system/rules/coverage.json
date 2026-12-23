@@ -55,8 +55,8 @@
         {
           "depth": 2,
           "id": "logo-symbol",
-          "label": "Symbol for small sizes",
-          "action": "Add the symbol (mark) for small spaces",
+          "label": "Brandmark (the symbol alone)",
+          "action": "Add the brandmark, the symbol alone, for small spaces",
           "test": {
             "logoVariant": {
               "layout": "symbol"
@@ -84,8 +84,8 @@
         {
           "depth": 3,
           "id": "logo-orientations",
-          "label": "Horizontal and vertical versions",
-          "action": "Add horizontal and vertical (stacked) versions",
+          "label": "Secondary logo (horizontal and vertical versions)",
+          "action": "Add a secondary logo, so you have a horizontal and a stacked version",
           "test": {
             "allOf": [
               {
@@ -105,7 +105,7 @@
           "depth": 3,
           "id": "logo-favicon",
           "label": "Favicon",
-          "action": "Make a favicon from the symbol",
+          "action": "Make a favicon from the brandmark",
           "test": {
             "manifest": "logo.favicon.svg"
           }
