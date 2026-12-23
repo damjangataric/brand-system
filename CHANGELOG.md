@@ -4,6 +4,24 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
+## [0.3.4] - 2026-12-23
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and upload it under Plugins > Add > Upload plugin (or Customize > Skills, if your sidebar still says Customize). If Claude only takes a ZIP, rename the ending to `.zip`.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
+
+**Changed**
+- **Meet Vertigoat, the new example brand.** It replaces ACME Coffee Co. in the example pack, the live demo and the README. Vertigoat is a made-up software company that gets parcels to places vans give up on, and its logo is an ibex whose horn is a mountain road.
+- **The example is cleaner.** Check me now shows 1 warning instead of 10. It still reaches Professional at 83%.
+
+**Fixed**
+- **The dashboard uses your brand's colours, not mostly white and grey.** This applies to every brand. It follows the 60-30-10 rule: light background first, then your primary colour and its shades (tinted panels, coverage in three depths), then the accent for the coverage number, the goal, waiting proposals and the next step. The number sits in the same kind of box as the call on a build-or-not page. Text stays readable: a colour that would make it hard to read isn't used, and small text on the tinted panels is darker.
+- **The brand name no longer appears twice in the dashboard header.** A logo that already spells the name now stands alone; a symbol still sits next to the name.
+- **The waiting-proposals banner fits on a phone.**
+- Brand packs now tell Claude to use the same 60-30-10 balance on web pages. Refresh your dashboard to see the new look, and package your brand again if you want this guidance in it.
+
+**Also attached:** `vertigoat-brand-v1.0.0.skill`, the brand pack for the example brand, packaged for a team. If you installed `acme-brand` to try things out, you can remove it.
+
 ## [0.3.3] - 2026-12-22
 
 **Install**

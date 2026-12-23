@@ -62,11 +62,11 @@ Eight categories, each filled to a depth:
 
 Typography is in Basic on purpose: every output contains text, so a brand without a font is off-brand from the first word.
 
-![Dashboard of the fictional example brand at the Professional tier](docs/images/dashboard-acme.png)
+![Dashboard of the fictional example brand at the Professional tier](docs/images/dashboard-example.png)
 
 ## Install
 
-**Claude apps:** download [`brand-system.skill`](https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill) from the [latest release](https://github.com/damjangataric/brand-system/releases/latest) and add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation. The release also has `acme-brand-v<version>.skill`, the brand pack generated from the example brand.
+**Claude apps:** download [`brand-system.skill`](https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill) from the [latest release](https://github.com/damjangataric/brand-system/releases/latest) and add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation. The release also has `vertigoat-brand-v<version>.skill`, the brand pack generated from the example brand.
 
 **The brand packs you make** are added the same way, once each, and then work in every new chat. You can keep several and set a default: write "Use the <Brand> brand unless I name another" in your Claude instructions, or name a client's brand in that project's instructions.
 
@@ -107,20 +107,20 @@ Just ask:
 A **source pack**, the folder you keep and come back to:
 
 ```
-acme/
+vertigoat/
 ├── brand.json        logo files and rules, font sources, icons, voice, imagery, layout, history
 ├── tokens.json       colours, fonts, type scale, spacing, radius (W3C DTCG 2025.10)
 ├── tokens.dark.json  dark-theme overrides
 ├── assets/           logo variations, favicon set, backgrounds, icons, example images
 └── dashboard.html    progress dashboard
 
-acme-draft/           proposals waiting for your yes (while a draft is open)
+vertigoat-draft/      proposals waiting for your yes (while a draft is open)
 ```
 
 And a **brand pack skill**, the thing you install or share:
 
 ```
-acme-brand/
+vertigoat-brand/
 ├── SKILL.md          when to apply the brand + a one-screen summary (roles, fonts, logo, voice, chart colours)
 ├── css/brand.css     CSS variables for every theme
 ├── apply/            web · slides · documents · spreadsheets · charts · images · GIF/video · writing
@@ -129,11 +129,11 @@ acme-brand/
 
 Tokens follow the [W3C Design Tokens 2025.10](https://www.designtokens.org/tr/2025.10/) format, so they also work in Figma Tokens Studio, Style Dictionary and other token tools.
 
-Files you download carry a version, so the latest is easy to find: `acme-brand-v0.6.1.skill` for the brand pack, `acme-source-v0.6.1-2026-12-22-174405.zip` for a copy of the source pack. If you change the brand and forget to raise the version, packaging raises it for you.
+Files you download carry a version, so the latest is easy to find: `vertigoat-brand-v1.0.1.skill` for the brand pack, `vertigoat-source-v1.0.1-2026-12-22-174405.zip` for a copy of the source pack. If you change the brand and forget to raise the version, packaging raises it for you.
 
 ## Example
 
-[`examples/acme/`](examples/acme) is a complete pack for **ACME Coffee Co.**, a fictional brand at the Professional tier, with a dark theme and some deliberate check-me warnings (live logo text, a tagline too small at minimum size, faint borders). Open `examples/acme/dashboard.html` to see the dashboard.
+[`examples/vertigoat/`](examples/vertigoat) is a complete pack for **Vertigoat**, a made-up software company that gets parcels to places vans give up on. It reaches the Professional tier, has a dark theme, and keeps one check-me warning on purpose (an audience without an example line). Open `examples/vertigoat/dashboard.html` to see the dashboard.
 
 ## Repository layout
 
@@ -147,7 +147,7 @@ brand-system/                 the skill (this folder is what gets installed)
 ├── assets/                   dashboard template, neutral default theme
 ├── templates/brand-pack/     apply notes copied into each brand pack
 └── evals/                    test cases (claude plugin eval format)
-examples/acme/                fictional example brand
+examples/vertigoat/           fictional example brand
 tests/                        unit and regression tests for the scripts (standard library only)
 docs/                         spec, images and the live demo (served on GitHub Pages)
 ```

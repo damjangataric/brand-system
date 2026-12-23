@@ -1,0 +1,351 @@
+{
+  "$schema": "../../brand-system/schemas/brand.schema.json",
+  "schemaVersion": "0.2",
+  "brand": {
+    "name": "Vertigoat",
+    "slug": "vertigoat",
+    "version": "1.0.0",
+    "updated": "2026-12-23",
+    "goalTier": "professional",
+    "owner": "Greta Steinbock's product team",
+    "fictional": true
+  },
+  "tokens": {
+    "base": "tokens.json",
+    "themes": {
+      "light": [],
+      "dark": [
+        "tokens.dark.json"
+      ]
+    },
+    "defaultTheme": "light"
+  },
+  "logo": {
+    "variants": [
+      {
+        "id": "horizontal-full",
+        "file": "assets/logo/horizontal-full.svg",
+        "layout": "horizontal",
+        "colour": "full",
+        "background": "light",
+        "primary": true,
+        "minSize": {
+          "value": 96,
+          "unit": "px"
+        }
+      },
+      {
+        "id": "horizontal-negative",
+        "file": "assets/logo/horizontal-negative.svg",
+        "layout": "horizontal",
+        "colour": "negative",
+        "background": "dark"
+      },
+      {
+        "id": "symbol-full",
+        "file": "assets/logo/symbol-full.svg",
+        "layout": "symbol",
+        "colour": "full",
+        "background": "light",
+        "minSize": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      {
+        "id": "symbol-negative",
+        "file": "assets/logo/symbol-negative.svg",
+        "layout": "symbol",
+        "colour": "negative",
+        "background": "dark"
+      },
+      {
+        "id": "symbol-small",
+        "file": "assets/logo/symbol-small.svg",
+        "layout": "symbol",
+        "colour": "full",
+        "background": "light",
+        "minSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "note": "No road markings on the horn, so it stays clear below 48px"
+      },
+      {
+        "id": "wordmark-full",
+        "file": "assets/logo/wordmark-full.svg",
+        "layout": "wordmark",
+        "colour": "full",
+        "background": "light"
+      },
+      {
+        "id": "vertical-full",
+        "file": "assets/logo/vertical-full.svg",
+        "layout": "vertical",
+        "colour": "full",
+        "background": "light",
+        "note": "assembled from 'symbol-full' + 'wordmark-full' on 2026-12-23; confirmed by owner"
+      },
+      {
+        "id": "horizontal-mono",
+        "file": "assets/logo/horizontal-mono.svg",
+        "layout": "horizontal",
+        "colour": "mono",
+        "background": "light",
+        "note": "recoloured from 'horizontal-full' on 2026-12-23; confirmed by owner"
+      }
+    ],
+    "minSize": {
+      "value": 96,
+      "unit": "px",
+      "appliesTo": "horizontal-full"
+    },
+    "clearSpace": "Height of the ibex's ear on all sides",
+    "misuse": [
+      "Don't flip it: the ibex always looks right, up the road",
+      "Don't recolour the horn; it is signal orange, or the single ink colour in the mono version",
+      "Don't place it on busy photos without a plate",
+      "Below 48px use symbol-small, without the road markings"
+    ],
+    "favicon": {
+      "svg": "assets/favicon/favicon.svg",
+      "source": "symbol-small",
+      "png": {
+        "16": "assets/favicon/favicon-16.png",
+        "32": "assets/favicon/favicon-32.png",
+        "48": "assets/favicon/favicon-48.png",
+        "180": "assets/favicon/apple-touch-icon.png",
+        "192": "assets/favicon/icon-192.png",
+        "512": "assets/favicon/icon-512.png"
+      },
+      "ico": "assets/favicon/favicon.ico"
+    }
+  },
+  "typography": {
+    "fonts": [
+      {
+        "family": "Archivo",
+        "role": "heading",
+        "source": "google-fonts",
+        "license": "OFL-1.1",
+        "url": "https://fonts.google.com/specimen/Archivo"
+      },
+      {
+        "family": "Archivo",
+        "role": "body",
+        "source": "google-fonts",
+        "license": "OFL-1.1",
+        "url": "https://fonts.google.com/specimen/Archivo"
+      }
+    ],
+    "substitutions": {
+      "slides": {
+        "Archivo": "Arial"
+      },
+      "documents": {
+        "Archivo": "Arial"
+      }
+    }
+  },
+  "iconography": {
+    "style": "line",
+    "strokeWidth": {
+      "value": 2,
+      "unit": "px"
+    },
+    "source": {
+      "type": "library",
+      "name": "Lucide",
+      "url": "https://lucide.dev"
+    },
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48
+    ]
+  },
+  "voice": {
+    "traits": [
+      "sure-footed",
+      "dry",
+      "brief"
+    ],
+    "examples": [
+      {
+        "text": "Your parcel is at 2,140 metres. So is Klaus.",
+        "note": "The fact first, then one dry line. Never two jokes.",
+        "audience": "People waiting for a parcel"
+      },
+      {
+        "text": "Road closed above Obergoat until 14:00. Three stops moved to the afternoon.",
+        "note": "What happened, until when, what changed.",
+        "audience": "Couriers"
+      }
+    ],
+    "wordList": {
+      "use": [
+        "route",
+        "climb",
+        "on the way",
+        "metres",
+        "the last stretch"
+      ],
+      "avoid": [
+        "seamless",
+        "revolutionary",
+        "last-mile solution",
+        "delight",
+        "game-changing"
+      ]
+    },
+    "audiences": [
+      {
+        "name": "People waiting for a parcel",
+        "notes": "Friendly and dry, second person, one joke at most, none when a parcel is late"
+      },
+      {
+        "name": "Couriers",
+        "notes": "Practical: road, time, stop. No jokes"
+      },
+      {
+        "name": "Online shops and resorts",
+        "notes": "Plain business language with numbers"
+      }
+    ]
+  },
+  "layout": {},
+  "imagery": {
+    "style": "Real alpine light, small figures in large landscapes, roads and paths that lead the eye up; illustrations are flat layered ridges in night, glacier and snow with one signal orange element",
+    "avoid": [
+      "Vans and warehouses: Vertigoat owns neither",
+      "Extreme-sports poses, heavy filters and AI-looking faces"
+    ]
+  },
+  "backgrounds": {
+    "items": [
+      {
+        "id": "symbol-light-1920x1080",
+        "file": "assets/backgrounds/symbol-light-1920x1080.png",
+        "svg": "assets/backgrounds/symbol-light-1920x1080.svg",
+        "theme": "light",
+        "style": "symbol",
+        "size": "1920x1080",
+        "use": "slides and web (16:9)",
+        "colors": {
+          "base": "#F7FAFC",
+          "ink": "#14213D",
+          "opacity": 0.07
+        }
+      },
+      {
+        "id": "symbol-light-1240x1754",
+        "file": "assets/backgrounds/symbol-light-1240x1754.png",
+        "svg": "assets/backgrounds/symbol-light-1240x1754.svg",
+        "theme": "light",
+        "style": "symbol",
+        "size": "1240x1754",
+        "use": "document covers (A4)",
+        "colors": {
+          "base": "#F7FAFC",
+          "ink": "#14213D",
+          "opacity": 0.07
+        }
+      },
+      {
+        "id": "symbol-light-1080x1080",
+        "file": "assets/backgrounds/symbol-light-1080x1080.png",
+        "svg": "assets/backgrounds/symbol-light-1080x1080.svg",
+        "theme": "light",
+        "style": "symbol",
+        "size": "1080x1080",
+        "use": "square social posts",
+        "colors": {
+          "base": "#F7FAFC",
+          "ink": "#14213D",
+          "opacity": 0.07
+        }
+      },
+      {
+        "id": "symbol-dark-1920x1080",
+        "file": "assets/backgrounds/symbol-dark-1920x1080.png",
+        "svg": "assets/backgrounds/symbol-dark-1920x1080.svg",
+        "theme": "dark",
+        "style": "symbol",
+        "size": "1920x1080",
+        "use": "slides and web (16:9)",
+        "colors": {
+          "base": "#14213D",
+          "ink": "#F7FAFC",
+          "opacity": 0.07
+        }
+      },
+      {
+        "id": "symbol-dark-1240x1754",
+        "file": "assets/backgrounds/symbol-dark-1240x1754.png",
+        "svg": "assets/backgrounds/symbol-dark-1240x1754.svg",
+        "theme": "dark",
+        "style": "symbol",
+        "size": "1240x1754",
+        "use": "document covers (A4)",
+        "colors": {
+          "base": "#14213D",
+          "ink": "#F7FAFC",
+          "opacity": 0.07
+        }
+      },
+      {
+        "id": "symbol-dark-1080x1080",
+        "file": "assets/backgrounds/symbol-dark-1080x1080.png",
+        "svg": "assets/backgrounds/symbol-dark-1080x1080.svg",
+        "theme": "dark",
+        "style": "symbol",
+        "size": "1080x1080",
+        "use": "square social posts",
+        "colors": {
+          "base": "#14213D",
+          "ink": "#F7FAFC",
+          "opacity": 0.07
+        }
+      }
+    ],
+    "rules": [
+      "Title, section and cover pages only; content pages stay plain",
+      "Never under photos, charts or long text"
+    ]
+  },
+  "sources": [
+    {
+      "type": "manual",
+      "date": "2026-12-23",
+      "note": "Written as the example brand for brand-system. Vertigoat is a made-up company."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-23",
+      "text": "Brand pack started"
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Logo, colours and typography defined"
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Dark theme, type scale and spacing added"
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Logo variations, favicon and brand backgrounds added"
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Icon style, voice, word lists and audiences added"
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Imagery style, logo misuse rules and Office font substitutes added"
+    }
+  ]
+}

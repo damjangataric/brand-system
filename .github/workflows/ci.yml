@@ -41,7 +41,7 @@ jobs:
       - name: Check the example brand, as CONTRIBUTING.md describes
         working-directory: brand-system
         run: |
-          python scripts/validate_brand.py ../examples/acme
-          python scripts/check_system.py ../examples/acme
-          python scripts/score_coverage.py ../examples/acme -o "$RUNNER_TEMP/state.json" --print
-          python scripts/package_brand.py ../examples/acme -o "$RUNNER_TEMP/dist"
+          python scripts/validate_brand.py ../examples/vertigoat
+          python scripts/check_system.py ../examples/vertigoat
+          python scripts/score_coverage.py ../examples/vertigoat -o "$RUNNER_TEMP/state.json" --print
+          python scripts/package_brand.py ../examples/vertigoat -o "$RUNNER_TEMP/dist"

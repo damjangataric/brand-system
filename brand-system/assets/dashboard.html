@@ -23,6 +23,7 @@ body {
 h1, h2, h3, .num { font-family: var(--font-heading); }
 h2 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: calc(var(--u) * 2); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: calc(var(--u) * 3); }
+.card.tint { background: var(--tint); border-color: var(--tint); --muted: var(--muted-on-tint); --border: var(--line-on-tint); }
 
 /* header */
 header { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); }
@@ -30,6 +31,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .logo { height: 40px; display: flex; align-items: center; }
 .logo img { height: 100%; width: auto; display: block; }
 .logo.none { width: 40px; border: 1.5px dashed var(--border); border-radius: var(--radius); justify-content: center; color: var(--muted); font-size: 11px; }
+.id.stacked { flex-direction: column; align-items: flex-start; gap: var(--u); }
+.id.stacked .logo { height: 48px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .meta { font-size: 13px; color: var(--muted); }
 .meta b { color: var(--text); font-weight: 600; }
 .badges { display: flex; gap: var(--u); align-items: center; }
@@ -38,17 +42,20 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .pill.ok { color: var(--text); }
 .toggle { font: inherit; font-size: 13px; background: none; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 
-/* goal */
+/* goal: the coverage number in a strong box, the way to the goal beside it */
 .goal { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--u) * 5); align-items: center; }
 .num { font-size: 56px; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
 .num small { display: block; font: 13px/1.4 var(--font-body); color: var(--muted); letter-spacing: 0; margin-top: var(--u); }
 .track { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--u); }
 .step { display: grid; gap: var(--u); }
-.bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--primary); width: 0; transition: width .6s; }
+.bar { height: 8px; border-radius: 4px; background: var(--line-on-tint); overflow: hidden; }
+.goal.lead { overflow: hidden; }
+.goal.lead .num { align-self: stretch; display: grid; align-content: center; margin: calc(var(--u) * -3) 0 calc(var(--u) * -3) calc(var(--u) * -3); padding: calc(var(--u) * 3); background: var(--badge); color: var(--badge-ink); }
+.goal.lead .num small { color: var(--on-badge); }
+.bar i { display: block; height: 100%; background: var(--bar); width: 0; transition: width .6s; }
 .step span { font-size: 13px; color: var(--muted); }
 .step.on span { color: var(--text); font-weight: 600; }
-.step.goal-mark span::after { content: " · goal"; color: var(--accent); font-weight: 600; }
+.step.goal-mark span::after { content: "goal"; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--action); color: var(--on-action); font-size: 12px; font-weight: 600; }
 
 /* main grid */
 .main { display: grid; grid-template-columns: 1.6fr 1fr; gap: calc(var(--u) * 3); align-items: start; }
@@ -59,7 +66,9 @@ td { padding: 6px 0; }
 td.cat { font-weight: 500; padding-right: calc(var(--u) * 2); width: 40%; }
 td.cell { width: 20%; padding: 6px 4px; }
 .c { height: 28px; border-radius: calc(var(--radius) / 2); background: color-mix(in srgb, var(--border) 55%, transparent); }
-.c.f { background: var(--primary); }
+.c.f { background: var(--shade-3); }
+.c.f1 { background: var(--shade-1); }
+.c.f2 { background: var(--shade-2); }
 .c.want { background: transparent; outline: 1.5px dashed var(--accent); outline-offset: -1.5px; }
 .c.na { background: none; }
 tr.row { cursor: pointer; }
@@ -75,6 +84,7 @@ tr.detail td { padding: 0 0 var(--u) 0; }
 /* preview */
 .swatches { display: flex; gap: var(--u); margin-bottom: calc(var(--u) * 2); flex-wrap: wrap; }
 .sw { width: 44px; height: 44px; border-radius: var(--radius); border: 1px solid var(--border); }
+.tint .sw { border: 2px solid var(--surface); }
 .type .h { font-family: var(--font-heading); font-size: 28px; font-weight: 700; line-height: 1.1; }
 .type .b { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .empty { font-size: 13px; color: var(--muted); }
@@ -113,7 +123,7 @@ ol li .why { display: block; font-size: 13px; color: var(--muted); margin-top: 4
 ol li .ready { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
 ol li .ready b { color: var(--text); font-weight: 600; }
 .start { font: inherit; font-size: 12px; font-weight: 600; margin-top: 8px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
-  background: var(--primary); color: var(--on-primary); border: 1px solid var(--primary); }
+  background: var(--action); color: var(--on-action); border: 1px solid var(--action); }
 .start.ghost { background: none; color: var(--text); border-color: var(--border); }
 .start.done { background: none; color: var(--primary); }
 .start.mini { font-size: 11px; padding: 2px 8px; margin-top: 6px; display: block; }
@@ -129,11 +139,11 @@ ol li .ready b { color: var(--text); font-weight: 600; }
 .share b { color: var(--text); }
 
 /* draft banner */
-.banner { display: flex; gap: calc(var(--u) * 2); align-items: center; justify-content: space-between; border: 1.5px dashed var(--accent);
+.banner { display: flex; gap: calc(var(--u) * 2); align-items: center; justify-content: space-between; background: var(--action); color: var(--on-action);
   border-radius: var(--radius); padding: calc(var(--u) * 2) calc(var(--u) * 3); }
 .banner b { font-family: var(--font-heading); font-size: 17px; }
-.banner span { font-size: 13px; color: var(--muted); }
-.banner .gain { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.banner span { font-size: 13px; }
+.banner .gain { font-size: 13px; font-weight: 600; white-space: nowrap; }
 
 /* light / dark previews */
 .themes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u); margin-top: calc(var(--u) * 2); }
@@ -167,7 +177,10 @@ footer { font-size: 12px; color: var(--muted); text-align: center; }
   .main, .cols, .assets { grid-template-columns: 1fr; }
   .slots { grid-template-columns: repeat(3, 1fr); }
   .goal { grid-template-columns: 1fr; gap: calc(var(--u) * 2); }
+  .goal.lead .num { margin-right: calc(var(--u) * -3); margin-bottom: 0; }
   header { flex-wrap: wrap; }
+  .banner { flex-direction: column; align-items: flex-start; gap: var(--u); }
+  .banner .gain { white-space: normal; }
 }
 </style>
 </head>
@@ -211,10 +224,12 @@ function render() {
   const earnedIdx = s.tier ? tiers.indexOf(s.tier.id) : -1;
   const want = s.nextTier ? s.nextTier.requires : {};
 
+  const hasLogo = s.theme.logo === "brand" && (LOGOS[cur] || LOGOS.light);
+  const alone = hasLogo && s.logoHasName && s.logoHasName[LOGOS[cur] ? cur : "light"];
   const header = `<header>
-    <div class="id">
-      ${s.theme.logo === "brand" && (LOGOS[cur] || LOGOS.light) ? `<div class="logo"><img src="${LOGOS[cur] || LOGOS.light}" alt="${esc(s.brand.name)} logo" style="height:100%"></div>` : `<div class="logo none" title="No logo yet">logo</div>`}
-      <div><h1 style="font-size:20px;line-height:1.2">${esc(s.brand.name)}</h1>
+    <div class="id${alone ? " stacked" : ""}">
+      ${hasLogo ? `<div class="logo"><img src="${LOGOS[cur] || LOGOS.light}" alt="${alone ? "" : esc(s.brand.name) + " logo"}" style="height:100%"></div>` : `<div class="logo none" title="No logo yet">logo</div>`}
+      <div><h1${alone ? ` class="sr"` : ""} style="font-size:20px;line-height:1.2">${esc(s.brand.name)}</h1>
       <div class="meta">Design system${s.brand.version ? " · v" + esc(s.brand.version) : ""}${s.brand.fictional ? " · fictional example" : ""}</div></div>
     </div>
     <div class="badges">
@@ -232,7 +247,8 @@ function render() {
     }
     return 0;
   });
-  const goal = `<section class="card goal" aria-label="Goal">
+  const lead = s.theme.colour === "brand";
+  const goal = `<section class="card goal${lead ? " tint lead" : ""}" aria-label="Goal">
     <div class="num">${s.progress.percent}%<small>of the full design system covered</small></div>
     <div><h2>Goal: ${esc(s.goal.label)}${s.goal.reached ? " ✓" : ""}</h2>
       <div class="track">${tiers.map((t, i) => `<div class="step${i <= earnedIdx ? " on" : ""}${t === s.goal.id ? " goal-mark" : ""}">
@@ -242,7 +258,7 @@ function render() {
   const rows = s.categories.map(c => {
     const cells = [1, 2, 3].map(d => {
       if (d > c.maxDepth) return `<td class="cell"><div class="c na"></div></td>`;
-      const cls = d <= c.depth ? "c f" : (want[c.id] >= d ? "c want" : "c");
+      const cls = d <= c.depth ? `c f f${d}` : (want[c.id] >= d ? "c want" : "c");
       return `<td class="cell"><div class="${cls}" title="${esc(["", "Defined", "Systematic", "Enforced"][d])}"></div></td>`;
     }).join("");
     const crit = c.criteria.map(k => `<li class="${k.met ? "y" : "n"}">${esc(k.label)}</li>`).join("");
@@ -253,11 +269,11 @@ function render() {
   const grid = `<section class="card" aria-label="Coverage">
     <h2>Coverage</h2>
     <table><thead><tr><th></th><th>Defined</th><th>Systematic</th><th>Enforced</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="legend"><span><i style="background:var(--primary)"></i>Done</span>${s.nextTier ? `<span><i style="outline:1.5px dashed var(--accent);outline-offset:-1.5px"></i>Needed for ${esc(s.nextTier.label)}</span>` : ""}<span>Click a row to see or change it</span></div>
+    <div class="legend"><span>${[1, 2, 3].map(d => `<i style="background:var(--shade-${d});margin-right:${d < 3 ? 2 : 6}px"></i>`).join("")}Done</span>${s.nextTier ? `<span><i style="outline:1.5px dashed var(--accent);outline-offset:-1.5px"></i>Needed for ${esc(s.nextTier.label)}</span>` : ""}<span>Click a row to see or change it</span></div>
   </section>`;
 
   const sw = (s.swatches || []).map(h => `<div class="sw" style="background:${esc(h)}" title="${esc(h)}"></div>`).join("");
-  const preview = `<section class="card" aria-label="Preview">
+  const preview = `<section class="card tint" aria-label="Preview">
     <h2>Your system</h2>
     ${sw ? `<div class="swatches">${sw}</div>` : `<p class="empty" style="margin-bottom:16px">No colours yet. The dashboard uses a neutral palette until you add them.</p>`}
     <div class="type"><div class="h">${s.theme.typography === "brand" ? "Aa Headline" : "Aa Default font"}</div>
@@ -279,7 +295,7 @@ function render() {
       return b ? `<div><div class="img" style="background-image:url('${b.src}')"></div><span>${esc(t)} · ${esc(b.style)}</span></div>`
                : `<div><div class="img miss">no ${t} background</div><span>${esc(t)}</span></div>`; }).join("");
   const assets = `<div class="assets"><section class="card" aria-label="Logo variations"><h2>Logo variations</h2><div class="slots">${slots}</div></section>
-    <section class="card" aria-label="Backgrounds"><h2>Backgrounds</h2><div class="bgs">${bgs}</div></section></div>`;
+    <section class="card tint" aria-label="Backgrounds"><h2>Backgrounds</h2><div class="bgs">${bgs}</div></section></div>`;
 
   const dr = s.draft && s.draft.categories && s.draft.categories.length ? s.draft : null;
   const banner = dr ? `<section class="banner" aria-label="Draft waiting"><div><b>${dr.categories.length} proposal${dr.categories.length === 1 ? "" : "s"} waiting for your yes</b><br>
@@ -309,7 +325,7 @@ function render() {
   const check = (iss.length ? `<ul class="issues preview">${iss.slice(0, 3).map(i => issueLi(i, iss.length <= 3)).join("")}</ul>${all}` : `<p class="ok-line preview">${s.tier ? "No open issues." : "Nothing to check yet."}</p>${all}`) + passed;
 
   const sh = s.share;
-  const share = s.tier ? `<section class="card share" aria-label="Share"><div><h2 style="margin-bottom:6px">Share with your team</h2>
+  const share = s.tier ? `<section class="card tint share" aria-label="Share"><div><h2 style="margin-bottom:6px">Share with your team</h2>
       <p>${sh && sh.packaged ? `<b>${esc(s.brand.slug)}-brand v${esc(sh.version)}</b> packaged ${esc(sh.packaged)}${sh.audience === "team" ? " for a team" : ""}.${sh.version !== s.brand.version ? ` The system is now v${esc(s.brand.version)}: package again so your team gets the changes.` : " Up to date."}`
         : `Not packaged yet. Packaging makes <b>${esc(s.brand.slug)}-brand</b>, the skill your team installs to make on-brand work.`}</p></div>
       <button class="start${sh && sh.version === s.brand.version ? " ghost" : ""}" data-prompt="${esc(`Package ${s.brand.name} for my team, and tell me the simplest way to share it.`)}">${sh && sh.packaged ? "Package again" : "Package"}: copy prompt</button></section>` : "";

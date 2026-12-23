@@ -34,7 +34,7 @@ One person, the brand owner, builds and changes the brand with brand-system. Eve
 Give the owner these three steps with every pack. People often think they have to attach the pack to each chat. They don't: a pack is a skill, so it's added once and works in every new chat.
 
 1. **Add it once.** In the Claude app: **Plugins** in the sidebar (claude.ai/plugins) > **Add** > **Upload plugin**, and choose the `.skill` file. If the sidebar still says **Customize**: Customize > Skills > **+** > Create skill > **Upload a skill**. If the upload only takes a `.zip`, rename the ending from `.skill` to `.zip`; it's the same file. This needs code execution switched on.
-2. **Keep several.** Each brand is its own skill (`acme-brand`, `hive-brand`), so a company, a side business and clients can sit side by side. Say "use the Hive brand" to pick one. Packs not needed for a while can be switched off in the skills list.
+2. **Keep several.** Each brand is its own skill (`vertigoat-brand`, `hive-brand`), so a company, a side business and clients can sit side by side. Say "use the Hive brand" to pick one. Packs not needed for a while can be switched off in the skills list.
 3. **Set a default.** Only needed with two or more brands. In Settings > Your Claude > **Instructions** (in the older layout, Account > Instructions for Claude), add: "Use the <Brand> brand unless I name another." For client work, put "Use the <Client> brand" in that project's instructions instead, so it applies there only.
 
 In Claude Code, the default goes in `CLAUDE.md`: the user's own (`~/.claude/CLAUDE.md`) or the project's.

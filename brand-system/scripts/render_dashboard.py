@@ -8,6 +8,7 @@ Usage:  python render_dashboard.py <pack_dir> [-o dashboard.html]
 """
 import argparse
 import base64
+import colorsys
 import json
 import os
 import sys
@@ -31,9 +32,61 @@ def best_on(bg):
     return "#FFFFFF" if contrast("#FFFFFF", bg) >= contrast("#111111", bg) else "#111111"
 
 
+def mix(a, b, share):
+    """`share` of colour a, the rest colour b."""
+    pa, pb = (tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (a, b))
+    return "#" + "".join(f"{round(x * share + y * (1 - share)):02X}" for x, y in zip(pa, pb))
+
+
+def same_family(a, b):
+    """True when two colours are shades of one hue, such as navy and pale blue."""
+    (ha, _, sa), (hb, _, sb) = (colorsys.rgb_to_hls(*(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))) for c in (a, b))
+    return min(sa, sb) > .15 and min(abs(ha - hb), 1 - abs(ha - hb)) < 30 / 360
+
+
+def colourful(h):
+    return colorsys.rgb_to_hsv(*(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)))[1] > .3
+
+
+def supporting_vars(v, brand, accents, branded):
+    """The colours that give a theme its 60-30-10 balance: background, then shades of the primary, then the accent.
+
+    Brand colours in the primary's hue are used for the shades where the brand has them, else they are mixed.
+    A shade of the accent is never one of them: with a brown primary and an orange accent the two would look alike.
+    A colour is only used where the text on it stays readable; otherwise the theme's own surface or primary is kept.
+    """
+    primary, surface = v["--primary"], v["--surface"]
+    family = [h for h in brand if h != primary and same_family(h, primary) and not same_family(h, v["--accent"])]
+    dark = contrast("#FFFFFF", v["--bg"]) > contrast("#000000", v["--bg"])
+
+    def readable(bg):
+        return contrast(v["--bg"], bg) >= 1.15 and contrast(v["--text"], bg) >= 7 and contrast(v["--muted"], bg) >= 4.5
+
+    tints = family + [mix(primary, surface, share) for share in (.12, .08)]
+    v["--tint"] = next((h for h in tints if readable(h)), surface) if branded and not dark else surface
+    # Quiet text and lines that sit on the tint: 7:1 for the text, and lines you can see
+    v["--muted-on-tint"] = next((c for c in (mix(v["--text"], v["--muted"], s) for s in (0, .25, .5, .75)) if contrast(c, v["--tint"]) >= 7), v["--text"])
+    v["--line-on-tint"] = next((c for c in (mix(ink, v["--tint"], s) for ink in (primary, v["--text"]) for s in (.25, .35, .45)) if contrast(c, v["--tint"]) >= 1.6), v["--muted"])
+    mid = next((h for h in family if 3 <= contrast(h, surface) < contrast(primary, surface)), mix(primary, surface, .68))
+    v["--shade-1"], v["--shade-2"], v["--shade-3"] = mix(mid, surface, .6), mid, primary
+    # The coverage number sits in a box like the call on a decision page: the accent on the primary colour, or light or
+    # dark text where the accent is hard to read there. In a dark theme the primary is light, so the page colour is used.
+    badge = v["--bg"] if dark else primary
+    v["--badge"] = badge
+    v["--on-badge"] = max((v["--on-primary"], v["--text"], "#FFFFFF", "#111111"), key=lambda c: contrast(c, badge))
+    v["--badge-ink"] = next((h for h in accents if contrast(h, badge) >= 4.5), v["--on-badge"])
+    # Progress bars: the filled part has to stand out from the panel and from the unfilled part
+    v["--bar"] = primary if contrast(primary, v["--line-on-tint"]) >= 3 else v["--text"]
+    # The one thing to do next, as an accent fill
+    fills = [(h, max((v["--text"], v["--bg"]), key=lambda c: contrast(c, h))) for h in accents] if branded else []
+    v["--action"], v["--on-action"] = next(((h, t) for h, t in fills if contrast(h, primary) >= 1.5 and contrast(t, h) >= 4.5),
+                                           (primary, v["--on-primary"]))
+
+
 def theme_vars(pack, default, state):
     depth = {c["id"]: c["depth"] for c in state["categories"]}
     base = role_vars(default, None)
+    brand = [to_hex(resolve(pack.base, p)) for p in pack.base if p.startswith("color.brand.")]
     themes = {}
     if depth["colour"] >= 2:
         for t in pack.themes:
@@ -42,15 +95,24 @@ def theme_vars(pack, default, state):
             except BrandError:
                 themes[t] = dict(base)
     elif depth["colour"] == 1:
-        brand = [to_hex(resolve(pack.base, p)) for p in pack.base if p.startswith("color.brand.")]
         v = dict(base)
         v["--primary"] = brand[0]
         v["--on-primary"] = best_on(brand[0])
-        accent = next((h for h in brand[1:] if contrast(h, v["--bg"]) >= 3), brand[0])
+        usable = [h for h in brand[1:] if contrast(h, v["--bg"]) >= 3]
+        accent = next((h for h in usable if not same_family(h, brand[0])), (usable or brand)[0])
         v["--accent"] = accent
         themes["light"] = v
     else:
         themes["light"] = base
+
+    # A brand often has a bright accent for dark areas and a deeper one for light pages: the bright one goes on fills.
+    accents = [themes[t]["--accent"] for t in ("dark", "light") if t in themes]
+    if depth["colour"] == 1:
+        accents = [h for h in brand[1:] if not same_family(h, brand[0]) and colourful(h)] + accents
+    for v in themes.values():
+        supporting_vars(v, brand, accents, depth["colour"] >= 1)
+        if depth["colour"] == 1:  # no neutrals of its own yet: tie cards and lines to the brand instead of plain grey
+            v["--surface"], v["--border"] = mix(v["--tint"], "#FFFFFF", .25), mix(v["--primary"], v["--tint"], .06)
 
     # fonts
     fam = {p.split(".")[-1]: resolve(pack.base, p) for p in pack.base if p.startswith("font.family.")}
@@ -118,12 +180,14 @@ def render(pack_dir, out=None, changed=None):
     themes, heading, body = theme_vars(pack, default, state)
 
     # Header logo: symbol if there is one (the name sits next to it), else the primary; negative versions in dark.
+    # A logo that already spells the name stands alone, so the name isn't there twice.
     logos = {}
     if logo_variants(pack):
         light = find_variant(pack, layout="symbol", colour="full") or primary_logo(pack)
         dark = find_variant(pack, layout="symbol", colour="negative") or find_variant(pack, colour="negative") \
             or find_variant(pack, background="dark")
         logos["light"] = data_uri(pack.path(light["file"]))
+        state["logoHasName"] = {"light": light.get("layout") != "symbol", "dark": (dark or light).get("layout") != "symbol"}
         if dark:
             logos["dark"] = data_uri(pack.path(dark["file"]))
     logos = {k: v for k, v in logos.items() if v}

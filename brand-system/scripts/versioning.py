@@ -1,8 +1,8 @@
 """Versioned names for everything the user downloads, so files don't overwrite or shadow each other.
 
-- Brand packs carry the brand's version: acme-brand-v0.6.1.skill. If the brand changed since the last package but its
+- Brand packs carry the brand's version: vertigoat-brand-v1.0.1.skill. If the brand changed since the last package but its
   version didn't, the patch number goes up first, so one version number never stands for two different brands.
-- Working copies (source pack, dashboard) also carry the date and time: acme-source-v0.6.1-2026-12-22-1744.zip.
+- Working copies (source pack, dashboard) also carry the date and time: vertigoat-source-v1.0.1-2026-12-22-1744.zip.
 """
 import datetime as dt
 import hashlib

@@ -13,7 +13,7 @@ The 8 roles: `background`, `surface`, `text`, `text-muted`, `primary`, `on-prima
 
 ## Ask
 - "What are your brand colours? Hex codes are best; RGB, CMYK or Pantone work too." Convert RGB exactly. CMYK and Pantone have no exact screen equivalent: convert CMYK as an estimate, mark it approximate, and ask whether they have the official hex. Never invent a Pantone conversion.
-- "Which one is the main colour, and which is the accent?" Name tokens after the brand's own names when it has them (`espresso`, `roast`), otherwise `primary`, `secondary`, `accent`.
+- "Which one is the main colour, and which is the accent?" Name tokens after the brand's own names when it has them (`night`, `signal`), otherwise `primary`, `secondary`, `accent`.
 - "Is there anything the colours must never be used for?" Put the answer in the token `$description`.
 
 ## Derive, then confirm
@@ -30,7 +30,7 @@ Everything derived is a proposal. Show the swatches (render the dashboard) and s
 ## Hand edits
 Edit `tokens.json` directly only for things the commands don't cover, then run `validate_brand.py`. A colour token:
 ```json
-"espresso": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.2314, 0.1647, 0.1255], "hex": "#3B2A20" }, "$description": "Primary" }
+"night": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.0784, 0.1294, 0.2392], "hex": "#14213D" }, "$description": "Primary" }
 ```
 A role is an alias: `"text": { "$type": "color", "$value": "{color.neutral.900}" }`. Dark-theme files contain only the roles that change.
 
