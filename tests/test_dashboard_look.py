@@ -35,6 +35,17 @@ class DashboardLook(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return rendered(pack, tmp)[1]
 
+    def test_titles_dates_and_next_steps_read_easily(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rendered(EXAMPLE, tmp)
+            with open(os.path.join(tmp, "dashboard.html"), encoding="utf-8") as fh:
+                html = fh.read()
+        self.assertNotIn("text-transform: uppercase", html)
+        self.assertIn(".cols > :first-child { grid-row: 1 / span 2; }", html)
+        self.assertIn("esc(day(d.date))", html)
+        self.assertIn('role="switch" aria-checked="${cur === "dark"}"', html)
+        self.assertIn("Updated ${esc(day(s.generated))}", html)
+
     def test_symbol_logo_keeps_the_name_beside_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(rendered(EXAMPLE, tmp)[0]["logoHasName"], {"light": False, "dark": False})
@@ -93,6 +104,8 @@ class DashboardLook(unittest.TestCase):
                         for fg, bg in (("--text", "--tint"), ("--on-badge", "--badge"), ("--badge-ink", "--badge"), ("--on-action", "--action")):
                             self.assertGreaterEqual(contrast(v[fg], v[bg]), 4.5, (primary, derive, name, fg, bg))
                         self.assertGreaterEqual(contrast(v["--muted-on-tint"], v["--tint"]), 7, (primary, derive, name))
+                        self.assertGreaterEqual(contrast(v["--tick"], v["--bg"]), 3, (primary, derive, name))
+                        self.assertGreaterEqual(contrast(v["--tick-on-tint"], v["--tint"]), 3, (primary, derive, name))
                         self.assertGreaterEqual(contrast(v["--line-on-tint"], v["--tint"]), 1.5, (primary, derive, name))
                         self.assertGreaterEqual(contrast(v["--bar"], v["--line-on-tint"]), 3, (primary, derive, name))
 

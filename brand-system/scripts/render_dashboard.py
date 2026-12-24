@@ -77,6 +77,9 @@ def supporting_vars(v, brand, accents, branded):
     v["--badge-ink"] = next((h for h in accents if contrast(h, badge) >= 4.5), v["--on-badge"])
     # Progress bars: the filled part has to stand out from the panel and from the unfilled part
     v["--bar"] = primary if contrast(primary, v["--line-on-tint"]) >= 3 else v["--text"]
+    # A tick is a small sign: in the accent where that is clear enough on its background, else in the text colour
+    for name, bg in (("--tick", v["--bg"]), ("--tick-on-tint", v["--tint"])):
+        v[name] = next((h for h in accents if contrast(h, bg) >= 3), v["--text"]) if branded else v["--text"]
     # The one thing to do next, as an accent fill
     fills = [(h, max((v["--text"], v["--bg"]), key=lambda c: contrast(c, h))) for h in accents] if branded else []
     v["--action"], v["--on-action"] = next(((h, t) for h, t in fills if contrast(h, primary) >= 1.5 and contrast(t, h) >= 4.5),

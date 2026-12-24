@@ -21,7 +21,7 @@ body {
 }
 .wrap { max-width: var(--maxw); margin: 0 auto; display: grid; gap: calc(var(--u) * 4); }
 h1, h2, h3, .num { font-family: var(--font-heading); }
-h2 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: calc(var(--u) * 2); }
+h2 { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--text); margin-bottom: calc(var(--u) * 2); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: calc(var(--u) * 3); }
 .card.tint { background: var(--tint); border-color: var(--tint); --muted: var(--muted-on-tint); --border: var(--line-on-tint); }
 
@@ -40,7 +40,19 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .pill { font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
 .pill.tier { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 .pill.ok { color: var(--text); }
-.toggle { font: inherit; font-size: 13px; background: none; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.tick { color: var(--tick); font-weight: 700; }
+.goal .tick { color: var(--tick-on-tint); }
+/* light and dark: a sun and a moon, the round marker sits on the one in use */
+.switch { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; place-items: center; width: 64px; height: 34px; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.switch::before { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); }
+.switch[aria-checked="true"]::before { transform: translateX(30px); }
+.switch svg { position: relative; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.switch[aria-checked="false"] svg:first-child, .switch[aria-checked="true"] svg:last-child { color: var(--on-primary); }
+.switch.moved::before { animation: to-sun .22s ease-out; }
+.switch.moved[aria-checked="true"]::before { animation-name: to-moon; }
+@keyframes to-moon { from { transform: translateX(0); } }
+@keyframes to-sun { from { transform: translateX(30px); } }
+@media (prefers-reduced-motion: reduce) { .switch.moved::before { animation: none; } }
 
 /* goal: the coverage number in a strong box, the way to the goal beside it */
 .goal { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--u) * 5); align-items: center; }
@@ -90,7 +102,9 @@ tr.detail td { padding: 0 0 var(--u) 0; }
 .empty { font-size: 13px; color: var(--muted); }
 
 /* next / done / check */
-.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 3); }
+/* next steps get the room; what is done and what the check found sit beside them */
+.cols { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: auto 1fr; gap: calc(var(--u) * 3); align-items: start; }
+.cols > :first-child { grid-row: 1 / span 2; }
 ol, ul.done { padding: 0; list-style: none; display: grid; gap: calc(var(--u) * 1.5); }
 ol { counter-reset: n; }
 ol li { counter-increment: n; display: grid; grid-template-columns: 28px 1fr; align-items: baseline; }
@@ -113,7 +127,7 @@ details.all summary::after { content: " ↓"; }
 details.all[open] summary::after { content: " ↑"; }
 details.all .when-open, details.all[open] .when-closed { display: none; }
 details.all[open] .when-open { display: inline; }
-details.all h3 { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: calc(var(--u) * 2) 0 var(--u); }
+details.all h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin: calc(var(--u) * 2) 0 var(--u); }
 .ok-line { font-size: 14px; }
 .issues li.accepted::before { background: none; border: 1px solid var(--muted); }
 .issues .reason { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; font-style: italic; }
@@ -154,7 +168,7 @@ ol li .ready b { color: var(--text); font-weight: 600; }
 .tp .btn { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
 .tp .dot { width: 10px; height: 10px; border-radius: 50%; }
 .tp.none { border-style: dashed; color: var(--muted); font-size: 12px; place-content: center; text-align: center; }
-.tp .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+.tp .lbl { font-size: 12px; opacity: .7; }
 
 /* assets */
 .assets { display: grid; grid-template-columns: 1.6fr 1fr; gap: calc(var(--u) * 3); }
@@ -186,6 +200,8 @@ footer { font-size: 12px; color: var(--muted); text-align: center; }
 
 @media (max-width: 760px) {
   .main, .cols, .assets { grid-template-columns: 1fr; }
+  .cols { grid-template-rows: none; }
+  .cols > :first-child { grid-row: auto; }
   .roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .role .img { height: 120px; padding: calc(var(--u) * 1.5); }
   .role .sizes { gap: 4px; padding: var(--u); }
@@ -231,6 +247,16 @@ function copy(text, btn) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 
+const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+const MOON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>`;
+const labelOf = t => t === "dark" ? "Dark" : "Light";
+// 2026-12-23T19:08 reads as 23 Dec 2026, 19:08; anything else stays as it is
+function day(v) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d:\d\d))?/.exec(v || "");
+  const name = m && ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[2] - 1];
+  return name ? `${+m[3]} ${name} ${m[1]}${m[4] ? ", " + m[4] : ""}` : String(v || "");
+}
+
 function render() {
   const s = STATE, themeNames = Object.keys(THEMES);
   const cur = document.documentElement.dataset.theme || themeNames[0];
@@ -248,8 +274,8 @@ function render() {
     </div>
     <div class="badges">
       ${s.tier ? `<span class="pill tier">${esc(s.tier.label)}</span>` : `<span class="pill">No tier yet</span>`}
-      ${s.checks.errors ? `<span class="pill">${s.checks.errors} to fix</span>` : (s.verified ? `<span class="pill ok">✓ Checked</span>` : "")}
-      ${themeNames.length > 1 ? `<button class="toggle" id="tgl" aria-label="Switch theme">${cur === "dark" ? "Light" : "Dark"}</button>` : ""}
+      ${s.checks.errors ? `<span class="pill">${s.checks.errors} to fix</span>` : (s.verified ? `<span class="pill ok"><span class="tick">✓</span> Checked</span>` : "")}
+      ${themeNames.length > 1 ? `<button type="button" class="switch" id="tgl" role="switch" aria-checked="${cur === "dark"}" aria-label="Dark theme" title="Light or dark">${SUN}${MOON}</button>` : ""}
     </div></header>`;
 
   const fills = tiers.map((t, i) => {
@@ -264,7 +290,7 @@ function render() {
   const lead = s.theme.colour === "brand";
   const goal = `<section class="card goal${lead ? " tint lead" : ""}" aria-label="Goal">
     <div class="num">${s.progress.percent}%<small>of the full design system covered</small></div>
-    <div><h2>Goal: ${esc(s.goal.label)}${s.goal.reached ? " ✓" : ""}</h2>
+    <div><h2>Goal: ${esc(s.goal.label)}${s.goal.reached ? ` <span class="tick">✓</span>` : ""}</h2>
       <div class="track">${tiers.map((t, i) => `<div class="step${i <= earnedIdx ? " on" : ""}${t === s.goal.id ? " goal-mark" : ""}">
         <div class="bar"><i style="width:${fills[i]}%"></i></div><span>${labels[t]}</span></div>`).join("")}</div></div>
   </section>`;
@@ -296,7 +322,7 @@ function render() {
       const v = THEMES[t];
       if (!v) return `<div class="tp none">No ${t} theme yet</div>`;
       return `<div class="tp" style="background:${v["--bg"]};color:${v["--text"]};font-family:${v["--font-body"]}">
-        <span class="lbl">${t}</span><span class="t" style="font-family:${v["--font-heading"]}">Headline</span>
+        <span class="lbl">${labelOf(t)}</span><span class="t" style="font-family:${v["--font-heading"]}">Headline</span>
         <span class="m" style="color:${v["--muted"]}">Body text sample</span>
         <span class="row2"><span class="btn" style="background:${v["--primary"]};color:${v["--on-primary"]}">Button</span><span class="dot" style="background:${v["--accent"]}"></span></span></div>`;
     }).join("")}</div>
@@ -320,8 +346,8 @@ function render() {
       ${sl.src ? `<div class="img" style="background:${esc(sl.bg)}"><img src="${sl.src}" alt="${esc(sl.label)}"></div>` : `<div class="img miss">missing</div>`}
       <span>${esc(sl.label)}</span>${sl.proposed ? `<em>proposal</em>` : ""}</div>`).join("");
   const bgs = ["light", "dark"].map(t => { const b = BGS.find(x => x.theme === t);
-      return b ? `<div><div class="img" style="background-image:url('${b.src}')"></div><span>${esc(t)} · ${esc(b.style)}</span></div>`
-               : `<div><div class="img miss">no ${t} background</div><span>${esc(t)}</span></div>`; }).join("");
+      return b ? `<div><div class="img" style="background-image:url('${b.src}')"></div><span>${labelOf(t)} · ${esc(b.style)}</span></div>`
+               : `<div><div class="img miss">no ${t} background</div><span>${labelOf(t)}</span></div>`; }).join("");
   const assets = `<div class="assets"><section class="card" aria-label="Logo on other backgrounds"><h2>For dark and one-colour use</h2><div class="slots">${slots}</div></section>
     <section class="card tint" aria-label="Backgrounds"><h2>Backgrounds</h2><div class="bgs">${bgs}</div></section></div>`;
 
@@ -336,7 +362,7 @@ function render() {
   const more = (s.nextAll || []).slice(s.next.length);
   const next = s.next.length ? `<ol class="preview">${s.next.map(step).join("")}</ol>${more.length ? `<details class="all"><summary><span class="when-closed">Show all ${s.nextAll.length} steps</span><span class="when-open">Show fewer</span></summary><ol style="margin-top:12px">${s.nextAll.map(step).join("")}</ol></details>` : ""}
     <p class="hint">${CAN_SEND ? "Start sends the step to the chat." : "Start copies a ready prompt. Paste it in the chat to begin, or just say \"next\"."}</p>` : `<p class="empty">Nothing left. Every category is at its maximum.</p>`;
-  const done = s.done.length ? `<ul class="done">${s.done.map(d => `<li><time>${esc(d.date)}</time><span title="${esc(d.text)}">${esc(d.text)}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing yet.</p>`;
+  const done = s.done.length ? `<ul class="done">${s.done.map(d => `<li><time datetime="${esc(d.date)}">${esc(day(d.date))}</time><span title="${esc(d.text)}">${esc(d.text)}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing yet.</p>`;
   const rank = i => i.severity === "error" ? 0 : (i.accepted ? 2 : 1);
   const iss = s.checks.issues.filter(i => !i.accepted).sort((a, b) => rank(a) - rank(b));
   const kept = s.checks.issues.filter(i => i.accepted);
@@ -354,7 +380,7 @@ function render() {
 
   const sh = s.share;
   const share = s.tier ? `<section class="card tint share" aria-label="Share"><div><h2 style="margin-bottom:6px">Share with your team</h2>
-      <p>${sh && sh.packaged ? `<b>${esc(s.brand.slug)}-brand v${esc(sh.version)}</b> packaged ${esc(sh.packaged)}${sh.audience === "team" ? " for a team" : ""}.${sh.version !== s.brand.version ? ` The system is now v${esc(s.brand.version)}: package again so your team gets the changes.` : " Up to date."}`
+      <p>${sh && sh.packaged ? `<b>${esc(s.brand.slug)}-brand v${esc(sh.version)}</b> packaged ${esc(day(sh.packaged))}${sh.audience === "team" ? " for a team" : ""}.${sh.version !== s.brand.version ? ` The system is now v${esc(s.brand.version)}: package again so your team gets the changes.` : " Up to date."}`
         : `Not packaged yet. Packaging makes <b>${esc(s.brand.slug)}-brand</b>, the skill your team installs to make on-brand work.`}</p></div>
       <button class="start${sh && sh.version === s.brand.version ? " ghost" : ""}" data-prompt="${esc(`Package ${s.brand.name} for my team, and tell me the simplest way to share it.`)}">${sh && sh.packaged ? "Package again" : "Package"}: copy prompt</button></section>` : "";
 
@@ -363,7 +389,7 @@ function render() {
     `<div class="cols"><section class="card" aria-label="Next steps"><h2>Next</h2>${next}</section>
       <section class="card" aria-label="Done"><h2>Done</h2>${done}</section>
       <section class="card" aria-label="Check me"><h2>Check me · ${s.checks.errors} error${s.checks.errors === 1 ? "" : "s"} · ${s.checks.warnings} warning${s.checks.warnings === 1 ? "" : "s"}</h2>${check}</section></div>` + share +
-    `<footer>Updated ${esc(s.generated.replace("T", " "))}${s.changed ? ` · <span class="changed">Changed: <b>${esc(s.changed)}</b></span>` : ""} · brand-system</footer>`;
+    `<footer>Updated ${esc(day(s.generated))}${s.changed ? ` · <span class="changed">Changed: <b>${esc(s.changed)}</b></span>` : ""} · brand-system</footer>`;
 
   document.querySelectorAll("button.start").forEach(b => {
     if (CAN_SEND) b.textContent = b.textContent.replace(": copy prompt", "").replace("Copy fix prompt", "Fix this");
@@ -376,7 +402,8 @@ function render() {
     r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
   });
   const t = document.getElementById("tgl");
-  if (t) t.addEventListener("click", () => { applyTheme(cur === "dark" ? "light" : "dark"); render(); });
+  if (t) t.addEventListener("click", () => { applyTheme(cur === "dark" ? "light" : "dark"); render();
+    const sw = document.getElementById("tgl"); sw.classList.add("moved"); sw.focus({ preventScroll: true }); });
 }
 
 applyTheme(Object.keys(THEMES)[0]);

@@ -4,6 +4,19 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
+## [0.3.6] - 2026-12-24
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and upload it under Plugins > Add > Upload plugin (or Customize > Skills, if your sidebar still says Customize). If Claude only takes a ZIP, rename the ending to `.zip`.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
+
+**Fixed**
+- **The dashboard is easier to read.** Titles are in normal letters instead of small capitals.
+- **The next steps have more room**, with what is done and what the check found beside them.
+- **Light and dark have a real switch** with a sun and a moon, instead of a button that only said "Dark".
+- **Ticks use your accent colour** where it is clear enough on the background.
+- **Dates read as dates:** "23 Dec 2026" instead of "2026-12-23". Refresh your dashboard to see it.
+
 ## [0.3.5] - 2026-12-23
 
 **Install**
