@@ -1,10 +1,10 @@
 ---
 name: brand-system
-description: Build, upgrade and check a brand's design system (logo and its variations, favicon, colours in light and dark mode, typography, iconography, tone of voice, layout, imagery, brand backgrounds) so everything made with Claude comes out on-brand. Shows a coverage dashboard with what is defined, what is next and the tier reached (Basic, Advanced or Professional), and packages the result as a shareable brand skill for individuals or whole teams. Use this whenever someone wants to set up or improve brand guidelines, a design system, brand kit, style guide, visual identity or brand tokens for AI work, uploads brand guidelines, logos, templates or examples to capture their brand, asks how complete their brand is, or wants to check their design system, even if they never say design system.
+description: Build, upgrade and check a brand's design system (logo and its variations, favicon, colours in light and dark mode, typography, iconography, tone of voice, layout, imagery, brand backgrounds, small brand elements, finished examples) so everything made with Claude comes out on-brand. Shows a coverage dashboard with what is defined, what is next and the tier reached (Basic, Advanced or Professional), and packages the result as a shareable brand skill for individuals or whole teams. Handles several brands (company, side business, clients), each in its own pack. Use this whenever someone wants to set up or improve brand guidelines, a design system, brand kit, style guide, visual identity or brand tokens for AI work, uploads brand guidelines, logos, templates or examples to capture their brand, asks how complete their brand is, or wants to check their design system, or wants to add another brand, even if they never say design system.
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.3.6"
+  version: "0.4.0"
   repository: https://github.com/damjangataric/brand-system
 ---
 
@@ -13,6 +13,7 @@ metadata:
 Helps a brand owner capture their visual and verbal identity once, in phases, so that every output made with Claude (docs, decks, pages, charts, images, video) uses the right logo, colours, fonts and voice.
 
 **What it does:** builds and maintains the design system, shows progress on a dashboard, checks the system for gaps, and packages it as a `<brand>-brand` skill.
+**One brand or several:** every brand gets its own source pack and its own `<brand>-brand` skill. They can all be installed on one account at the same time.
 **What it doesn't do:** make the brand's artifacts. Once the brand skill is installed, Claude makes those as usual, and the brand skill tells it how to apply the system.
 
 ## How the pieces fit
@@ -33,7 +34,7 @@ All scripts are in `scripts/` and need Python 3.8+. `jsonschema` is optional (sc
 
 ## The coverage model
 
-Eight categories (logo, colour, typography, iconography, tone of voice, layout, imagery, backgrounds), each filled to a depth: **0 Missing · 1 Defined · 2 Systematic · 3 Enforced** (imagery stops at 2). Depth is cumulative. The criteria live in `rules/coverage.json`.
+Ten categories (logo, colour, typography, iconography, tone of voice, layout, imagery, backgrounds, brand elements, finished examples), each filled to a depth: **0 Missing · 1 Defined · 2 Systematic · 3 Enforced** (imagery, elements and examples stop at 2). Depth is cumulative. The criteria live in `rules/coverage.json`.
 
 | Tier | Requires |
 |---|---|
@@ -41,7 +42,7 @@ Eight categories (logo, colour, typography, iconography, tone of voice, layout, 
 | Advanced | Basic + Colour and Typography Systematic + Layout Defined |
 | Professional | Advanced + Logo and Layout Systematic + Iconography, Tone of voice, Imagery and Backgrounds Defined |
 
-"Checked" (✓) means check me found no errors. The coverage % is the share of the whole grid that's filled (23 cells), not progress toward the goal tier. Say "55% of the full system", never "55% of the way to Professional". Typography is in Basic on purpose: every output contains text, so a brand without a font is off-brand from the first word.
+"Checked" (✓) means check me found no errors. The coverage % is the share of the whole grid that's filled (27 cells), not progress toward the goal tier. Say "55% of the full system", never "55% of the way to Professional". No tier requires elements or examples, but **offer them early**: they decide whether results on a new account look designed or only correct. Typography is in Basic on purpose: every output contains text, so a brand without a font is off-brand from the first word.
 
 ## Modes
 
@@ -49,12 +50,23 @@ Work out the mode from the request and from whether a source pack already exists
 
 | Mode | When | Do |
 |---|---|---|
-| **Set up** | No pack yet | Steps 1–5 below |
-| **Upgrade** | A pack exists; user wants more coverage | `refresh.py`, show the dashboard, work through `next` |
+| **Set up** | No pack for this brand yet | Steps 1–5 below |
+| **Add another brand** | The user names a brand, business or client that has no pack, while another brand has one | "Several brands" below, then steps 1–5 in a new folder |
+| **Upgrade** | A pack for this brand exists; user wants more coverage | `refresh.py`, show the dashboard, work through `next` |
 | **Status** | "How complete is my brand?" | `refresh.py`, show the dashboard, summarise in one or two lines |
 | **Check me** | "Check my design system" | `check_system.py`, then `refresh.py` (the dashboard lists every finding with its fix); explain each issue in plain words |
 | **Package** | Goal reached, or user asks to share or install | Ask "just you, or a team?", then `package_brand.py --audience …`, then `references/sharing.md` |
 | **Finish a draft** | A pack has `pendingDraft` (dashboard banner), or the user answers your proposals | `draft.py status`, walk through the waiting categories, then `draft.py accept` / `discard` |
+
+## Several brands
+
+Each brand has its own source pack, draft, dashboard and `<slug>-brand` skill. Nothing is shared between them, so work on one never changes another.
+
+- **Know which brand you're working on.** Before you edit, compare the brand in the request with `brand.name` in the pack. A different name means another brand, not an upgrade: never rename or recolour an existing pack to make it into a new brand. If there are several packs and the request doesn't say which, ask. If you can't tell whether it's a new brand or a new look for the same one, ask that first.
+- **Adding one:** run `init_brand.py` with a new folder next to the existing pack, and say in one line that the first brand stays as it is. Start the interview from the beginning. Don't carry over colours, fonts, voice or examples from the first brand, unless the user asks for it.
+- **A product or campaign with the same logo, colours and fonts** isn't a second brand. Keep it in the company's pack. Give it a pack of its own when it has its own logo or colours.
+- **One dashboard each.** Publish the second brand's dashboard as a new artifact; don't replace the first one's.
+- **When the second brand is packaged,** say that both skills can stay on, that naming the brand in a request picks it, and offer the sentence that sets a default ("Set it up once" in `references/sharing.md`). A pack made before v0.3.3 doesn't have the rule for choosing between brands: offer to package that one again.
 
 ## Guide the owner: interview mode
 
@@ -71,12 +83,12 @@ Lead the owner through the work; never leave them guessing what to do next. Foll
 ```bash
 python scripts/init_brand.py <pack> --name "Vertigoat" --goal basic
 ```
-Put the pack where it will survive: the user's project folder if you have one, otherwise the working directory, and deliver it as a zip at the end of the session (see "Keeping the pack").
+One folder per brand, next to each other. If the name can't be written in Latin letters automatically, ask the owner how they write it and pass `--slug`. Put the pack where it will survive: the user's project folder if you have one, otherwise the working directory, and deliver it as a zip at the end of the session (see "Keeping the pack").
 
 **2. Ask for material before asking questions.** "Do you have brand guidelines, a logo file, a PowerPoint or Word template, or a website I can look at?" Existing material is faster for them and more accurate than memory. If they share any, follow `references/ingest.md`: extract, confirm in one summary, save.
 
 **3. Fill the gaps, one category at a time,** in the order the dashboard's Next list gives (it follows the target tier). For each category, read its reference file and follow it:
-`references/categories/` → `logo.md` (variations, favicon), `colour.md` (light and dark themes), `typography.md`, `iconography.md`, `voice.md`, `layout.md`, `imagery.md`, `backgrounds.md`
+`references/categories/` → `logo.md` (variations, favicon), `colour.md` (light and dark themes), `typography.md`, `iconography.md`, `voice.md`, `layout.md`, `imagery.md`, `backgrounds.md`, `elements.md`, `examples.md`
 
 Keep each turn light: up to three questions in the forms from `references/interview.md`, each with a proposal they can accept ("I'd suggest 8px spacing and 8px corners. OK?"). Derive what can be derived (neutral ramp, roles, dark theme, type scale) and show it for confirmation. End the step by offering the next ones.
 
@@ -85,11 +97,11 @@ Keep each turn light: up to three questions in the forms from `references/interv
 python scripts/brand_edit.py log <pack> "Colour roles and dark theme added" --bump minor
 python scripts/refresh.py <pack>    # validate, check, score and render in one call; says what changed
 ```
-Show the dashboard the way this environment shows HTML: publish or update it as an artifact if you can, otherwise present the file (or open it in a browser in Claude Code). Reuse the same artifact on later updates instead of making new ones. The dashboard starts in a neutral theme and switches to the brand as each part gets defined (colours, then fonts, then logo). That switch is the user's visible reward, so keep chat text short and let the dashboard carry the status.
+Show the dashboard the way this environment shows HTML: publish or update it as an artifact if you can, otherwise present the file (or open it in a browser in Claude Code). Reuse the same artifact on later updates of the same brand instead of making new ones. The dashboard starts in a neutral theme and switches to the brand as each part gets defined (colours, then fonts, then logo). That switch is the user's visible reward, so keep chat text short and let the dashboard carry the status.
 
 The dashboard is also the owner's hub. Each next step shows why it matters, about how long it takes and what to have ready, and a **Start** button that copies a ready prompt for the chat (a dashboard can't post into the chat itself). Each category row has a "review or change" prompt, and the Share card shows whether the team's pack is up to date. When the owner pastes one of these prompts, begin that step.
 
-**5. Finish.** When the goal tier is reached: run check me, fix or explain the issues, ask "just you, or a team?", package (`references/sharing.md`), deliver the `.skill` file and a copy of the source pack (`save_copy.py`), run `refresh.py` so the dashboard shows the packaged version, and say in one line what the next tier would add. For a team, the pack includes `TEAM.md`, a one-page guide for colleagues; give the owner only the sharing steps that fit their plan. Always say that the pack is added once, not to each chat, and how to keep several brands and set a default ("Set it up once" in `references/sharing.md`).
+**5. Finish.** Before packaging, check for finished examples. If there are none, say in one line what that means (a new account gets correct but plainer results) and offer to take uploads or make a starter set; if the owner declines, go on. When the goal tier is reached: run check me, fix or explain the issues, ask "just you, or a team?", package (`references/sharing.md`), deliver the `.skill` file and a copy of the source pack (`save_copy.py`), run `refresh.py` so the dashboard shows the packaged version, and say in one line what the next tier would add. For a team, the pack includes `TEAM.md`, a one-page guide for colleagues; give the owner only the sharing steps that fit their plan. Always say that the pack is added once, not to each chat, and how to keep several brands and set a default ("Set it up once" in `references/sharing.md`).
 
 ## Drafts: proposals wait for a yes, and the user gets reminded
 
@@ -114,8 +126,10 @@ Keep the nudge useful, not nagging: lead with what accepting unlocks, offer the 
 - **Defaults are fine when labelled.** If the brand has no opinion on spacing or grids, sensible defaults are a kindness. Say they're defaults.
 - **Never alter the logo** beyond what the user approves. Recoloured single-colour and negative versions, lockups assembled from separate symbol and wordmark files, and favicons are fine **as proposals**. Don't redraw or retype wordmarks.
 - **Look at everything you generate before you show it.** Render logos, favicons and backgrounds to PNG and view them (and open the dashboard). Scripts can fail quietly: a detail lost in a recolour, a pattern clipped at the tile edge, a transparent corner. If something looks wrong, say so and fix or drop it; don't pass it on as a proposal.
+- **Examples are the brand at its best, not decoration for the pack.** Hold a starter set to the standard of a piece the owner would post today. Three good ones beat eight average ones.
 - **Light and dark are both first-class.** When the brand has a dark theme, check every proposal in both (the dashboard shows them side by side), and pair dark backgrounds with the negative logo.
 - **Licences matter.** Commercial and Adobe fonts are never bundled. Copy in only images the user owns or may use. Don't copy a confidential brand book into the pack; the pack needs the decisions, not the document.
+- **"Where does my data go?"** Answer plainly. This skill has no server and sends nothing to its author. Claude processes the chat and the files under the user's own plan and settings, and Anthropic explains training and storage at privacy.claude.com. The dashboard and branded web pages can load a Google font from a font library on the internet. Never say that data doesn't leave their computer, and don't promise more than this.
 - **Keep history.** Log each meaningful change with `brand_edit.py log`. It feeds the dashboard's Done list and the version number.
 - **Stay in scope.** If the user asks for a deck or a page during setup, finish or pause the current step, then make it using the system so far. The brand pack's apply notes (`templates/brand-pack/apply/`) say how.
 
@@ -128,12 +142,12 @@ It checks the system, not finished artifacts: contrast of every colour role in e
 
 ## Keeping the pack
 
-In environments without a persistent project folder, the pack only exists for this session. At the end of each working session, run `save_copy.py <pack> -o dist/` and deliver the zip alongside any `.skill` file, and tell the user to bring it back to continue. When they do, unzip it and resume in Upgrade mode. If they bring several, use the one with the latest date and time in its name.
+In environments without a persistent project folder, the pack only exists for this session. At the end of each working session, run `save_copy.py <pack> -o dist/` and deliver the zip alongside any `.skill` file, and tell the user to bring it back to continue. When they do, unzip it and resume in Upgrade mode. If they bring several, look at the names first: different names in front of `-source-` are different brands, so ask which one to work on. For one brand, use the latest date and time.
 
 **Every file the user downloads has a version in its name.** Deliver files under the names the scripts give them; don't rename them or hand over a bare `dashboard.html` or `<slug>.zip`:
 - **Brand pack:** `<slug>-brand-v0.6.1.skill`. The brand's version. If the brand changed since the last package and nobody raised the version, `package_brand.py` raises the patch number and says so; pass that on in one line. For a bigger change, use `brand_edit.py log --bump minor` first.
 - **Source pack:** `<slug>-source-v0.6.1-2026-12-22-174405.zip`, from `save_copy.py`. The date and time tell working copies of one version apart.
-- **Dashboard as a file:** `<slug>-dashboard-v0.6.1-2026-12-22-174405.html`, from `save_copy.py --dashboard`. When you show it as an artifact, keep updating the same one.
+- **Dashboard as a file:** `<slug>-dashboard-v0.6.1-2026-12-22-174405.html`, from `save_copy.py --dashboard`. When you show it as an artifact, keep updating the same one for that brand.
 
 The skill's name and folder stay `<slug>-brand` with no version. With a version in the name, each update would be a separate skill, and the old one would stay on next to it.
 
@@ -141,7 +155,7 @@ The skill's name and folder stay `<slug>-brand` with no version. With a version 
 
 | Script | Use |
 |---|---|
-| `init_brand.py <pack> --name … --goal …` | Start an empty pack |
+| `init_brand.py <pack> --name … --goal … [--slug …]` | Start an empty pack. Refuses a folder or short name that another brand already uses |
 | `brand_edit.py <command> <pack> …` | All edits: `color`, `derive`, `font`, `scale`, `spacing`, `radius`, `logo`, `set`, `add`, `log`, `confirm`, `accept` / `unaccept` (keep a warning on purpose) (run with `-h` for details) |
 | `ingest.py <files…> -o candidates.json` | Extract candidate colours, fonts, logos and voice lines from uploads |
 | `validate_brand.py <pack>` | Schema, file and alias validation |
@@ -152,6 +166,7 @@ The skill's name and folder stay `<slug>-brand` with no version. With a version 
 | `logo_tools.py recolor / lockup / favicon <pack> …` | Single-colour and negative versions, vertical/horizontal lockups from symbol + wordmark, favicon set |
 | `backgrounds.py <pack> --style …` | Solid, gradient or quiet pattern backgrounds in every theme and standard sizes, kept readable |
 | `adapt_background.py <pack> <image> --uses …` | Adapt the brand's own cover or key visual to each use: image on one side, text on a solid area |
+| `showcase.py example / background / element / sheet <pack> …` | Finished examples, drawn scenes and small brand elements, plus one overview picture of them all |
 | `draft.py start / status / accept / discard <pack>` | Keep proposals separate until the owner says yes |
 | `package_brand.py <pack> -o dist/ [--audience solo\|team] [--owner "Name"]` | Build the `<slug>-brand` skill folder and `<slug>-brand-v<version>.skill`; for a team, with `TEAM.md`. Raises the patch number if the brand changed since the last package |
 | `save_copy.py <pack> -o dist/ [--dashboard]` | Dated, versioned copy of the source pack (or the dashboard) for the user to download |

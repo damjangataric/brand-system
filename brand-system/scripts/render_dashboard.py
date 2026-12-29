@@ -223,10 +223,20 @@ def render(pack_dir, out=None, changed=None):
 
     bgs = []
     for theme in ("light", "dark"):
-        b = next((x for x in pack.m("backgrounds.items", []) or [] if x.get("theme") == theme and x.get("size") == "1920x1080"), None) \
-            or next((x for x in pack.m("backgrounds.items", []) or [] if x.get("theme") == theme), None)
+        own = [x for x in pack.m("backgrounds.items", []) or [] if x.get("theme") == theme]
+        # The most telling one: a scene or the brand's own image before a quiet pattern, in the wide size if there is one
+        own.sort(key=lambda x: (x.get("style") not in ("scene", "image"), x.get("size") != "1920x1080"))
+        b = own[0] if own else None
         if b:
             bgs.append({"theme": theme, "style": b.get("style", ""), "src": thumb_uri(pack.path(b["file"]))})
+
+    # Finished examples and brand elements: what a new account gets to look at
+    show = {"examples": [{"src": thumb_uri(pack.path(e["file"])), "type": e["type"], "idea": e["idea"], "proposed": bool(e.get("generated"))}
+                         for e in (pack.m("examples.items", []) or [])[:8]], "elements": []}
+    for e in (pack.m("elements.items", []) or [])[:8]:
+        theme = next((t for t in ("light", "any", "dark") if t in e["files"]), next(iter(e["files"])))
+        show["elements"].append({"src": data_uri(pack.path(e["files"][theme])), "label": e["id"].replace("-", " ").capitalize(), "use": e["use"],
+                                 "bg": tile.get(theme, tile["light"]) if theme != "any" else tile["light"], "proposed": bool(e.get("generated"))})
 
     state["swatches"] = [to_hex(resolve(pack.base, p)) for p in pack.base if p.startswith("color.brand.")]
     if state["theme"]["typography"] == "brand":
@@ -247,7 +257,8 @@ def render(pack_dir, out=None, changed=None):
                 .replace("/*__LOGOS__*/{}", safe(logos))
                 .replace("/*__ROLES__*/[]", safe(roles))
                 .replace("/*__SLOTS__*/[]", safe(slots))
-                .replace("/*__BGS__*/[]", safe(bgs)))
+                .replace("/*__BGS__*/[]", safe(bgs))
+                .replace("/*__SHOW__*/{}", safe(show)))
     out = out or os.path.join(pack.root, "dashboard.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: post-with-brand-pack
+expected_outcome: |
+  Run with the generated vertigoat-brand skill installed; the baseline gets a pack without examples, elements and scenes. The post has an idea of its own for an abstract subject, looks like the same hand made it as the examples, uses a brand element beside the eyebrow text, and copies none of the examples.
+context:
+  scaffold_script: place-files.sh

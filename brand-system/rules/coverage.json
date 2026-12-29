@@ -573,6 +573,81 @@
           }
         }
       ]
+    },
+    {
+      "id": "elements",
+      "label": "Brand elements",
+      "maxDepth": 2,
+      "priority": 2,
+      "criteria": [
+        {
+          "depth": 1,
+          "id": "el-one",
+          "label": "A brand element",
+          "action": "Add a small brand element, like a mark beside the eyebrow text",
+          "test": {
+            "manifest": "elements.items",
+            "minItems": 1
+          }
+        },
+        {
+          "depth": 2,
+          "id": "el-three",
+          "label": "3+ elements",
+          "action": "Add elements until you have three",
+          "test": {
+            "manifest": "elements.items",
+            "minItems": 3
+          }
+        },
+        {
+          "depth": 2,
+          "id": "el-rules",
+          "label": "2+ usage rules",
+          "action": "Write 2 rules for using the elements",
+          "test": {
+            "manifest": "elements.rules",
+            "minItems": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "examples",
+      "label": "Finished examples",
+      "maxDepth": 2,
+      "priority": 1,
+      "criteria": [
+        {
+          "depth": 1,
+          "id": "ex-one",
+          "label": "A finished example",
+          "action": "Add a finished post, cover or slide you're proud of",
+          "test": {
+            "manifest": "examples.items",
+            "minItems": 1
+          }
+        },
+        {
+          "depth": 2,
+          "id": "ex-three",
+          "label": "3+ examples",
+          "action": "Add examples until you have three",
+          "test": {
+            "manifest": "examples.items",
+            "minItems": 3
+          }
+        },
+        {
+          "depth": 2,
+          "id": "ex-types",
+          "label": "2+ kinds of output",
+          "action": "Add an example of another kind, like a slide or a link preview",
+          "test": {
+            "exampleTypes": 2
+          }
+        }
+      ]
     }
   ],
   "tiers": [

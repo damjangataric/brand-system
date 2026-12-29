@@ -37,6 +37,13 @@ Themes: a theme is the base plus its listed files, in order. Dark files contain 
 ### Backgrounds
 `backgrounds.items[]`: `{id, file, svg?, theme, style, size, use, colors: {base, ink, opacity}, generated?}` and `backgrounds.rules[]`. `colors` lets check me prove readability without opening the image: text roles must reach 4.5:1 against both `base` and `ink` blended over `base` at `opacity`. `backgrounds.py` lowers the opacity by itself until that holds.
 
+### Scenes, elements and examples (since 0.4.0)
+A drawn scene is a background with `style: "scene"`, `layout: "beside"`, a `textArea`, an `idea` and, where there is one, a `source` to redraw it from. `showcase.py background` measures `colors` from the pixels in the text area: `base` is the typical colour and `ink` the hardest one to read on, at opacity 1.
+
+`elements.items[]`: `{id, files: {<theme>|any: path}, use, placement?, avoid?, generated?}` and `elements.rules[]`.
+
+`examples.items[]`: `{id, file, source?, type, size, idea, take?, elements?, generated?}` and `examples.rules[]`. `idea` says how the picture carries the subject, `take` what to repeat for another one. Packaging draws `overview.png` from all three (needs Pillow; SVG elements also need cairosvg or rsvg-convert).
+
 ### Drafts
 `draft.py start` copies the pack to `<pack>-draft/` (marked `draft: {of, started}`), and the real pack gets `pendingDraft: {path, started}`. `status` diffs the two by category (manifest sections, token groups, asset folders) and scores the draft to show what accepting unlocks. `accept` / `discard` work per category. `score_coverage.py` adds a `draft` block to state.json and puts "review the draft" first in Next; the dashboard shows a banner.
 
@@ -53,12 +60,13 @@ Themes: a theme is the base plus its listed files, in order. Dark files contain 
 | `{"minThemes": n}` | At least n themes |
 | `{"logoVariant": {layout?, colour?, background?}}` | Any logo variant matching every given attribute (`{}` = any logo) |
 | `{"background": {"theme": t}}`, `{"backgroundSizes": n}` | A background for theme t; n distinct sizes |
+| `{"exampleTypes": n}` | Finished examples of n distinct types |
 | `{"check": "name"}` | The named check-me check has no errors (only counts once lower criteria are met) |
 | `{"anyOf": […]}`, `{"allOf": […]}` | Combinators |
 
 Depth is cumulative: depth N needs every criterion at depths 1…N. Progress % = filled cells / total cells. A tier is earned when every category meets its minimum depth. Verified = a tier is earned and check me has no errors.
 
-Next steps: check-me errors first; then unmet criteria toward the target tier (the goal, or the next tier once the goal is reached), spread one per category per round; then items that deepen categories toward their maximum. Check-type criteria never appear as steps.
+Next steps: check-me errors first; then unmet criteria toward the target tier (the goal, or the next tier once the goal is reached), spread one per category per round; then items that deepen categories toward their maximum. Categories with a `priority` in coverage.json (examples, elements) lead each round. Check-type criteria never appear as steps.
 
 ## 3. Check me
 
@@ -71,13 +79,15 @@ Next steps: check-me errors first; then unmet criteria toward the target tier (t
 | fonts | Commercial/Adobe font without slides/documents substitute | Font not declared; no licence noted |
 | logo | Missing file; a variant under 3:1 on the background it's made for; missing favicon files | Raster logo; live `<text>`; logo text under ~6px at the minimum size; embedded raster; no dark-background version; favicon not made from a symbol |
 | backgrounds | Missing file; unknown theme; text or muted text under 4.5:1 where the pattern is strongest | |
+| elements | | No version for one of the themes; live `<text>` in an SVG |
+| examples | | Names an element the brand doesn't have |
 | iconography | Line style without stroke width; missing icon folder | |
 | voice | Word in both use and avoid | Audience without an example |
 | spacing | | Steps off the half-base grid |
 
 ## 4. Dashboard
 
-`scripts/render_dashboard.py` fills `assets/dashboard.html` with the state from `score_coverage.py`, theme variables and logos (as data URIs, so no SVG script can run). Blocks: header (logo, name, tier badge, checked badge, theme toggle), draft banner (when a draft is open), goal (percent + tier track), coverage grid (click a row for criteria), your system (swatches, type sample, light and dark previews side by side), logo variations (primary, secondary, brandmark, favicon, each with where it goes; missing ones dashed with a prompt, proposals marked; roles come from `brandlib.logo_roles`), logo for dark and one-colour use, backgrounds (light and dark), next, done, check me.
+`scripts/render_dashboard.py` fills `assets/dashboard.html` with the state from `score_coverage.py`, theme variables and logos (as data URIs, so no SVG script can run). Blocks: header (logo, name, tier badge, checked badge, theme toggle), draft banner (when a draft is open), goal (percent + tier track), coverage grid (click a row for criteria), your system (swatches, type sample, light and dark previews side by side), logo variations (primary, secondary, brandmark, favicon, each with where it goes; missing ones dashed with a prompt, proposals marked; roles come from `brandlib.logo_roles`), logo for dark and one-colour use, backgrounds (light and dark), examples and elements, next, done, check me, and a footer with a prompt for adding another brand.
 
 Switching from default to brand:
 - Colour depth 0: neutral default theme
@@ -87,5 +97,7 @@ Switching from default to brand:
 - Logo depth ≥1: the logo mark if present, else the primary logo; the inverse version in the dark theme
 
 ## 5. Brand pack
+
+One brand per source pack, one pack per folder. `init_brand.py` makes the slug from the name (accents removed, Cyrillic written in Latin letters), and refuses a slug that a pack in a neighbouring folder uses, a folder inside another pack, and a name it can't turn into a slug without `--slug`. The slug names the installed skill, so it has to differ between brands on one account.
 
 `scripts/package_brand.py` → `<slug>-brand/` + `<slug>-brand-v<version>.skill`. The version goes in the file name and metadata, never in the skill name; `versioning.py` raises the patch number when the brand changed since it was last packaged under that version. `save_copy.py` makes dated copies of the source pack and dashboard. The SKILL.md description is generated from the brand name and defined categories (JSON-quoted for safe YAML), and `metadata.generated-by` names brand-system, its version and its repository. The body is a summary made from the data, plus pointers to `apply/*.md`. It opens with a rule for several installed packs: one brand per output, chosen by what the user names, then who the output is for, then the project's or the user's default, otherwise ask. Undefined categories say "Not defined" with a neutral default, so the consuming Claude never invents brand rules. Contrast warnings become "Contrast limits". The Logo section is a "which logo to use" table by situation (light/dark, wide/tall, one colour, small); Backgrounds lists each file by theme and size. `css/brand.css` exposes `--brand-background` per theme and a `.brand-background` class. Commercial font files are excluded.

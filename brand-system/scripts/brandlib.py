@@ -279,5 +279,7 @@ CATEGORY_PARTS = {
     "voice":       {"manifest": ["voice"], "tokens": [], "assets": []},
     "layout":      {"manifest": ["layout"], "tokens": ["spacing", "radius"], "assets": []},
     "imagery":     {"manifest": ["imagery"], "tokens": [], "assets": ["assets/imagery"]},
-    "backgrounds": {"manifest": ["backgrounds"], "tokens": [], "assets": ["assets/backgrounds"]},
+    "backgrounds": {"manifest": ["backgrounds"], "tokens": [], "assets": ["assets/backgrounds", "assets/scenes"]},
+    "elements":    {"manifest": ["elements"], "tokens": [], "assets": ["assets/elements"]},
+    "examples":    {"manifest": ["examples"], "tokens": [], "assets": ["assets/examples"]},
 }

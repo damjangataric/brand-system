@@ -64,6 +64,8 @@ def evaluate(test, pack, checks):
         return any(b.get("theme") == test["background"]["theme"] for b in pack.m("backgrounds.items", []) or [])
     if "backgroundSizes" in test:
         return len({b.get("size") for b in pack.m("backgrounds.items", []) or [] if b.get("size")}) >= test["backgroundSizes"]
+    if "exampleTypes" in test:
+        return len({e["type"].strip().lower() for e in pack.m("examples.items", []) or []}) >= test["exampleTypes"]
     if "check" in test:
         return not any(i["severity"] == "error" for i in checks.get(test["check"], []))
     raise ValueError(f"unknown test: {test}")
@@ -125,9 +127,11 @@ def score(pack, with_draft=True):
     rounds = {}
     for n in rest:
         rounds.setdefault(n["category"], []).append(n)
+    # Categories with a priority in coverage.json (examples, elements) lead each round: they change what Claude makes the most.
+    order = {c["id"]: c.get("priority", 99) for c in RULES["categories"]}
     interleaved = []
     while any(rounds.values()):
-        for cat in list(rounds):
+        for cat in sorted(rounds, key=lambda k: order.get(k, 99)):
             if rounds[cat]:
                 interleaved.append(rounds[cat].pop(0))
     # keep tier-required items ahead of "nice to have" items

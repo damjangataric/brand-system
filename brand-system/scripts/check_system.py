@@ -272,6 +272,36 @@ def check_backgrounds(p):
     return out
 
 
+def check_elements(p):
+    out = []
+    themes = set(p.themes)
+    for e in p.m("elements.items", []) or []:
+        files = e.get("files") or {}
+        missing = sorted(themes - set(files)) if "any" not in files else []
+        if missing:
+            out.append(issue("warning", "elements", "elements", f"element '{e['id']}' has no version for the {' or '.join(missing)} theme",
+                             "Add one, or save it as 'any' if the same file works on every background"))
+        for f in files.values():
+            path = p.path(f)
+            if f.lower().endswith(".svg") and os.path.exists(path):
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    if "<text" in fh.read():
+                        out.append(issue("warning", "elements", "elements", f"element '{e['id']}' contains live text, which changes with the fonts installed",
+                                         "Turn the text into outlines, or leave it out and set it in the layout"))
+    return out
+
+
+def check_examples(p):
+    out = []
+    known = {e["id"] for e in p.m("elements.items", []) or []}
+    for e in p.m("examples.items", []) or []:
+        lost = [x for x in e.get("elements", []) if x not in known]
+        if lost:
+            out.append(issue("warning", "examples", "examples", f"example '{e['id']}' names elements the brand doesn't have: {', '.join(lost)}",
+                             "Add the element, or take the name out of the example"))
+    return out
+
+
 def check_iconography(p):
     out = []
     style = p.m("iconography.style")
@@ -326,6 +356,8 @@ CHECKS = {
     "voice": check_voice,
     "spacing": check_spacing,
     "backgrounds": check_backgrounds,
+    "elements": check_elements,
+    "examples": check_examples,
 }
 
 

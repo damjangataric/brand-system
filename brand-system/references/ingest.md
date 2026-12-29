@@ -20,6 +20,8 @@ For a website, fetch the page and read its CSS for `--color-*` variables, `font-
 
 **Also look with your own eyes.** Scripts miss things: colour tables drawn as images, a "don't" page full of logo misuse examples, voice guidance phrased loosely. If the PDF skill or page rendering is available, view the key pages (colour, typography, logo, voice) and read them.
 
+**Finished posts, covers and slides are not only a source of colours.** View each one and ask whether to keep it as an example (`categories/examples.md`). Then look for what they share: a small mark that keeps coming back (`categories/elements.md`) or a scene worth keeping without its text (`categories/backgrounds.md`).
+
 ## 2. Confirm in one compact summary
 Show candidates grouped by category, with the source next to each, and ask for one confirmation round. For example:
 

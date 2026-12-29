@@ -196,7 +196,22 @@ ol li .ready b { color: var(--text); font-weight: 600; }
 .bgs .img.miss { border: 1.5px dashed var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; }
 .bgs span { font-size: 12px; color: var(--muted); display: block; text-align: center; margin-top: 6px; }
 
+.shots { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); }
+.shots figure { margin: 0; flex: var(--r, 1) 1 calc(var(--r, 1) * 180px); max-width: calc(var(--r, 1) * 260px); }
+.shots img { display: block; width: 100%; height: auto; border-radius: calc(var(--radius) / 1.5); border: 1px solid rgba(127,127,127,.2); }
+.shots figcaption { font-size: 13px; color: var(--muted); margin-top: var(--u); text-wrap: pretty; }
+.shots b { display: block; color: var(--text); font-weight: 600; }
+.shots em, .els em { font: 600 12px var(--font-body); color: var(--accent); margin-left: 6px; }
+.els { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 3); }
+.els .img { height: 72px; border-radius: calc(var(--radius) / 1.5); border: 1px solid rgba(127,127,127,.2); display: flex; align-items: center; justify-content: center; padding: 14px; margin-bottom: var(--u); }
+.els .img img { max-width: 100%; max-height: 100%; height: 44px; object-fit: contain; }
+.els p { font-size: 13px; color: var(--muted); }
+.els p b { display: block; color: var(--text); font-weight: 600; }
+.showcase .miss { border: 1.5px dashed var(--border); border-radius: calc(var(--radius) / 1.5); padding: calc(var(--u) * 2.5); font-size: 14px; color: var(--muted); }
+
 footer { font-size: 12px; color: var(--muted); text-align: center; }
+.another { margin: 0 0 calc(var(--u) * 2); }
+.another .start { display: inline-block; margin: 0 0 0 var(--u); }
 
 @media (max-width: 760px) {
   .main, .cols, .assets { grid-template-columns: 1fr; }
@@ -222,6 +237,7 @@ const LOGOS = /*__LOGOS__*/{};
 const ROLES = /*__ROLES__*/[];
 const SLOTS = /*__SLOTS__*/[];
 const BGS = /*__BGS__*/[];
+const SHOW = /*__SHOW__*/{};
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (tag, attrs = {}, html = "") => `<${tag}${Object.entries(attrs).map(([k,v]) => ` ${k}="${esc(v)}"`).join("")}>${html}</${tag}>`;
@@ -351,6 +367,14 @@ function render() {
   const assets = `<div class="assets"><section class="card" aria-label="Logo on other backgrounds"><h2>For dark and one-colour use</h2><div class="slots">${slots}</div></section>
     <section class="card tint" aria-label="Backgrounds"><h2>Backgrounds</h2><div class="bgs">${bgs}</div></section></div>`;
 
+  const shots = (SHOW.examples || []).map(e => `<figure><img src="${e.src}" alt="${esc(e.type)}" onload="this.parentNode.style.setProperty('--r', this.naturalWidth / this.naturalHeight)">
+      <figcaption><b>${esc(e.type.charAt(0).toUpperCase() + e.type.slice(1))}${e.proposed ? `<em>proposal</em>` : ""}</b>${esc(e.idea)}</figcaption></figure>`).join("");
+  const els = (SHOW.elements || []).map(e => `<div><div class="img" style="background:${esc(e.bg)}"><img src="${e.src}" alt=""></div><p><b>${esc(e.label)}${e.proposed ? `<em>proposal</em>` : ""}</b>${esc(e.use)}</p></div>`).join("");
+  const showcase = `<section class="card showcase" aria-label="Examples and elements"><h2>Examples and elements</h2>
+    ${shots ? `<div class="shots">${shots}</div>` : `<div class="miss">No finished examples yet. With three to six pieces you're proud of, Claude has something to look at on every account, not only the one that made them.<br>
+      <button class="start ghost" data-prompt="${esc(`Add finished examples to ${s.brand.name}. I'll share posts, covers or slides I like; if I have none, propose a starter set.`)}">Add: copy prompt</button></div>`}
+    ${els ? `<div class="els">${els}</div>` : ""}</section>`;
+
   const dr = s.draft && s.draft.categories && s.draft.categories.length ? s.draft : null;
   const banner = dr ? `<section class="banner" aria-label="Draft waiting"><div><b>${dr.categories.length} proposal${dr.categories.length === 1 ? "" : "s"} waiting for your yes</b><br>
       <span>${esc(dr.categories.join(", "))} · started ${dr.ageDays === 0 ? "today" : dr.ageDays + " day" + (dr.ageDays === 1 ? "" : "s") + " ago"}</span></div>
@@ -385,11 +409,12 @@ function render() {
       <button class="start${sh && sh.version === s.brand.version ? " ghost" : ""}" data-prompt="${esc(`Package ${s.brand.name} for my team, and tell me the simplest way to share it.`)}">${sh && sh.packaged ? "Package again" : "Package"}: copy prompt</button></section>` : "";
 
   document.getElementById("app").innerHTML = header + banner + goal +
-    `<div class="main">${grid}${preview}</div>` + logoSet + assets +
+    `<div class="main">${grid}${preview}</div>` + logoSet + showcase + assets +
     `<div class="cols"><section class="card" aria-label="Next steps"><h2>Next</h2>${next}</section>
       <section class="card" aria-label="Done"><h2>Done</h2>${done}</section>
       <section class="card" aria-label="Check me"><h2>Check me · ${s.checks.errors} error${s.checks.errors === 1 ? "" : "s"} · ${s.checks.warnings} warning${s.checks.warnings === 1 ? "" : "s"}</h2>${check}</section></div>` + share +
-    `<footer>Updated ${esc(day(s.generated))}${s.changed ? ` · <span class="changed">Changed: <b>${esc(s.changed)}</b></span>` : ""} · brand-system</footer>`;
+    `<footer><p class="another">Have another brand? It gets its own pack and dashboard, and ${esc(s.brand.name)} stays as it is.
+      <button class="start ghost mini" data-prompt="${esc(`Add another brand, separate from ${s.brand.name}. Ask me for its name and what I have.`)}">Add another brand: copy prompt</button></p>Updated ${esc(day(s.generated))}${s.changed ? ` · <span class="changed">Changed: <b>${esc(s.changed)}</b></span>` : ""} · brand-system</footer>`;
 
   document.querySelectorAll("button.start").forEach(b => {
     if (CAN_SEND) b.textContent = b.textContent.replace(": copy prompt", "").replace("Copy fix prompt", "Fix this");

@@ -6,13 +6,15 @@ The skill guides the owner like a good designer would: short questions, a recomm
 
 For a new brand, start with these five, in this order, over two or three turns. Skip any the owner already answered.
 
-1. **Brand name** (info): "What's the brand called, as it should appear in documents?"
+1. **Brand name** (info): "What's the brand called, as it should appear in documents?" If the user already has a pack for another brand, say once that this one gets its own and the first stays as it is ("Several brands" in SKILL.md).
 2. **Who will use it** (decision): "Just you, or a team? **A team (recommended if colleagues make decks or documents too)** · Just me". Remember the answer: it decides how you package at the end (`--audience team`, and ask who owns the brand).
 3. **Goal** (decision): "**Basic: logo, colours, fonts. About 15 minutes (recommended to start)** · Advanced: plus a full colour and type system and spacing · Professional: everything, including voice, icons, imagery and backgrounds". They can upgrade any time.
 4. **Light, dark or both** (decision): "Will your slides and pages be light, dark or both? **Both (recommended if any of your material is dark)** · Light · Dark".
-5. **Upload what you have now** (upload): "Upload anything that shows the brand: logo files (SVG best), a brand book PDF, a PowerPoint or Word template, a cover or banner, or a website address. Nothing yet? We'll build it together."
+5. **Upload what you have now** (upload): "Upload anything that shows the brand: logo files (SVG best), a brand book PDF, a PowerPoint or Word template, a cover or banner, **three to six finished posts or slides you're proud of**, or a website address. Nothing yet? We'll build it together."
 
 Run `init_brand.py` after questions 1 and 3. If material arrives, go to the review below. If not, work through Next, one category at a time.
+
+**Ask for the finished pieces even when the goal is Basic.** They aren't needed for any tier, but they change what Claude makes the most. If the owner has none, offer a starter set once the colours, fonts and logo are in (`categories/examples.md`).
 
 ## Three kinds of question
 

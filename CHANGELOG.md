@@ -4,6 +4,32 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
+## [0.4.0] - 2026-12-29
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and upload it under Plugins > Add > Upload plugin (or Customize > Skills, if your sidebar still says Customize). If Claude only takes a ZIP, rename the ending to `.zip`.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
+
+**Added**
+- **Finished examples in your brand pack.** Add posts, covers and slides you're proud of, each with the idea behind it. Claude looks at them before it designs, so a new account or a colleague starts from your best work and not from a blank page. If you have none, the skill draws a starter set for you to choose from.
+- **Interesting backgrounds.** Next to the quiet patterns, a pack can now hold drawn scenes for posts, covers and title slides, with a calm area for text. The skill measures the contrast in that area and refuses a scene where text would be hard to read. The drawing code is saved too, so the next subject can be drawn in the same style.
+- **Brand elements.** Small details that complete a layout, such as a mark beside the line above a headline, a divider or a marker, each with where it goes and how big it is.
+- **Brand packs explain how to get from a brief to a good post:** look at the examples, find the idea, draw it, compare. This helps packs without examples too.
+- **An overview picture** in every pack with examples, backgrounds or elements.
+- **A clear way to add a second brand.** Say "Add another brand" and it gets its own pack, dashboard and skill, while the first stays as it is. The README, the skill and a button on the dashboard now say so; before, it was one sentence in the install notes.
+- **An answer to "where does my data go?"**, in the skill and in a new README section, *Your data*.
+
+**Changed**
+- **The coverage grid has two new rows,** elements and examples, so the percentage of an existing brand goes down a little. No tier requires them, so no brand loses its tier.
+
+**Fixed**
+- **Brand names in Cyrillic no longer end up with the same skill name.** Every one of them became `brand-brand`, so a second brand replaced the first. Letters are now written in Latin (`Плави воз` becomes `plavi-voz`), and accents no longer leave gaps (`Müller` becomes `muller`, not `m-ller`). A new brand can't take the short name of one kept next to it. Existing brands keep the name they have.
+- **Bringing back copies of two brands** no longer means only the newest one is opened. The skill asks which brand to work on.
+
+**To get this for a brand you already have:** update the skill, open your source pack, and say "Add examples, backgrounds and elements to our brand". Then package it again.
+
+**Also attached:** `vertigoat-brand-v1.1.0.skill`, the example brand, now with five finished examples, four scenes and four elements.
+
 ## [0.3.6] - 2026-12-24
 
 **Install**

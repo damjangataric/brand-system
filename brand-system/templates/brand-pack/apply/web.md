@@ -11,3 +11,4 @@
 9. **Favicon** (if `assets/favicon/` exists): copy the files next to the page and add
    `<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">`
 10. **Background** (if defined): add the class `brand-background` to a hero or full-page section; it uses the theme's background file. Keep it behind short text blocks, not behind long articles.
+11. **Hero sections** need an idea of their own: follow "Before you design something people will look at" in `SKILL.md`.

@@ -7,7 +7,8 @@
   discard <pack> [--only a,b]       drop proposals (reset those categories in the draft to the real pack)
 
 The real pack records the open draft in brand.json → pendingDraft, so the dashboard, score_coverage.py and the
-next session can remind the owner. Categories: logo, colour, typography, iconography, voice, layout, imagery, backgrounds.
+next session can remind the owner. Categories: logo, colour, typography, iconography, voice, layout, imagery, backgrounds,
+elements, examples.
 """
 import argparse
 import datetime as dt
@@ -170,7 +171,7 @@ def cmd_accept(a):
     m = read_json(os.path.join(root, "brand.json"))
     from brand_edit import confirm_generated
     confirm_generated(m, logo_ids=[v["id"] for v in (m.get("logo") or {}).get("variants", [])] if "logo" in pick else None,
-                      backgrounds="backgrounds" in pick)
+                      backgrounds="backgrounds" in pick, elements="elements" in pick, examples="examples" in pick)
     m.setdefault("history", []).append({"date": dt.date.today().isoformat(), "text": "Accepted proposals: " + ", ".join(pick)})
     v = [int(x) for x in m["brand"].get("version", "0.1.0").split(".")]
     m["brand"]["version"] = f"{v[0]}.{v[1] + 1}.0"

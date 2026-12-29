@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Route, winter release: title slide</title>
+<link rel="stylesheet" href="post.css"><script src="../scenes/scenes.js"></script>
+<style>
+body { width: 1920px; height: 1080px; }
+.logo { position: absolute; left: 112px; bottom: 100px; width: 300px; }
+.eyebrow { position: absolute; left: 112px; top: 104px; font-size: 34px; } .eyebrow img { height: 46px; }
+h1 { position: absolute; left: 106px; top: 310px; font-size: 148px; }
+p { position: absolute; left: 112px; top: 636px; font-size: 40px; color: var(--quiet); }
+</style>
+<body class="light"><div class="scene"></div>
+<div class="eyebrow"><img src="../elements/horn.svg" alt="">Route, winter release</div>
+<h1>Fewer turns.<br>Same mountain.</h1>
+<p>Greta Steinbock, for couriers and partners</p>
+<img class="logo" src="../logo/horizontal-full.svg" alt="Vertigoat">
+<script>
+// The idea: a better route is a road with fewer bends. Seen from above, it's also the horn's road markings.
+document.querySelector(".scene").innerHTML = hairpins({ w: 1920, h: 1080, theme: "light", near: .2, far: .05, path: [[.66, 1.2], [.70, .98], [.80, .84], [.90, .72], [.90, .55], [.80, .44], [.745, .32], [.79, .2], [.87, .12], [.88, .02], [.86, -.08]] });
+</script></body></html>

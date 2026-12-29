@@ -4,11 +4,13 @@
 
 **A Claude skill that builds your brand's design system with you, safely and in phases: it captures what you have, proposes what's missing without ever redrawing your logo, checks the result, and shows how complete it is.**
 
-[![One brand's dashboard growing from a neutral default at 0% through Basic and Advanced to Professional at 83%](docs/images/dashboard-demo.gif)](https://damjangataric.github.io/brand-system/demo/)
+[![One brand's dashboard growing from a neutral default at 0% through Basic and Advanced to Professional at 85%](docs/images/dashboard-demo.gif)](https://damjangataric.github.io/brand-system/demo/)
 
 *One fictional brand, four stages. [Play the live demo](https://damjangataric.github.io/brand-system/demo/) to click through them yourself.*
 
 > Your brand, as structured data Claude can use: confirmed by you, checked, and shareable with your team.
+
+**More than one brand?** Make a separate brand skill for each: your company, a side business, your clients. They can all be on in one Claude account. [How it works](#several-brands).
 
 Created by [Damjan Gataric](https://github.com/damjangataric).
 
@@ -39,13 +41,15 @@ The result is packaged as a brand skill your whole team can install.
 | **Shows progress** | A dashboard that starts neutral and switches to your brand as each part gets defined: coverage grid, tier, next steps, history, check results |
 | **Checks** | "Check me" finds gaps and conflicts: colour pairs that fail contrast, fonts without fallbacks or licences, logos with live text, clashing voice rules. Where your brand book disagrees, keep the warning with your reason and it stops coming back |
 | **Completes** | Proposes what's missing: single-colour and negative logos, vertical lockups (only from your symbol and wordmark), a favicon set, light and dark themes, subtle brand backgrounds. Proposals wait in a draft until you say yes, and the dashboard reminds you what accepting them unlocks |
+| **Remembers your best work** | Keeps finished posts and slides, interesting backgrounds and small brand elements in the pack, each with the idea behind it. Claude looks at them before it designs, so a new account or a colleague doesn't start from a blank page. Nothing to show yet? It draws a starter set for you to choose from |
+| **Keeps brands apart** | Every brand has its own pack, dashboard and skill. Adding a second one leaves the first as it is |
 | **Packages** | Builds a `<brand>-brand` skill with your tokens, logos, CSS variables and short apply notes for each output type. Install it for yourself, or package it for a team with a one-page `TEAM.md` guide for colleagues |
 
 It builds the system. It doesn't make your artifacts: once the brand skill is installed, Claude makes them as usual, with your brand data at hand.
 
 ## Coverage and tiers
 
-Eight categories, each filled to a depth:
+Ten categories, each filled to a depth:
 
 | | 1 · Defined | 2 · Systematic | 3 · Enforced |
 |---|---|---|---|
@@ -56,7 +60,11 @@ Eight categories, each filled to a depth:
 | **Tone of voice** | 3 traits + an example | Words to use/avoid, audiences | Writing rules, no conflicts |
 | **Layout & spacing** | Base unit | Spacing scale, corner radius | Grids for web, slides, documents |
 | **Imagery** | Style description | Examples, things to avoid | — |
-| **Backgrounds** | One subtle brand background | Light and dark, 2+ sizes | Usage rules; body text stays at 4.5:1 on every background |
+| **Backgrounds** | One brand background, quiet or a drawn scene | Light and dark, 2+ sizes | Usage rules; body text stays at 4.5:1 wherever text may go |
+| **Brand elements** | One small detail, like a mark beside the eyebrow text | 3+ elements, usage rules | — |
+| **Finished examples** | One piece you're proud of | 3+ pieces, 2+ kinds of output | — |
+
+Elements and examples count toward the coverage, but no tier requires them.
 
 **Basic**: logo, colour and typography defined. **Advanced**: adds systematic colour and type, and a spacing base. **Professional**: adds iconography, voice, imagery and a brand background, with a systematic logo and layout.
 
@@ -68,7 +76,7 @@ Typography is in Basic on purpose: every output contains text, so a brand withou
 
 **Claude apps:** download [`brand-system.skill`](https://github.com/damjangataric/brand-system/releases/latest/download/brand-system.skill) from the [latest release](https://github.com/damjangataric/brand-system/releases/latest) and add it as a skill where your Claude settings allow uploading skills. On Team and Enterprise plans an admin may need to enable skills or add it for the organisation. The release also has `vertigoat-brand-v<version>.skill`, the brand pack generated from the example brand.
 
-**The brand packs you make** are added the same way, once each, and then work in every new chat. You can keep several and set a default: write "Use the <Brand> brand unless I name another" in your Claude instructions, or name a client's brand in that project's instructions.
+**The brand packs you make** are added the same way, once each, and then work in every new chat. You can keep [several brands](#several-brands) on.
 
 **Claude Code:** install it as a plugin, in a terminal:
 ```bash
@@ -100,7 +108,20 @@ Just ask:
 - *"How complete is our brand? What should we do next?"*
 - *"Check our design system for problems."*
 - *"Here's our logo. We need versions for dark backgrounds, single colour, small sizes, a favicon and a subtle background."*
+- *"Here are five posts we like. Add them to our brand, so new ones look as good."*
 - *"Package our brand so the team can install it."*
+- *"Add another brand: my client Hive. Here's their logo."*
+
+### Several brands
+
+You install brand-system once and use it for as many brands as you like. Each brand becomes its own skill, such as `vertigoat-brand` and `hive-brand`, and they can all stay on at the same time.
+
+- **To add a brand,** say "Add another brand" and its name. It gets its own pack and dashboard.
+- **To pick one,** name it: "Make a post for Hive."
+- **To set a default,** write "Use the Vertigoat brand unless I name another" in your Claude instructions. For client work, name the client's brand in that project's instructions.
+- **If you don't name one and have no default,** each pack tells Claude to ask, and never to mix two brands in one piece.
+
+Brand packs made before v0.3.3 don't have that rule yet. Open their source pack and package them again.
 
 ## What you get
 
@@ -111,7 +132,7 @@ vertigoat/
 ├── brand.json        logo files and rules, font sources, icons, voice, imagery, layout, history
 ├── tokens.json       colours, fonts, type scale, spacing, radius (W3C DTCG 2025.10)
 ├── tokens.dark.json  dark-theme overrides
-├── assets/           logo variations, favicon set, backgrounds, icons, example images
+├── assets/           logo variations, favicon set, backgrounds, elements, finished examples, icons, images
 └── dashboard.html    progress dashboard
 
 vertigoat-draft/      proposals waiting for your yes (while a draft is open)
@@ -122,6 +143,7 @@ And a **brand pack skill**, the thing you install or share:
 ```
 vertigoat-brand/
 ├── SKILL.md          when to apply the brand + a one-screen summary (roles, fonts, logo, voice, chart colours)
+├── overview.png      finished examples, backgrounds and elements in one picture
 ├── css/brand.css     CSS variables for every theme
 ├── apply/            web · slides · documents · spreadsheets · charts · images · GIF/video · writing
 ├── brand.json, tokens*.json, assets/
@@ -140,7 +162,7 @@ Files you download carry a version, so the latest is easy to find: `vertigoat-br
 ```
 brand-system/                 the skill (this folder is what gets installed)
 ├── SKILL.md
-├── scripts/                  init, edit, ingest, logo tools, backgrounds, drafts, validate, check, score, render, package
+├── scripts/                  init, edit, ingest, logo tools, backgrounds, examples and elements, drafts, validate, check, score, render, package
 ├── references/               per-category guides, ingestion, sharing
 ├── rules/coverage.json       the coverage grid and tiers, as data
 ├── schemas/                  JSON Schemas for brand.json and tokens
@@ -164,6 +186,12 @@ Two rounds of side-by-side runs (with and without the skill, on Claude Sonnet, o
 | Making a landing page and a slide deck from the brand | **A tie.** With well-structured brand files, Claude is on-brand with or without the packaged brand skill. The brand-pack deck was sturdier (theme-level colours, safe font substitutes) |
 
 The honest takeaway: the value is in building complete, confirmed, checked brand data, not in some special power of the packaged skill. Testing also found six bugs in the generators (clipped background tiles, a non-palette white, iOS icon corners, a recolour that hid detail, a crash, a wrong count); all are fixed and covered by checks.
+
+## Your data
+- **Nothing comes to the author.** The skill has no server, no account and no tracking. Its scripts read and write files where Claude runs, and send nothing anywhere.
+- **Claude processes what you share, under your own plan and settings.** On Team and Enterprise plans, Anthropic [doesn't train its models on it by default](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training). On Free, Pro and Max, [you choose in your privacy settings](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings).
+- **Your brand stays in your files.** The source pack and the brand pack are files you keep and share yourself. The skill tells Claude not to copy a confidential brand book into the pack.
+- **Fonts can come from the internet.** If your brand uses a Google font, the dashboard and web pages in your brand can load it from the jsDelivr font library or Google Fonts when somebody opens them. That service then sees the person's internet address, not what is on the page.
 
 ## Honest limits
 

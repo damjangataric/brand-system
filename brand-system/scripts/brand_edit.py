@@ -17,8 +17,8 @@ Commands:
   set     <pack> <dotted.path> <json-or-text>         set a manifest field, e.g. logo.clearSpace "Height of the x"
   add     <pack> <dotted.path> <json-or-text>         append to a manifest list, e.g. voice.traits "warm"
   log     <pack> <text> [--bump patch|minor|major]    add a history entry and bump the version
-  confirm <pack> [--logo ID ...] [--backgrounds] [--all]
-                                                      the owner said yes to generated logo variants / backgrounds:
+  confirm <pack> [--logo ID ...] [--backgrounds] [--elements] [--examples] [--all]
+                                                      the owner said yes to generated logo variants, backgrounds, elements or examples:
                                                       they stop being shown as proposals (provenance kept in `note`)
 
 Examples:
@@ -352,23 +352,24 @@ def cmd_log(a):
     save(a.pack, m, t, tp)
 
 
-def confirm_generated(m, logo_ids=None, backgrounds=False, everything=False):
+def confirm_generated(m, logo_ids=None, backgrounds=False, everything=False, elements=False, examples=False):
     """Turn generated proposals into confirmed entries. Returns the ids confirmed."""
     done = []
     for v in (m.get("logo") or {}).get("variants", []):
         if v.get("generated") and (everything or (logo_ids and v["id"] in logo_ids)):
             v["note"] = (v.get("note", "") + " " if v.get("note") else "") + v.pop("generated") + "; confirmed by owner"
             done.append(v["id"])
-    for b in (m.get("backgrounds") or {}).get("items", []):
-        if b.get("generated") and (everything or backgrounds):
-            b.pop("generated")
-            done.append(b["id"])
+    for section, chosen in (("backgrounds", backgrounds), ("elements", elements), ("examples", examples)):
+        for b in (m.get(section) or {}).get("items", []):
+            if b.get("generated") and (everything or chosen):
+                b.pop("generated")
+                done.append(b["id"])
     return done
 
 
 def cmd_confirm(a):
     m, t, tp = load(a.pack)
-    done = confirm_generated(m, a.logo, a.backgrounds, a.all)
+    done = confirm_generated(m, a.logo, a.backgrounds, a.all, a.elements, a.examples)
     if not done:
         sys.exit("nothing to confirm (no matching generated items)")
     m.setdefault("history", []).append({"date": dt.date.today().isoformat(), "text": "Confirmed: " + ", ".join(done)})
@@ -430,6 +431,7 @@ def main():
     p = sp.add_parser("log"); p.add_argument("pack"); p.add_argument("text"); p.add_argument("--bump", choices=["patch", "minor", "major"]); p.set_defaults(fn=cmd_log)
 
     p = sp.add_parser("confirm"); p.add_argument("pack"); p.add_argument("--logo", nargs="*"); p.add_argument("--backgrounds", action="store_true")
+    p.add_argument("--elements", action="store_true"); p.add_argument("--examples", action="store_true")
     p.add_argument("--all", action="store_true"); p.set_defaults(fn=cmd_confirm)
     p = sp.add_parser("accept", help="keep a check-me warning on purpose, with the owner's reason")
     p.add_argument("pack"); p.add_argument("id"); p.add_argument("--reason", required=True); p.set_defaults(fn=cmd_accept)

@@ -215,7 +215,7 @@
       "kind": "upload",
       "minutes": 6,
       "why": "A brand background makes covers, title slides and headers recognisable at a glance.",
-      "prepare": "A cover, banner or key visual you already use, ideally the original without text on it. Otherwise I'll propose clean ones."
+      "prepare": "A cover, banner or key visual you already use, ideally the original without text on it. Otherwise I'll draw scenes in your style for you to choose from."
     },
     "bg-themes": {
       "kind": "decision",
@@ -233,6 +233,42 @@
       "kind": "info",
       "minutes": 2,
       "why": "Rules say where a background goes and where it must stay out, like behind body text.",
+      "prepare": "Nothing. I'll propose two rules."
+    },
+    "ex-one": {
+      "kind": "upload",
+      "minutes": 5,
+      "why": "Rules keep a design correct; examples make it good. A new account or a colleague starts from what you've already made, not from a blank page.",
+      "prepare": "Three to six finished pieces you're proud of: posts, covers, slides. None yet? I'll make a starter set for you to choose from."
+    },
+    "ex-three": {
+      "kind": "upload",
+      "minutes": 5,
+      "why": "With one example, everything starts to look like it. Three or more show the range.",
+      "prepare": "More finished pieces, ideally about different subjects."
+    },
+    "ex-types": {
+      "kind": "upload",
+      "minutes": 4,
+      "why": "A post and a slide solve different problems, so each needs its own model.",
+      "prepare": "A finished slide, cover, banner or post of another kind."
+    },
+    "el-one": {
+      "kind": "decision",
+      "minutes": 4,
+      "why": "Small details, repeated, make a layout yours even before anyone sees the logo.",
+      "prepare": "Nothing, or a piece where you already use one. I'll propose some from your logo and past work."
+    },
+    "el-three": {
+      "kind": "decision",
+      "minutes": 5,
+      "why": "A few different elements let layouts vary and still belong together.",
+      "prepare": "Nothing. I'll propose more in the same style."
+    },
+    "el-rules": {
+      "kind": "info",
+      "minutes": 2,
+      "why": "Rules keep elements small and stop them piling up.",
       "prepare": "Nothing. I'll propose two rules."
     }
   }

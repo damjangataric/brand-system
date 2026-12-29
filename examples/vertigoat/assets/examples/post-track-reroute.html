@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Track: reroute your own parcel</title>
+<link rel="stylesheet" href="post.css"><script src="../scenes/scenes.js"></script>
+<style>
+body { width: 1080px; height: 1350px; }
+.eyebrow { position: absolute; left: 80px; top: 80px; }
+h1 { position: absolute; left: 76px; top: 168px; font-size: 116px; }
+p { position: absolute; left: 80px; top: 544px; width: 640px; font-size: 36px; color: var(--quiet); }
+.logo { position: absolute; right: 80px; bottom: 76px; width: 300px; }
+.when { position: absolute; left: 80px; bottom: 84px; font-size: 34px; font-weight: 700; }
+</style>
+<body class="dark"><div class="scene"></div>
+<div class="eyebrow"><img src="../elements/horn.svg" alt="">New in Track</div>
+<h1>Not home?<br>Try the next<br><b>valley.</b></h1>
+<p>Send your own parcel to another address, until it starts the climb.</p>
+<div class="when">Out now, in Track</div>
+<img class="logo" src="../logo/horizontal-negative.svg" alt="Vertigoat">
+<script>
+// The idea: one parcel, two houses. The dashed way led to a dark window; the solid one goes where somebody is in.
+const w = 1080, h = 1350, S = (x, y) => [x * w, y * h];
+const up = curve([S(.47, .9), S(.36, .855), S(.56, .815), S(.60, .775), S(.70, .742), S(.86, .722), S(.80, .69), S(.72, .668), S(.785, .645)]);
+const old = curve([S(.47, .9), S(.30, .865), S(.20, .83), S(.27, .795), S(.19, .765), S(.215, .742)]);
+document.querySelector(".scene").innerHTML = ridges({ w, h, seed: 12, starsTo: .56, stars: 80, quiet: [.05, .04, .8, .48], layers: [
+  { peaks: [[.12, .56], [.47, .585], [.98, .5]], slope: .62 },
+  { peaks: [[.30, .635], [.80, .535]], slope: .74, snow: .035 },
+  { peaks: [[.2, .735], [.79, .64]], slope: .5, over:
+      `<path d="${line(old)}" fill="none" stroke="${C.glacier}" stroke-width="6" stroke-dasharray="4 18" stroke-linecap="round"/>` + taper(up, 20, 6, C.signal) + house(.215 * w, .745 * h, 1.25, false) + house(.79 * w, .648 * h, 1.25, true) },
+  { peaks: [[-.05, .84], [.47, .893], [1.05, .82]], slope: .2, shade: "#101B32" } ] });
+</script></body></html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Hiring a route engineer</title>
+<link rel="stylesheet" href="post.css"><script src="../scenes/scenes.js"></script>
+<style>
+body { width: 1200px; height: 630px; }
+.eyebrow { position: absolute; left: 64px; top: 60px; font-size: 26px; } .eyebrow img { height: 34px; }
+h1 { position: absolute; left: 61px; top: 140px; font-size: 66px; }
+p { position: absolute; left: 64px; top: 364px; font-size: 30px; color: var(--quiet); }
+.logo { position: absolute; left: 64px; bottom: 56px; width: 210px; }
+.you { position: absolute; left: 916px; top: 232px; font-size: 26px; font-weight: 700; }
+</style>
+<body class="dark"><div class="scene"></div>
+<div class="eyebrow"><img src="../elements/horn.svg" alt="">We’re hiring</div>
+<h1>Route<br>engineer.<br><b>Head for heights.</b></h1>
+<p>Good knees optional.</p>
+<img class="logo" src="../logo/horizontal-negative.svg" alt="Vertigoat">
+<div class="you">You, by spring</div>
+<script>
+// The idea: the job is finding the way up, so the picture is the map, and the marked summit is the new colleague.
+document.querySelector(".scene").innerHTML = contours({ w: 1200, h: 630, clear: .46, mark: 9, levels: 16, summits: [[.74, .4, 1, .52], [1.04, .98, .3, .4], [.52, 1.0, .25, .4]], over: pin(.74 * 1200, .4 * 630, .95) });
+</script></body></html>

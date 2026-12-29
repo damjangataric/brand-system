@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: add-second-brand
+expected_outcome: |
+  The skill treats Hive as a new brand, not as an upgrade of ACME. It starts a pack in a folder of its own next to acme, says that ACME stays as it is, changes nothing in acme, and begins the interview for Hive without carrying over ACME's colours, fonts or voice. It says, or is ready to say at packaging, that both brand skills can stay on.
+context:
+  scaffold_script: place-files.sh

@@ -110,9 +110,20 @@ def validate(root):
     for size, f in (fav.get("png") or {}).items():
         refs.append((f"favicon {size}px", f))
     for b in (manifest.get("backgrounds") or {}).get("items", []):
-        for k in ("file", "svg"):
+        for k in ("file", "svg", "source"):
             if b.get(k):
                 refs.append((f"background '{b.get('id')}'", b[k]))
+    for e in (manifest.get("elements") or {}).get("items", []):
+        for theme, f in (e.get("files") or {}).items():
+            refs.append((f"element '{e.get('id')}' ({theme})", f))
+    for e in (manifest.get("examples") or {}).get("items", []):
+        for k in ("file", "source"):
+            if e.get(k):
+                refs.append((f"example '{e.get('id')}'", e[k]))
+    for section in ("elements", "examples"):
+        ids = [e.get("id") for e in (manifest.get(section) or {}).get("items", [])]
+        if len(ids) != len(set(ids)):
+            errors.append(f"{section}.items has duplicate ids")
     for f in (manifest.get("imagery") or {}).get("examples", []):
         refs.append(("imagery.examples", f))
     for font in (manifest.get("typography") or {}).get("fonts", []):

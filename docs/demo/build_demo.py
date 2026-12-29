@@ -59,7 +59,7 @@ def main():
     shutil.copytree(EXAMPLE, s2, ignore=shutil.ignore_patterns("dashboard.html", "state.json"))
     m = load(s2)
     m["logo"] = {"variants": [v for v in m["logo"]["variants"] if v["id"] == "horizontal-full"]}
-    for k in ("iconography", "voice", "layout", "imagery", "backgrounds"):
+    for k in ("iconography", "voice", "layout", "imagery", "backgrounds", "elements", "examples"):
         m[k] = {}
     m["tokens"]["themes"] = {"light": []}
     m["typography"] = {"fonts": m["typography"]["fonts"]}
@@ -73,7 +73,7 @@ def main():
     shutil.copytree(EXAMPLE, d2, ignore=shutil.ignore_patterns("dashboard.html", "state.json"))
     dm = load(d2)
     dm["draft"] = {"of": "../vertigoat", "started": "2026-12-11"}
-    for k in ("iconography", "voice", "imagery", "backgrounds"):
+    for k in ("iconography", "voice", "imagery", "backgrounds", "elements", "examples"):
         dm[k] = {}
     dm["logo"] = {"variants": [v for v in dm["logo"]["variants"] if v["id"] == "horizontal-full"]}
     save(d2, dm)
@@ -90,7 +90,7 @@ def main():
     save(s3, m3)
     render(s3, "stage-3.html")
 
-    # 4 · Professional: the full example (logo variations, favicon, backgrounds, voice, icons, imagery)
+    # 4 · Professional: the full example (logo variations, favicon, backgrounds, voice, icons, imagery, elements, examples)
     render(EXAMPLE, "stage-4.html")
     shutil.rmtree(work)
     print("wrote stage-1..4.html; open index.html")

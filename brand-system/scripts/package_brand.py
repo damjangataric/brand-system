@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_pack,  # noqa: E402
                       logo_roles, logo_variants, read_json, resolve, to_hex, write_json)
 from score_coverage import score  # noqa: E402
+from showcase import sheet  # noqa: E402
 from validate_brand import validate  # noqa: E402
 from versioning import bump_if_changed, fingerprint  # noqa: E402
 
@@ -111,7 +112,59 @@ def chart_series(pack):
     return series
 
 
-def summary(pack, state):
+def look_first(pack, overview):
+    """How to go from a brief to a piece worth posting: look, find the idea, then build. Correct isn't yet good."""
+    m = pack.m
+    examples, elements = m("examples.items", []) or [], m("elements.items", []) or []
+    scenes = [b for b in m("backgrounds.items", []) or [] if b.get("style") in ("scene", "image", "custom")]
+    lines = ["## Before you design something people will look at", "",
+             "For posts, covers, title slides, banners, invitations and landing pages. Skip it for plain documents and sheets. "
+             "The rules further down keep a piece correct; this is what makes it good.", ""]
+    steps = []
+    if examples or scenes or elements:
+        what = " and ".join(x for x in ("the finished examples" if examples else "", "the backgrounds and elements" if scenes or elements else "") if x)
+        steps.append((f"**Look first.** Open `{overview}` and view it as an image: it shows {what} together. " if overview else "**Look first.** ")
+                     + ("Then open the one or two examples closest to your brief at full size. " if examples else "Open the background files below as images. ")
+                     + "Reading their names isn't enough.")
+    steps += ["**Find the idea before the layout.** Say in one sentence what the piece is about, and which single picture would say it "
+              f"in a way that fits {pack.name} and this subject. The date, the place or the product usually holds it. "
+              "A plain background with generic icons means there's no idea yet.",
+              "**Give the headline something to say.** The name of the event or product goes in the small line above it; the facts go below."]
+    if scenes or examples:
+        steps.append("**Make the picture.** Use a background file as it is when it fits. When the subject needs its own picture, keep the technique, colours and "
+                     "light of the examples and draw the new subject in it" + (", starting from a source file where one is listed. " if any(x.get("source") for x in examples + scenes) else ". ")
+                     + "A picture for one piece isn't a new brand rule, so you don't need permission to draw one.")
+    else:
+        steps.append("**Make the picture.** This brand has no example backgrounds, so draw a simple scene for this subject: brand colours only, one technique, "
+                     "one accent, and a calm area kept free for the text. A picture for one piece isn't a new brand rule.")
+    if elements:
+        steps.append("**Add one or two brand elements** from the table below, small. They finish a layout; they don't fill it.")
+    if examples:
+        steps.append("**Compare.** Render it, look at it, and put it next to the examples. It should look like the same hand made it, for another subject. "
+                     "If it's plainer than they are, go back to the idea. If it has the same scene and layout as one of them, change it: examples show the level and the range, they aren't templates.")
+    else:
+        steps.append("**Compare.** Render it and look at it. Would someone who knows the brand recognise it with the logo covered? If not, go back to the idea.")
+    lines += [f"{i}. {s}" for i, s in enumerate(steps, 1)] + [""]
+    if examples:
+        lines += ["### Finished examples", "", "| Example | What it is | The idea | What to take from it | Files |", "|---|---|---|---|---|"]
+        cell = lambda t: str(t or "").replace("|", "\\|").replace("\n", " ")
+        for e in examples:
+            files = f"`{e['file']}`" + (f", source `{e['source']}`" if e.get("source") else "")
+            lines.append(f"| {e['id']}{' (proposal)' if e.get('generated') else ''} | {cell(e['type'])}, {e.get('size', '')} | {cell(e['idea'])} | {cell(e.get('take'))} | {files} |")
+        lines += [""] + [f"- {r}" for r in m("examples.rules", []) or []]
+        lines += ["- When a new piece turns out well, tell the user it can be added to the brand pack as an example, so the next one starts from it on every account.", ""]
+    if elements:
+        lines += ["### Brand elements", "", "| Element | Use | Where and how big | Files |", "|---|---|---|---|"]
+        for e in elements:
+            files = ", ".join(f"{t}: `{f}`" if t != "any" else f"`{f}`" for t, f in e["files"].items())
+            note = (e["placement"].rstrip(".") + "." if e.get("placement") else "") + (f" Avoid: {e['avoid']}" if e.get("avoid") else "")
+            lines.append(f"| {e['id']}{' (proposal)' if e.get('generated') else ''} | {e['use']} | {note.strip()} | {files} |")
+        lines += [""] + [f"- {r}" for r in m("elements.rules", []) or []]
+        lines += ["- The element for a theme goes on that theme's background. An element never replaces the logo.", ""]
+    return lines
+
+
+def summary(pack, state, overview=None):
     m = pack.m
     lines = []
     depth = {c["id"]: c["depth"] for c in state["categories"]}
@@ -130,8 +183,9 @@ def summary(pack, state):
               "1. Read the apply note for the output type:", ""]
     lines += [f"   - {label}: `apply/{f}`" for f, label in APPLY]
     lines += ["", "2. Use only the colours, fonts and logo files below. Where the format supports variables, take them from `css/brand.css`.",
-              "3. **If a category says \"Not defined\", stay neutral and plain. Don't invent brand rules.** A guess presented as the brand is worse than a neutral default.",
+              "3. **If a category says \"Not defined\", stay neutral and plain. Don't invent brand rules.** A guess presented as the brand is worse than a neutral default. (Drawing a picture for one piece isn't a rule; see below.)",
               "4. Before handing over, go through the quick check at the end.", ""]
+    lines += look_first(pack, overview)
 
     # colours
     lines += ["## Colour", ""]
@@ -218,19 +272,23 @@ def summary(pack, state):
                   "**Beside text** ones carry the brand's image on one side: put text only in the clear area named, never on the image. "
                   "**Solid** ones are for light pages and content slides.", "",
                   "| Theme | Size | Use | Text goes | File |", "|---|---|---|---|---|"]
+        source = False
         for b in items:
             lay = b.get("layout", "over")
             ta = b.get("textArea") or {}
             box = ta.get("box", [0, 0, 1, 1])
-            where = "anywhere" if lay in ("over", "solid") else \
+            where = "nowhere on it" if lay == "beside" and not (box[2] and box[3]) else "anywhere" if lay in ("over", "solid") else \
                 (f"left {round(100 * box[2])}% only" if ta.get("side") == "left" else f"top {round(100 * box[3])}% only")
-            lines.append(f"| {b['theme']} | {b.get('size', '')} | {b.get('use', '')} | {where} | `{b['file']}`" + (" (proposal)" if b.get("generated") else "") + " |")
+            lines.append(f"| {b['theme']} | {b.get('size', '')} | {'. '.join(x for x in (b.get('use', ''), b.get('idea', '')) if x)} | {where} | `{b['file']}`" + (f", source `{b['source']}`" if b.get("source") else "") + (" (proposal)" if b.get("generated") else "") + " |")
+            source = source or bool(b.get("source"))
         lines.append("")
+        if source:
+            lines.append("- A size or subject that isn't here: redraw it from the source file and render it at the size you need.")
         for r in m("backgrounds.rules", []) or []:
             lines.append(f"- {r}")
         lines += ["- Match the background to the theme: light background with light-theme colours, dark with dark-theme colours and the negative logo.", ""]
     else:
-        lines += ["Not defined. Use the plain background colour; don't invent patterns or textures.", ""]
+        lines += ["Not defined. Documents and content slides stay on the plain background colour. For posts, covers and title slides, draw a scene for the subject (see \"Before you design\").", ""]
 
     # icons
     lines += ["## Icons", ""]
@@ -298,6 +356,7 @@ def summary(pack, state):
               "- Fonts as listed, or the stated substitute. Say which, if you substituted.",
               "- The logo is an official file, the right variant for its background, at or above minimum size, with clear space.",
               "- One icon style. Accent used sparingly.",
+              "- Posts, covers and title slides: there's an idea, and you looked at the result as an image" + (" next to the examples." if m("examples.items") else "."),
               "- Wording matches the voice; no words from the avoid list.", ""]
     return "\n".join(lines)
 
@@ -327,6 +386,8 @@ def team_guide(pack, name, owner):
     folders = []
     for sub, what in (("assets/logo", "logo files, every version"), ("assets/favicon", "favicons for websites"),
                       ("assets/backgrounds", "brand backgrounds for slides, covers and social posts"),
+                      ("assets/examples", "finished pieces that show the brand at its best"),
+                      ("assets/elements", "small brand elements that complete a layout"),
                       ("assets/icons", "icons"), ("assets/imagery", "example images")):
         if os.path.isdir(pack.path(sub)):
             folders.append(f"- `{sub}/`: {what}")
@@ -408,10 +469,16 @@ def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None, recor
         fh.write(css_for(pack))
     shutil.copytree(os.path.join(TEMPLATES, "apply"), os.path.join(dest, "apply"))
 
+    overview = None
+    try:
+        overview = sheet(pack, os.path.join(dest, "overview.png")) and "overview.png"
+    except SystemExit:   # no Pillow: the summary then points at the single files
+        pass
+
     with open(os.path.join(dest, "SKILL.md"), "w", encoding="utf-8") as fh:
         fh.write(f"---\nname: {name}\ndescription: {json.dumps(description(pack), ensure_ascii=False)}\n"
                  f"metadata:\n  version: {json.dumps(version)}\n  generated-by: {json.dumps(generator())}\n---\n\n")
-        fh.write(summary(pack, state))
+        fh.write(summary(pack, state, overview))
     if audience == "team":
         with open(os.path.join(dest, "TEAM.md"), "w", encoding="utf-8") as fh:
             fh.write(team_guide(pack, name, owner))
@@ -449,6 +516,9 @@ def main():
     print(f"{dest}" + (f"\n{zpath}" if zpath else ""))
     if state["bumped"]:
         print("note: the brand changed since v{} was packaged, so this is v{}".format(*state["bumped"]))
+    if not load_pack(a.pack).m("examples.items"):
+        print("note: no finished examples in this pack. A new account or a colleague will get correct but plainer results; "
+              "ask the owner for three to six pieces they like, or offer to make a starter set (references/categories/examples.md)")
     if state.get("draft"):
         print("note: a draft with unconfirmed proposals is open; they are NOT in this package (draft.py status)")
     if state["checks"]["errors"]:

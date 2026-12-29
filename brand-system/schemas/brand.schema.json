@@ -502,7 +502,8 @@
                   "waves",
                   "custom",
                   "image",
-                  "solid"
+                  "solid",
+                  "scene"
                 ]
               },
               "size": {
@@ -570,6 +571,14 @@
                     "description": "x0, y0, x1, y1 as fractions"
                   }
                 }
+              },
+              "source": {
+                "$ref": "#/$defs/path",
+                "description": "Editable source of a drawn scene (HTML, SVG or script), so it can be redrawn for a new subject or size"
+              },
+              "idea": {
+                "type": "string",
+                "description": "What the scene shows and which subjects it suits"
               }
             }
           }
@@ -680,6 +689,126 @@
         },
         "owner": {
           "type": "string"
+        }
+      }
+    },
+    "elements": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Small brand details that complete a layout: a mark beside the eyebrow text, a divider, a marker, a frame",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "files",
+              "use"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "files": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "$ref": "#/$defs/path"
+                },
+                "description": "File per theme it is made for, e.g. light and dark, or any"
+              },
+              "use": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is for, in a few words"
+              },
+              "placement": {
+                "type": "string",
+                "description": "Where it goes and how big"
+              },
+              "avoid": {
+                "type": "string"
+              },
+              "generated": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "examples": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Finished pieces that show the brand at its best. Claude looks at them before designing",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "file",
+              "type",
+              "idea"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "file": {
+                "$ref": "#/$defs/path",
+                "description": "Finished image (PNG, JPG or WebP)"
+              },
+              "source": {
+                "$ref": "#/$defs/path",
+                "description": "Editable source (HTML, SVG, PPTX …), to adapt"
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is, e.g. social post, link preview, title slide"
+              },
+              "size": {
+                "type": "string",
+                "pattern": "^\\d+x\\d+$"
+              },
+              "idea": {
+                "type": "string",
+                "minLength": 1,
+                "description": "How the picture says what the piece is about"
+              },
+              "take": {
+                "type": "string",
+                "description": "What to learn from it for the next piece"
+              },
+              "elements": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Ids of the brand elements in it"
+              },
+              "generated": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     }

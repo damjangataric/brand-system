@@ -4,8 +4,8 @@
   "brand": {
     "name": "Vertigoat",
     "slug": "vertigoat",
-    "version": "1.0.0",
-    "updated": "2026-12-23",
+    "version": "1.1.0",
+    "updated": "2026-12-28",
     "goalTier": "professional",
     "owner": "Greta Steinbock's product team",
     "fictional": true
@@ -308,11 +308,212 @@
           "ink": "#F7FAFC",
           "opacity": 0.07
         }
+      },
+      {
+        "id": "ridges-dark-1080x1350",
+        "file": "assets/backgrounds/ridges-dark-1080x1350.png",
+        "source": "assets/scenes/backgrounds.html",
+        "theme": "dark",
+        "style": "scene",
+        "size": "1080x1350",
+        "layout": "beside",
+        "colors": {
+          "base": "#14213D",
+          "ink": "#14213D",
+          "opacity": 1
+        },
+        "textArea": {
+          "side": "top",
+          "box": [
+            0,
+            0,
+            1,
+            0.5
+          ]
+        },
+        "use": "portrait posts",
+        "idea": "Alpine ridges at night. Suits launches, events and anything about a place"
+      },
+      {
+        "id": "ridges-dark-1080x1080",
+        "file": "assets/backgrounds/ridges-dark-1080x1080.png",
+        "source": "assets/scenes/backgrounds.html",
+        "theme": "dark",
+        "style": "scene",
+        "size": "1080x1080",
+        "layout": "beside",
+        "colors": {
+          "base": "#14213D",
+          "ink": "#14213D",
+          "opacity": 1
+        },
+        "textArea": {
+          "side": "top",
+          "box": [
+            0,
+            0,
+            1,
+            0.5
+          ]
+        },
+        "use": "square posts",
+        "idea": "Alpine ridges at night. Suits launches, events and anything about a place"
+      },
+      {
+        "id": "ridges-dark-1920x1080",
+        "file": "assets/backgrounds/ridges-dark-1920x1080.png",
+        "source": "assets/scenes/backgrounds.html",
+        "theme": "dark",
+        "style": "scene",
+        "size": "1920x1080",
+        "layout": "beside",
+        "colors": {
+          "base": "#14213D",
+          "ink": "#14213D",
+          "opacity": 1
+        },
+        "textArea": {
+          "side": "top",
+          "box": [
+            0,
+            0,
+            1,
+            0.5
+          ]
+        },
+        "use": "title slides, web heroes",
+        "idea": "Alpine ridges at night. Suits launches, events and anything about a place"
+      },
+      {
+        "id": "ridges-light-1080x1350",
+        "file": "assets/backgrounds/ridges-light-1080x1350.png",
+        "source": "assets/scenes/backgrounds.html",
+        "theme": "light",
+        "style": "scene",
+        "size": "1080x1350",
+        "layout": "beside",
+        "colors": {
+          "base": "#F7FAFC",
+          "ink": "#F7FAFC",
+          "opacity": 1
+        },
+        "textArea": {
+          "side": "top",
+          "box": [
+            0,
+            0,
+            1,
+            0.5
+          ]
+        },
+        "use": "portrait posts",
+        "idea": "The same ridges by day. Suits friendly news for people waiting for a parcel"
+      },
+      {
+        "id": "contours-dark-1920x1080",
+        "file": "assets/backgrounds/contours-dark-1920x1080.png",
+        "source": "assets/scenes/backgrounds.html",
+        "theme": "dark",
+        "style": "scene",
+        "size": "1920x1080",
+        "layout": "beside",
+        "colors": {
+          "base": "#14213D",
+          "ink": "#14213D",
+          "opacity": 1
+        },
+        "textArea": {
+          "side": "left",
+          "box": [
+            0,
+            0,
+            0.46,
+            1
+          ]
+        },
+        "use": "title and section slides, web heroes",
+        "idea": "Map contours, one line in orange. Suits plans, hiring and finding a way"
+      },
+      {
+        "id": "contours-dark-1080x1350",
+        "file": "assets/backgrounds/contours-dark-1080x1350.png",
+        "source": "assets/scenes/backgrounds.html",
+        "theme": "dark",
+        "style": "scene",
+        "size": "1080x1350",
+        "layout": "beside",
+        "colors": {
+          "base": "#14213D",
+          "ink": "#14213D",
+          "opacity": 1
+        },
+        "textArea": {
+          "side": "top",
+          "box": [
+            0,
+            0,
+            1,
+            0.44
+          ]
+        },
+        "use": "portrait posts",
+        "idea": "Map contours, one line in orange. Suits plans, hiring and finding a way"
+      },
+      {
+        "id": "hairpins-light-1920x1080",
+        "file": "assets/backgrounds/hairpins-light-1920x1080.png",
+        "source": "assets/scenes/backgrounds.html",
+        "theme": "light",
+        "style": "scene",
+        "size": "1920x1080",
+        "layout": "beside",
+        "colors": {
+          "base": "#F7FAFC",
+          "ink": "#F7FAFC",
+          "opacity": 1
+        },
+        "textArea": {
+          "side": "left",
+          "box": [
+            0,
+            0,
+            0.6,
+            1
+          ]
+        },
+        "use": "title slides",
+        "idea": "A mountain road from above. Suits releases, progress and routes"
+      },
+      {
+        "id": "hairpins-light-1080x1350",
+        "file": "assets/backgrounds/hairpins-light-1080x1350.png",
+        "source": "assets/scenes/backgrounds.html",
+        "theme": "light",
+        "style": "scene",
+        "size": "1080x1350",
+        "layout": "beside",
+        "colors": {
+          "base": "#F7FAFC",
+          "ink": "#F7FAFC",
+          "opacity": 1
+        },
+        "textArea": {
+          "side": "top",
+          "box": [
+            0,
+            0,
+            1,
+            0.48
+          ]
+        },
+        "use": "portrait posts",
+        "idea": "A mountain road from above. Suits releases, progress and routes"
       }
     ],
     "rules": [
       "Title, section and cover pages only; content pages stay plain",
-      "Never under photos, charts or long text"
+      "Never under photos, charts or long text",
+      "Scenes are for posts, covers and title slides; text stays in the clear area"
     ]
   },
   "sources": [
@@ -346,6 +547,126 @@
     {
       "date": "2026-12-23",
       "text": "Imagery style, logo misuse rules and Office font substitutes added"
+    },
+    {
+      "date": "2026-12-28",
+      "text": "Finished examples, drawn backgrounds and brand elements added"
     }
-  ]
+  ],
+  "elements": {
+    "items": [
+      {
+        "id": "horn",
+        "files": {
+          "any": "assets/elements/horn.svg"
+        },
+        "use": "Beside the eyebrow text, the small line above the headline",
+        "placement": "Left of the text, a third taller than its letters, once per piece",
+        "avoid": "Using it as the logo, or right beside the full logo."
+      },
+      {
+        "id": "waypoint",
+        "files": {
+          "light": "assets/elements/waypoint-light.svg",
+          "dark": "assets/elements/waypoint-dark.svg"
+        },
+        "use": "Marks a place, a date or a step",
+        "placement": "Left of the line it marks, as tall as the capitals; several in a row for steps"
+      },
+      {
+        "id": "hairpin-rule",
+        "files": {
+          "light": "assets/elements/hairpin-rule-light.svg",
+          "dark": "assets/elements/hairpin-rule-dark.svg"
+        },
+        "use": "Divides the headline from the details",
+        "placement": "From the left margin, half to two thirds of the width",
+        "avoid": "More than one per piece."
+      },
+      {
+        "id": "altitude-scale",
+        "files": {
+          "light": "assets/elements/altitude-scale-light.svg",
+          "dark": "assets/elements/altitude-scale-dark.svg"
+        },
+        "use": "Edge detail for pieces without a scene, or where a height or a number matters",
+        "placement": "On the left edge, or mirrored on the right, full height; the marker sits at the number",
+        "avoid": "Together with a scene that is already busy."
+      }
+    ],
+    "rules": [
+      "One or two elements per piece, always small",
+      "Signal orange in an element counts toward the 10% accent share"
+    ]
+  },
+  "examples": {
+    "items": [
+      {
+        "id": "post-track-reroute",
+        "file": "assets/examples/post-track-reroute.png",
+        "source": "assets/examples/post-track-reroute.html",
+        "type": "social post, portrait",
+        "size": "1080x1350",
+        "idea": "One parcel, two houses: the dashed way led to a dark window, the solid orange one goes where somebody is in",
+        "take": "The scene explains the feature. Without the words you still see a parcel changing its way",
+        "elements": [
+          "horn"
+        ]
+      },
+      {
+        "id": "post-first-tries",
+        "file": "assets/examples/post-first-tries.png",
+        "source": "assets/examples/post-first-tries.html",
+        "type": "social post, square",
+        "size": "1080x1080",
+        "idea": "The chart is the mountain: failed deliveries go down, so the slope does too",
+        "take": "Draw the picture from the real numbers. Two numbers and one line are enough",
+        "elements": [
+          "horn"
+        ]
+      },
+      {
+        "id": "link-hiring",
+        "file": "assets/examples/link-hiring.png",
+        "source": "assets/examples/link-hiring.html",
+        "type": "link preview",
+        "size": "1200x630",
+        "idea": "The job is finding the way up, so the picture is the map, and the marked summit is the new colleague",
+        "take": "A quiet technique can carry a wide format. The joke is one short line, after the fact",
+        "elements": [
+          "horn"
+        ]
+      },
+      {
+        "id": "slide-winter-release",
+        "file": "assets/examples/slide-winter-release.png",
+        "source": "assets/examples/slide-winter-release.html",
+        "type": "title slide",
+        "size": "1920x1080",
+        "idea": "A better route is a road with fewer bends, seen from above",
+        "take": "One big shape cropped by the frame beats many small ones. Light theme, plenty of empty space",
+        "elements": [
+          "horn"
+        ]
+      },
+      {
+        "id": "post-road-closed",
+        "file": "assets/examples/post-road-closed.png",
+        "source": "assets/examples/post-road-closed.html",
+        "type": "service notice, square",
+        "size": "1080x1080",
+        "idea": "No scene: couriers need the time first, so type does the work",
+        "take": "Not every piece needs a picture. One huge fact and two small elements still look like Vertigoat",
+        "elements": [
+          "horn",
+          "hairpin-rule",
+          "altitude-scale"
+        ]
+      }
+    ],
+    "rules": [
+      "One signal orange idea per piece: the route, the slope or the summit",
+      "Headlines on posts and slides: Archivo at weight 800 and width 112%, as in post.css"
+    ]
+  }
 }

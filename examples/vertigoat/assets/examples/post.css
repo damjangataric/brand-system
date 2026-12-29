@@ -1,0 +1,12 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5/wdth.css");
+/* Shared by the examples. Sizes are for a 1080px wide post. */
+* { box-sizing: border-box; margin: 0; }
+body { position: relative; overflow: hidden; font-family: "Archivo Variable", Archivo, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+.dark { --bg: #14213D; --ink: #F7FAFC; --quiet: #CFE3EF; --hot: #FF6B1A; }
+.light { --bg: #F7FAFC; --ink: #14213D; --quiet: #2F6096; --hot: #B84300; }
+.scene, .scene svg { position: absolute; inset: 0; }
+.eyebrow { display: flex; align-items: center; gap: 18px; font-weight: 700; font-size: 30px; color: var(--quiet); }
+.eyebrow img { height: 40px; }
+h1 { font-weight: 800; font-stretch: 112%; line-height: .98; letter-spacing: -.02em; text-wrap: balance; }
+h1 b { font-weight: inherit; color: var(--hot); }
+p { line-height: 1.35; }
