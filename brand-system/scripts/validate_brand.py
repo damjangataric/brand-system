@@ -129,7 +129,7 @@ def validate(root):
         if len(ids) != len(set(ids)):
             errors.append(f"{section}.items has duplicate ids")
     for f in (manifest.get("imagery") or {}).get("examples", []):
-        refs.append(("imagery.examples", f))
+        refs.append(("imagery.examples", f if isinstance(f, str) else f.get("file", "")))
     for font in (manifest.get("typography") or {}).get("fonts", []):
         for f in font.get("files", []):
             refs.append((f"font {font['family']}", f))

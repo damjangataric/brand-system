@@ -397,8 +397,30 @@
         },
         "examples": {
           "type": "array",
+          "description": "Images that show how pictures should look. Finished posts, covers and slides belong in examples.items",
           "items": {
-            "$ref": "#/$defs/path"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/path"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "file": {
+                    "$ref": "#/$defs/path"
+                  },
+                  "take": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "What it teaches about the style"
+                  }
+                }
+              }
+            ]
           }
         },
         "avoid": {

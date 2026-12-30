@@ -193,6 +193,9 @@ ol li .ready b { color: var(--text); font-weight: 600; }
 .slot span { font-size: 12px; color: var(--muted); text-align: center; }
 .slot.have span { color: var(--text); }
 .slot em { font-style: normal; font-size: 10px; color: var(--accent); text-align: center; margin-top: -4px; }
+.assets.many { grid-template-columns: minmax(0, 1fr); }
+.assets.many .bgs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: calc(var(--u) * 2); }
+.assets.many .slot .img { height: 120px; padding: 24px; }
 .bgs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u); }
 .bgs .img { aspect-ratio: 16 / 9; border-radius: calc(var(--radius) / 1.5); background: center / cover no-repeat border-box; border: 1px solid rgba(127,127,127,.2); }
 .bgs .img.miss { border: 1.5px dashed var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; }
@@ -202,6 +205,10 @@ ol li .ready b { color: var(--text); font-weight: 600; }
 .shots figure { margin: 0; flex: var(--r, 1) 1 calc(var(--r, 1) * 180px); max-width: calc(var(--r, 1) * 260px); }
 .shots img { display: block; width: 100%; height: auto; border-radius: calc(var(--radius) / 1.5); border: 1px solid rgba(127,127,127,.2); }
 .shots figcaption { font-size: 13px; color: var(--muted); margin-top: var(--u); text-wrap: pretty; }
+.showcase h3 { font-size: 15px; font-weight: 700; margin: calc(var(--u) * 4) 0 calc(var(--u) * 1.5); }
+.showcase h3 + .els { margin-top: 0; }
+.showcase .shots.style figure { flex-basis: calc(var(--r, 1) * 130px); max-width: calc(var(--r, 1) * 190px); min-width: 170px; }
+.more { font-size: 12px; color: var(--muted); margin-top: calc(var(--u) * 1.5); }
 .shots b { display: block; color: var(--text); font-weight: 600; }
 .shots em, .els em { font: 600 12px var(--font-body); color: var(--accent); margin-left: 6px; }
 .els { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 3); }
@@ -373,19 +380,25 @@ function render() {
   const slots = SLOTS[cur].items.map(sl => `<div class="slot${sl.src ? " have" : ""}">
       ${sl.src ? `<div class="img" style="background:${esc(sl.bg)}"><img src="${PICS[sl.src]}" alt="${esc(sl.label)}"></div>` : `<div class="img miss">missing</div>`}
       <span>${esc(sl.label)}</span>${sl.proposed ? `<em>proposal</em>` : ""}</div>`).join("");
-  const bgs = ["light", "dark"].map(t => { const b = BGS.find(x => x.theme === t);
-      return b ? `<div><div class="img" style="background-image:url('${b.src}')"></div><span>${labelOf(t)} · ${esc(b.style)}</span></div>`
-               : `<div><div class="img miss">no ${t} background</div><span>${labelOf(t)}</span></div>`; }).join("");
-  const assets = `<div class="assets"><section class="card" aria-label="Logo on other backgrounds"><h2>For ${SLOTS[cur].for} and one-colour use</h2><div class="slots">${slots}</div></section>
-    <section class="card tint" aria-label="Backgrounds"><h2>Backgrounds</h2><div class="bgs">${bgs}</div></section></div>`;
+  const tiles = BGS.map(b => `<div><div class="img" style="background-image:url('${b.src}')"></div><span>${esc(b.label)}${b.own ? "" : ` · ${b.theme}`}</span></div>`);
+  const none = ["light", "dark"].filter(t => !BGS.some(b => b.theme === t)).map(t => `<div><div class="img miss">no ${t} background</div><span>${labelOf(t)}</span></div>`);
+  const bgs = tiles.concat(none).join("");
+  const assets = `<div class="assets${BGS.length > 2 ? " many" : ""}"><section class="card" aria-label="Logo on other backgrounds"><h2>For ${SLOTS[cur].for} and one-colour use</h2><div class="slots">${slots}</div></section>
+    <section class="card tint" aria-label="Backgrounds"><h2>Backgrounds</h2><div class="bgs">${bgs}</div>${s.moreBackgrounds ? `<p class="more">And ${s.moreBackgrounds} more in the brand pack</p>` : ""}</section></div>`;
 
   const shots = (SHOW.examples || []).map(e => `<figure><img src="${e.src}" alt="${esc(e.type)}" onload="this.parentNode.style.setProperty('--r', this.naturalWidth / this.naturalHeight)">
       <figcaption><b>${esc(e.type.charAt(0).toUpperCase() + e.type.slice(1))}${e.proposed ? `<em>proposal</em>` : ""}</b>${esc(e.idea)}</figcaption></figure>`).join("");
   const els = (SHOW.elements || []).map(e => `<div><div class="img" style="background:${esc(e.on[cur].bg)}"><img src="${PICS[e.on[cur].src]}" alt=""></div><p><b>${esc(e.label)}${e.proposed ? `<em>proposal</em>` : ""}</b>${esc(e.use)}</p></div>`).join("");
-  const showcase = `<section class="card showcase" aria-label="Examples and elements"><h2>Examples and elements</h2>
+  const images = (SHOW.imagery || []).filter(e => e.src).map(e => `<figure><img src="${e.src}" alt="${esc(e.label)}" onload="this.parentNode.style.setProperty('--r', this.naturalWidth / this.naturalHeight)">
+      <figcaption><b>${esc(e.label)}</b>${esc(e.take)}</figcaption></figure>`).join("");
+  const rest = k => SHOW.more && SHOW.more[k] ? `<p class="more">And ${SHOW.more[k]} more in the brand pack</p>` : "";
+  const what = images ? "Examples, imagery and elements" : "Examples and elements";
+  const showcase = `<section class="card showcase" aria-label="${what}"><h2>${what}</h2>
     ${shots ? `<div class="shots">${shots}</div>` : `<div class="miss">No finished examples yet. With three to six pieces you're proud of, Claude has something to look at on every account, not only the one that made them.<br>
       <button class="start ghost" data-prompt="${esc(`Add finished examples to ${s.brand.name}. I'll share posts, covers or slides I like; if I have none, propose a starter set.`)}">Add: copy prompt</button></div>`}
-    ${els ? `<div class="els">${els}</div>` : ""}</section>`;
+    ${rest("examples")}
+    ${images ? `<h3>Imagery: how pictures should look</h3><div class="shots style">${images}</div>${rest("imagery")}` : ""}
+    ${els ? `${images ? "<h3>Elements</h3>" : ""}<div class="els">${els}</div>${rest("elements")}` : ""}</section>`;
 
   const dr = s.draft && s.draft.categories && s.draft.categories.length ? s.draft : null;
   const banner = dr ? `<section class="banner" aria-label="Draft waiting"><div><b>${dr.categories.length} proposal${dr.categories.length === 1 ? "" : "s"} waiting for your yes</b><br>

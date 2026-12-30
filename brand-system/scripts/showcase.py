@@ -7,8 +7,9 @@ on any account, with no earlier work to go by.
   background <pack> <image> --theme dark --text top|left|none --clear 0.5 [--use TEXT] [--idea TEXT] [--id ID] [--source FILE]
              a finished background without text: a scene you drew, or the owner's own image. --clear is the share of the frame,
              from the top or the left, that is kept free for text. The contrast there is measured from the image itself.
+  imagery    <pack> <image> [--take "what it teaches about the style"]     a photo or illustration that shows how pictures should look
   element    <pack> <id> --use "beside the eyebrow text" [--placement TEXT] [--avoid TEXT] [--light FILE] [--dark FILE] [--any FILE]
-  remove     <pack> example|background|element <id>
+  remove     <pack> example|background|element|imagery <id, or the file for imagery>
   sheet      <pack> [-o overview.png]     one picture of everything, to look at first (packaging makes it too)
 
 Add --generated to example, background and element for anything the owner hasn't seen yet: it counts as a proposal until they
@@ -74,7 +75,8 @@ def save(pack_dir, section, entry):
     if errors:
         write_json(path, before)
         raise SystemExit("not saved:\n  " + "\n  ".join(errors))
-    print(f"saved {section[:-1]} '{entry['id']}'" + (" as a proposal" if entry.get("generated") else ""))
+    print(f"saved {section[:-1]} '{entry['id']}'" + (" as a proposal" if entry.get("generated") else "")
+          + (" under finished examples. Tell the owner where it went" if section == "examples" else ""))
 
 
 def stamp(a):
@@ -161,9 +163,39 @@ def cmd_element(a):
     save(a.pack, "elements", {**entry, **stamp(a)})
 
 
+def cmd_imagery(a):
+    image_size(a.image)
+    entry = {"file": keep(a.pack, a.image, "imagery", slug(os.path.splitext(os.path.basename(a.image))[0]))}
+    if a.take:
+        entry["take"] = a.take
+    path = os.path.join(a.pack, "brand.json")
+    before, m = read_json(path), read_json(path)
+    part = m.setdefault("imagery", {})
+    old = part.get("examples") or []
+    at = next((i for i, e in enumerate(old) if (e if isinstance(e, str) else e["file"]) == entry["file"]), len(old))
+    part["examples"] = old[:at] + [entry] + old[at + 1:]
+    m["brand"]["updated"] = dt.date.today().isoformat()
+    write_json(path, m)
+    errors, _ = validate(a.pack)
+    if errors:
+        write_json(path, before)
+        raise SystemExit("not saved:\n  " + "\n  ".join(errors))
+    print(f"saved '{entry['file']}' under Imagery, as an example of the picture style\n"
+          "Tell the owner where it went. A finished post, cover or slide belongs under finished examples instead (the example command)")
+
+
 def cmd_remove(a):
     path = os.path.join(a.pack, "brand.json")
     m = read_json(path)
+    if a.kind == "imagery":
+        old = (m.get("imagery") or {}).get("examples") or []
+        left = [e for e in old if (e if isinstance(e, str) else e["file"]) != a.id]
+        if len(left) == len(old):
+            raise SystemExit(f"no imagery example has the file {a.id}")
+        m["imagery"]["examples"] = left
+        write_json(path, m)
+        print(f"removed '{a.id}' from Imagery (the file stays in assets/ until you delete it)")
+        return
     items = (m.get(a.kind + "s") or {}).get("items", [])
     left = [x for x in items if x["id"] != a.id]
     if len(left) == len(items):
@@ -283,8 +315,10 @@ def main():
     p.add_argument("pack"); p.add_argument("id"); p.add_argument("--use", required=True); p.add_argument("--placement"); p.add_argument("--avoid")
     p.add_argument("--light"); p.add_argument("--dark"); p.add_argument("--any")
     p.add_argument("--generated", action="store_true"); p.set_defaults(fn=cmd_element)
+    p = sp.add_parser("imagery")
+    p.add_argument("pack"); p.add_argument("image"); p.add_argument("--take"); p.set_defaults(fn=cmd_imagery)
     p = sp.add_parser("remove")
-    p.add_argument("pack"); p.add_argument("kind", choices=["example", "background", "element"]); p.add_argument("id"); p.set_defaults(fn=cmd_remove)
+    p.add_argument("pack"); p.add_argument("kind", choices=["example", "background", "element", "imagery"]); p.add_argument("id"); p.set_defaults(fn=cmd_remove)
     p = sp.add_parser("sheet"); p.add_argument("pack"); p.add_argument("-o", "--out"); p.set_defaults(fn=cmd_sheet)
     a = ap.parse_args()
     if getattr(a, "clear", .5) <= 0 or getattr(a, "clear", .5) > 1:

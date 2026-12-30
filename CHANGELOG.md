@@ -4,6 +4,20 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
+## [0.5.1] - 2026-12-31
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and upload it under Plugins > Add > Upload plugin (or Customize > Skills, if your sidebar still says Customize). If Claude only takes a ZIP, rename the ending to `.zip`.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
+
+**Fixed**
+- **Images you add now show on the dashboard.** Photos and illustrations saved as imagery counted towards your coverage, but the dashboard never pictured them. They now have their own row, each with a line on what it teaches about the style.
+- **Nothing is left out without a word.** The dashboard stopped after eight examples and eight elements, and showed one background per theme. It now shows up to twelve of each, and says how many more there are.
+- **Backgrounds have clear names.** Each one is named after its scene, or after your own colour if it is filled with one, instead of only "Light" or "Dark".
+- **Added images go to the right place.** Claude now tells finished pieces, such as a post or a slide, from pictures that only show the style, and says where it saved each one.
+
+**To get this for a brand you already have:** update the skill, open your source pack, and say "Refresh the dashboard". If a finished post was saved as imagery, say "Move it to the finished examples".
+
 ## [0.5.0] - 2026-12-30
 
 **Install**

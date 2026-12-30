@@ -2,9 +2,11 @@
 import json
 import os
 import re
+import shutil
 import unittest
 
 from helpers import copy_example, has, run
+import browser  # noqa: E402
 from brandlib import load_pack, read_json, write_json  # noqa: E402
 
 
@@ -15,6 +17,70 @@ def package(test, pack):
     dest = os.path.join(out, "vertigoat-brand")
     with open(os.path.join(dest, "SKILL.md"), encoding="utf-8") as fh:
         return dest, fh.read(), r.stdout
+
+
+def dashboard(test, pack):
+    out = os.path.join(os.path.dirname(pack), "dashboard.html")
+    r = run("render_dashboard.py", pack, "-o", out)
+    test.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+    with open(out, encoding="utf-8") as fh:
+        html = fh.read()
+    return out, {n: json.loads(re.search(rf"^const {n} = (.*);$", html, re.M).group(1)) for n in ("SHOW", "BGS", "STATE")}
+
+
+class Dashboard(unittest.TestCase):
+    """Everything the owner adds is pictured, or the page says how many more there are."""
+
+    @unittest.skipUnless(has("PIL"), "needs Pillow")
+    def test_imagery_is_pictured_with_what_it_teaches(self):
+        pack = copy_example(self)
+        photo = os.path.join(os.path.dirname(pack), "Road at dusk.png")
+        shutil.copyfile(os.path.join(pack, "assets", "backgrounds", "hairpins-light-1080x1350.png"), photo)
+        for take in ("First words", "The road leads the eye up"):   # adding it again replaces it
+            r = run("showcase.py", "imagery", pack, photo, "--take", take)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("Tell the owner where it went", r.stdout)
+        plain = "assets/backgrounds/ridges-dark-1080x1350.png"      # a path alone, as packs had it before
+        self.assertEqual(run("brand_edit.py", "add", pack, "imagery.examples", plain).returncode, 0)
+        out, page = dashboard(self, pack)
+        self.assertEqual([(e["label"], e["take"]) for e in page["SHOW"]["imagery"]], [("Road at dusk", "The road leads the eye up"), ("Ridges dark", "")])
+        if browser.find():
+            with browser.Page(out, 1200, 900) as p:
+                self.assertEqual(p.evaluate("document.querySelector('.showcase h2').textContent"), "Examples, imagery and elements")
+                self.assertEqual(p.evaluate("[...document.querySelectorAll('.shots.style img')].filter(i => i.naturalWidth).length"), 2)
+        _, text, _ = package(self, pack)
+        self.assertIn("- Example: `assets/imagery/road-at-dusk.png`. The road leads the eye up", text)
+        self.assertEqual(run("showcase.py", "remove", pack, "imagery", plain).returncode, 0)
+        self.assertEqual(len(read_json(os.path.join(pack, "brand.json"))["imagery"]["examples"]), 1)
+
+    def test_more_than_fits_is_said(self):
+        pack = copy_example(self)
+        path = os.path.join(pack, "brand.json")
+        m = read_json(path)
+        items = m["examples"]["items"]
+        m["examples"]["items"] = [{**items[0], "id": f"piece-{i}"} for i in range(14)]
+        write_json(path, m)
+        out, page = dashboard(self, pack)
+        self.assertEqual((len(page["SHOW"]["examples"]), page["SHOW"]["more"]), (12, {"examples": 2, "imagery": 0, "elements": 0}))
+        if browser.find():
+            with browser.Page(out, 1200, 900) as p:
+                self.assertEqual(p.evaluate("document.querySelector('.more').textContent"), "And 2 more in the brand pack")
+
+    def test_backgrounds_are_shown_once_each_with_a_name_the_owner_knows(self):
+        pack = copy_example(self)
+        path = os.path.join(pack, "brand.json")
+        m = read_json(path)
+        sample = m["backgrounds"]["items"][0]
+        m["backgrounds"]["items"] += [
+            {**sample, "id": "solid-letterhead-light", "style": "solid", "colors": {"base": "#FF6B1A", "ink": "#FF6B1A", "opacity": 0}},
+            {**sample, "id": "solid-slide-content-light", "style": "solid", "colors": {"base": "#F7FAFC", "ink": "#F7FAFC", "opacity": 0}}]
+        write_json(path, m)
+        names = [(b["label"], b["theme"], b["own"]) for b in dashboard(self, pack)[1]["BGS"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual({b[1] for b in names[:2]}, {"light", "dark"}, "both themes come first")
+        orange = next(p.split(".")[-1] for p, t in load_pack(pack).base.items() if p.startswith("color.brand.") and t["$value"].get("hex", "").upper() == "#FF6B1A")
+        for want in (("Ridges", "dark", False), ("Hairpins", "light", False), ("Symbol", "dark", False), (orange.capitalize(), "light", True), ("Plain", "light", False)):
+            self.assertIn(want, names)
 
 
 class Pack(unittest.TestCase):

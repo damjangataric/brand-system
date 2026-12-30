@@ -15,6 +15,8 @@ Rules keep a design correct. Examples make it good. The same brand pack gives a 
 
 Say it once: the examples travel with the pack, so everyone who gets the pack sees them. Leave out anything confidential, such as a client's name or numbers that aren't public.
 
+A photo, illustration or diagram on its own is imagery, not a finished example: see the table in `imagery.md`. When someone shares several images, sort them one by one, then say where each went.
+
 ## Read each one before you save it
 Look at the image and write two lines. They matter as much as the picture, because they stop the next piece from being a copy:
 - **idea**: how the picture says what the piece is about. "The mountain is drawn in the brand's mesh, and the ski run is the timeline." Not "mountains and an orange line".

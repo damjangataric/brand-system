@@ -15,7 +15,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_default,  # noqa: E402
+from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, imagery_examples, load_default,  # noqa: E402
                       load_pack, logo_roles, logo_variants, made_for, primary_logo, resolve, to_hex, variant_on)
 from score_coverage import score  # noqa: E402
 
@@ -196,6 +196,38 @@ def thumb_uri(path, height=560, lossless_max=150_000):
     return min(small, original, key=len)
 
 
+MOST_PICTURES = 12   # the page is one file that has to open quickly; it says when there are more
+
+
+def words(name):
+    return re.sub(r"[-_\s]+", " ", name).strip().capitalize()
+
+
+def wide(b):
+    w, h = (int(n) for n in (b.get("size") or "1x1").split("x"))
+    return w / h
+
+
+def background_name(pack, b):
+    """(name, whether it is a colour of the brand). The name the owner would use: the scene's own, or the colour's when it is filled with one."""
+    colours = {to_hex(resolve(pack.base, p)): p.split(".")[-1] for p in reversed(list(pack.base)) if p.startswith("color.brand.")}
+    base = (b.get("colors") or {}).get("base", "").upper()
+    style = b.get("style") or "custom"
+    try:
+        page = pack.color("color.role.background", b["theme"])
+    except (BrandError, KeyError):
+        page = None
+    name = re.sub(r"-?\d+x\d+", "", b["id"])
+    for use in ("slide-title", "slide-section", "slide-content", "doc-cover", "web-hero", "social-post", "social-cover", "email-header", "letterhead"):
+        name = name.replace(use, "")
+    name = "-".join(w for w in name.split("-") if w and w not in pack.themes)
+    if name in ("", style, "image", "custom") and base in colours and base != page and style not in ("scene", "image"):
+        return words(colours[base]), True
+    if style == "solid" and name in ("", "solid"):
+        return "Plain", False
+    return words(name or style), False
+
+
 def favicon_has_plate(pack, favicon):
     """True when the favicon brings its own background, as the ones from logo_tools.py do, so it works on any tab."""
     try:
@@ -280,24 +312,32 @@ def render(pack_dir, out=None, changed=None):
         slots[t] = {"for": o, "items": [slot(f"On {o}", full, o), slot(f"Small, on {o}", small if small is not full else None, o),
                                         slot("Single colour", mono, made_for(mono) if mono and made_for(mono) != "any" else "light")]}
 
+    # Each background once, whatever sizes it comes in, the scenes and the brand's own image first
+    designs = {}
+    for x in pack.m("backgrounds.items", []) or []:
+        designs.setdefault((x["theme"], background_name(pack, x)), []).append(x)
+    order = sorted(designs, key=lambda k: designs[k][0].get("style") not in ("scene", "image"))
+    first = [next(k for k in order if k[0] == t) for t in themes if any(k[0] == t for k in order)]   # every theme has one in view
+    order = first + [k for k in order if k not in first]
     bgs = []
-    for theme in ("light", "dark"):
-        own = [x for x in pack.m("backgrounds.items", []) or [] if x.get("theme") == theme]
-        # The most telling one: a scene or the brand's own image before a quiet pattern, in the wide size if there is one
-        own.sort(key=lambda x: (x.get("style") not in ("scene", "image"), x.get("size") != "1920x1080"))
-        b = own[0] if own else None
-        if b:
-            bgs.append({"theme": theme, "style": b.get("style", ""), "src": thumb_uri(pack.path(b["file"]))})
+    for theme, name in order[:MOST_PICTURES]:
+        b = max(designs[theme, name], key=lambda x: (x.get("size") == "1920x1080", wide(x)))
+        bgs.append({"theme": theme, "label": name[0], "own": name[1], "src": thumb_uri(pack.path(b["file"]))})
+    state["moreBackgrounds"] = max(0, len(order) - MOST_PICTURES)
 
-    # Finished examples and brand elements: what a new account gets to look at
+    # Finished examples, example images and brand elements: what a new account gets to look at
     show = {"examples": [{"src": thumb_uri(pack.path(e["file"])), "type": e["type"], "idea": e["idea"], "proposed": bool(e.get("generated"))}
-                         for e in (pack.m("examples.items", []) or [])[:8]], "elements": []}
-    for e in (pack.m("elements.items", []) or [])[:8]:
+                         for e in (pack.m("examples.items", []) or [])[:MOST_PICTURES]], "elements": [],
+            "imagery": [{"src": thumb_uri(pack.path(e["file"])), "label": words(re.sub(r"-?\d+x\d+$", "", os.path.splitext(os.path.basename(e["file"]))[0])), "take": e.get("take", "")}
+                        for e in imagery_examples(pack)[:MOST_PICTURES]]}
+    show["more"] = {k: max(0, len(have) - MOST_PICTURES) for k, have in
+                    (("examples", pack.m("examples.items", []) or []), ("imagery", imagery_examples(pack)), ("elements", pack.m("elements.items", []) or []))}
+    for e in (pack.m("elements.items", []) or [])[:MOST_PICTURES]:
         on = {}
         for t, kind in kinds.items():
             made = next((k for k in (kind, "any", other[kind]) if k in e["files"]), next(iter(e["files"])))
             on[t] = {"src": pic(e["files"][made]), "bg": tile[made if made in tile else kind]["--bg"]}
-        show["elements"].append({"on": on, "label": e["id"].replace("-", " ").capitalize(), "use": e["use"], "proposed": bool(e.get("generated"))})
+        show["elements"].append({"on": on, "label": words(e["id"]), "use": e["use"], "proposed": bool(e.get("generated"))})
 
     state["swatches"] = [to_hex(resolve(pack.base, p)) for p in pack.base if p.startswith("color.brand.")]
     if state["theme"]["typography"] == "brand":

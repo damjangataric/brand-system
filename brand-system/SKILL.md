@@ -4,7 +4,7 @@ description: Build, upgrade and check a brand's design system (logo and its vari
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.5.0"
+  version: "0.5.1"
   repository: https://github.com/damjangataric/brand-system
 ---
 
@@ -168,7 +168,7 @@ The skill's name and folder stay `<slug>-brand` with no version. With a version 
 | `logo_tools.py recolor / lockup / favicon <pack> …` | Single-colour and negative versions, vertical/horizontal lockups from symbol + wordmark, favicon set |
 | `backgrounds.py <pack> --style …` | Solid, gradient or quiet pattern backgrounds in every theme and standard sizes, kept readable |
 | `adapt_background.py <pack> <image> --uses …` | Adapt the brand's own cover or key visual to each use: image on one side, text on a solid area |
-| `showcase.py example / background / element / sheet <pack> …` | Finished examples, drawn scenes and small brand elements, plus one overview picture of them all |
+| `showcase.py example / background / element / imagery / sheet <pack> …` | Finished examples, drawn scenes, small brand elements and images that show the picture style, plus one overview picture of them all |
 | `check_file.py <file> --brand <pack> [--fix all]` | Check a finished PowerPoint, Word, HTML, PDF or image file against the brand, and save a corrected copy. Also in every brand pack |
 | `templates.py add / list / fill / verify / remove` | Templates with parts that stay, text that stays word for word, and parts to fill in. Also in every brand pack |
 | `draft.py start / status / accept / discard <pack>` | Keep proposals separate until the owner says yes |

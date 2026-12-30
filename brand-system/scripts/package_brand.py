@@ -19,7 +19,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_pack,  # noqa: E402
+from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, imagery_examples, load_pack,  # noqa: E402
                       logo_roles, logo_variants, read_json, resolve, to_hex, write_json)
 import logo_marks  # noqa: E402
 from score_coverage import score  # noqa: E402
@@ -392,8 +392,8 @@ def summary(pack, state, overview=None):
     lines += ["## Imagery", ""]
     if m("imagery.style"):
         lines.append(f"- Style: {m('imagery.style')}")
-        for e in m("imagery.examples", []) or []:
-            lines.append(f"- Example: `{e}`")
+        for e in imagery_examples(pack):
+            lines.append(f"- Example: `{e['file']}`" + (f". {e['take']}" if e.get("take") else ""))
         for a in m("imagery.avoid", []) or []:
             lines.append(f"- Avoid: {a}")
         lines.append("")

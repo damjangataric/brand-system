@@ -191,6 +191,11 @@ def logo_variants(pack):
     return list((pack.m("logo") or {}).get("variants") or [])
 
 
+def imagery_examples(pack):
+    """The example images as [{file, take?}]. A pack can also list plain paths, as every pack did before 0.5.1."""
+    return [{"file": e} if isinstance(e, str) else e for e in (pack.m("imagery.examples", []) or [])]
+
+
 def primary_logo(pack):
     vs = logo_variants(pack)
     return next((v for v in vs if v.get("primary")), vs[0] if vs else None)
