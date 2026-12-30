@@ -1,10 +1,10 @@
 ---
 name: brand-system
-description: Build, upgrade and check a brand's design system (logo and its variations, favicon, colours in light and dark mode, typography, iconography, tone of voice, layout, imagery, brand backgrounds, small brand elements, finished examples) so everything made with Claude comes out on-brand. Shows a coverage dashboard with what is defined, what is next and the tier reached (Basic, Advanced or Professional), and packages the result as a shareable brand skill for individuals or whole teams. Handles several brands (company, side business, clients), each in its own pack. Use this whenever someone wants to set up or improve brand guidelines, a design system, brand kit, style guide, visual identity or brand tokens for AI work, uploads brand guidelines, logos, templates or examples to capture their brand, asks how complete their brand is, or wants to check their design system, or wants to add another brand, even if they never say design system.
+description: Build, upgrade and check a brand's design system (logo and its variations, favicon, colours in light and dark mode, typography, iconography, tone of voice, layout, imagery, brand backgrounds, small brand elements, finished examples) so everything made with Claude comes out on-brand. Shows a coverage dashboard (what is defined, what is next, the tier reached), and packages the result as a shareable brand skill for individuals or whole teams. Handles several brands (company, side business, clients), each in its own pack. Use this whenever someone wants to set up or improve brand guidelines, a design system, brand kit, style guide, visual identity or brand tokens for AI work, uploads brand guidelines, logos or examples, asks how complete their brand is, wants to check their design system or a finished deck, document or page ("is this on brand?"), make a brand template, or add another brand.
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.4.0"
+  version: "0.5.0"
   repository: https://github.com/damjangataric/brand-system
 ---
 
@@ -12,7 +12,7 @@ metadata:
 
 Helps a brand owner capture their visual and verbal identity once, in phases, so that every output made with Claude (docs, decks, pages, charts, images, video) uses the right logo, colours, fonts and voice.
 
-**What it does:** builds and maintains the design system, shows progress on a dashboard, checks the system for gaps, and packages it as a `<brand>-brand` skill.
+**What it does:** builds and maintains the design system, shows progress on a dashboard, checks the system for gaps, checks finished files against it, keeps templates for pieces that should always look the same, and packages it as a `<brand>-brand` skill.
 **One brand or several:** every brand gets its own source pack and its own `<brand>-brand` skill. They can all be installed on one account at the same time.
 **What it doesn't do:** make the brand's artifacts. Once the brand skill is installed, Claude makes those as usual, and the brand skill tells it how to apply the system.
 
@@ -30,7 +30,7 @@ source pack (working folder)          brand-system scripts              shareabl
 - **tokens.json**: design tokens in the W3C DTCG 2025.10 format (colours, fonts, type scale, spacing, radius); dark-theme overrides go in **tokens.dark.json**. DTCG files open in Figma Tokens Studio, Style Dictionary and other tools.
 - Edit with `scripts/brand_edit.py` rather than by hand. It writes valid tokens and re-validates after every change.
 
-All scripts are in `scripts/` and need Python 3.8+. `jsonschema` is optional (schema checks), `Pillow` and `pypdf` are only needed for ingesting images and PDFs.
+All scripts are in `scripts/` and need Python 3.8+. `jsonschema` is optional (schema checks), `Pillow` and `pypdf` for images and PDFs, `python-pptx` for filling in PowerPoint templates. A Chromium or Chrome on the machine is used, when there is one, to check web pages and draw pictures.
 
 ## The coverage model
 
@@ -55,6 +55,8 @@ Work out the mode from the request and from whether a source pack already exists
 | **Upgrade** | A pack for this brand exists; user wants more coverage | `refresh.py`, show the dashboard, work through `next` |
 | **Status** | "How complete is my brand?" | `refresh.py`, show the dashboard, summarise in one or two lines |
 | **Check me** | "Check my design system" | `check_system.py`, then `refresh.py` (the dashboard lists every finding with its fix); explain each issue in plain words |
+| **Check a file** | "Is this deck on brand?", or a finished file to look at | `references/file-check.md`: `check_file.py`, answer in three groups, offer a corrected copy |
+| **Make a template** | "Make this a template", or the same kind of piece again and again | `references/templates.md`: agree on what stays and what changes, then `templates.py add` |
 | **Package** | Goal reached, or user asks to share or install | Ask "just you, or a team?", then `package_brand.py --audience …`, then `references/sharing.md` |
 | **Finish a draft** | A pack has `pendingDraft` (dashboard banner), or the user answers your proposals | `draft.py status`, walk through the waiting categories, then `draft.py accept` / `discard` |
 
@@ -138,7 +140,7 @@ Keep the nudge useful, not nagging: lead with what accepting unlocks, offer the 
 ```bash
 python scripts/check_system.py <pack>
 ```
-It checks the system, not finished artifacts: contrast of every colour role in every theme (WCAG AA), fallbacks and licences for fonts, logo files (missing, raster, live text), icon rules, voice word lists, and the spacing grid. Errors block the Enforced depth. Warnings are advice; contrast warnings are carried into the brand pack as usage limits. Each finding has an id. When the owner keeps a warning on purpose (often because the brand book says so), record it with `brand_edit.py accept <pack> <id> --reason "…"`; it then shows as kept, with the reason, instead of coming back. Errors can only be fixed. **The script is a floor, not a ceiling.** After running it, look at the pack yourself for what scripts can't judge: whether the logo still reads at its minimum size, which brand colours people will be tempted to use as text, gaps a user of this brand would hit first, and rules that contradict each other. Add what you find to the reply. Explain issues in plain words, for example "Your accent orange is too light to use for text on the dark background. It's fine for icons and buttons with large text."
+It checks the system; finished files have their own check (`references/file-check.md`). It covers contrast of every colour role in every theme (WCAG AA), fallbacks and licences for fonts, logo files (missing, raster, live text), icon rules, voice word lists, and the spacing grid. Errors block the Enforced depth. Warnings are advice; contrast warnings are carried into the brand pack as usage limits. Each finding has an id. When the owner keeps a warning on purpose (often because the brand book says so), record it with `brand_edit.py accept <pack> <id> --reason "…"`; it then shows as kept, with the reason, instead of coming back. Errors can only be fixed. **The script is a floor, not a ceiling.** After running it, look at the pack yourself for what scripts can't judge: whether the logo still reads at its minimum size, which brand colours people will be tempted to use as text, gaps a user of this brand would hit first, and rules that contradict each other. Add what you find to the reply. Explain issues in plain words, for example "Your accent orange is too light to use for text on the dark background. It's fine for icons and buttons with large text."
 
 ## Keeping the pack
 
@@ -156,7 +158,7 @@ The skill's name and folder stay `<slug>-brand` with no version. With a version 
 | Script | Use |
 |---|---|
 | `init_brand.py <pack> --name … --goal … [--slug …]` | Start an empty pack. Refuses a folder or short name that another brand already uses |
-| `brand_edit.py <command> <pack> …` | All edits: `color`, `derive`, `font`, `scale`, `spacing`, `radius`, `logo`, `set`, `add`, `log`, `confirm`, `accept` / `unaccept` (keep a warning on purpose) (run with `-h` for details) |
+| `brand_edit.py <command> <pack> …` | All edits: `color`, `derive`, `font`, `scale`, `spacing`, `radius`, `logo`, `set`, `add`, `log`, `confirm`, `accept` / `unaccept` (keep a warning on purpose), `allow` / `disallow` (exceptions for the file check) (run with `-h` for details) |
 | `ingest.py <files…> -o candidates.json` | Extract candidate colours, fonts, logos and voice lines from uploads |
 | `validate_brand.py <pack>` | Schema, file and alias validation |
 | `check_system.py <pack>` | Check me |
@@ -167,6 +169,8 @@ The skill's name and folder stay `<slug>-brand` with no version. With a version 
 | `backgrounds.py <pack> --style …` | Solid, gradient or quiet pattern backgrounds in every theme and standard sizes, kept readable |
 | `adapt_background.py <pack> <image> --uses …` | Adapt the brand's own cover or key visual to each use: image on one side, text on a solid area |
 | `showcase.py example / background / element / sheet <pack> …` | Finished examples, drawn scenes and small brand elements, plus one overview picture of them all |
+| `check_file.py <file> --brand <pack> [--fix all]` | Check a finished PowerPoint, Word, HTML, PDF or image file against the brand, and save a corrected copy. Also in every brand pack |
+| `templates.py add / list / fill / verify / remove` | Templates with parts that stay, text that stays word for word, and parts to fill in. Also in every brand pack |
 | `draft.py start / status / accept / discard <pack>` | Keep proposals separate until the owner says yes |
 | `package_brand.py <pack> -o dist/ [--audience solo\|team] [--owner "Name"]` | Build the `<slug>-brand` skill folder and `<slug>-brand-v<version>.skill`; for a team, with `TEAM.md`. Raises the patch number if the brand changed since the last package |
 | `save_copy.py <pack> -o dist/ [--dashboard]` | Dated, versioned copy of the source pack (or the dashboard) for the user to download |

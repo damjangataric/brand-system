@@ -209,6 +209,23 @@ def find_variant(pack, layout=None, colour=None, background=None):
     return None
 
 
+def made_for(v):
+    """The background a logo file is made for: light, dark or any."""
+    return v.get("background") or ("dark" if v.get("colour") == "negative" else "light")
+
+
+def variant_on(pack, layout, kind, prefer=None):
+    """The logo in this layout that belongs on a light or a dark background, or None when the brand has none.
+
+    `prefer` wins when it fits. A single-colour logo only counts when it is made for exactly that background,
+    because one marked "any" can still be dark ink.
+    """
+    fits = [v for v in logo_variants(pack) if v.get("layout") == layout and made_for(v) in (kind, "any")
+            and (v.get("colour") != "mono" or made_for(v) == kind)]
+    order = ("negative", "full", "mono") if kind == "dark" else ("full", "negative", "mono")
+    return min(fits, key=lambda v: (made_for(v) != kind, v is not prefer, order.index(v.get("colour", "full"))), default=None)
+
+
 # The four versions every brand needs, and where each one goes. Primary and secondary depend on the layout.
 LOGO_USES = {"horizontal": "Wide spaces: website header, title slides, letterheads",
              "vertical": "Narrow or tall spaces: covers, posters, stories",
@@ -240,7 +257,7 @@ def logo_roles(pack):
 # ---------------------------------------------------------------- rendering
 
 def render_svg(svg_text, out_png, width, height=None):
-    """Render SVG text to PNG. Tries cairosvg, then rsvg-convert. Returns the renderer name, or None if neither exists."""
+    """Render SVG text to PNG. Tries cairosvg, rsvg-convert, then a Chromium that is already installed. Returns the renderer name, or None if neither exists."""
     try:
         import cairosvg
         cairosvg.svg2png(bytestring=svg_text.encode("utf-8"), write_to=out_png,
@@ -260,7 +277,8 @@ def render_svg(svg_text, out_png, width, height=None):
         ok = subprocess.run(args, capture_output=True).returncode == 0
         os.unlink(tmp)
         return "rsvg-convert" if ok else None
-    return None
+    import browser
+    return browser.draw_svg(svg_text, out_png, width, height)
 
 
 def blend(base, ink, opacity):
@@ -282,4 +300,5 @@ CATEGORY_PARTS = {
     "backgrounds": {"manifest": ["backgrounds"], "tokens": [], "assets": ["assets/backgrounds", "assets/scenes"]},
     "elements":    {"manifest": ["elements"], "tokens": [], "assets": ["assets/elements"]},
     "examples":    {"manifest": ["examples"], "tokens": [], "assets": ["assets/examples"]},
+    "templates":   {"manifest": ["templates"], "tokens": [], "assets": ["assets/templates"]},
 }

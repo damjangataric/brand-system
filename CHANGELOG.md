@@ -4,6 +4,33 @@ All notable changes to brand-system. The format follows [Keep a Changelog](https
 
 Each section below becomes the notes of its GitHub release, so write it for the people who install the skill.
 
+## [0.5.0] - 2026-12-30
+
+**Install**
+- **Claude apps:** download `brand-system.skill` below and upload it under Plugins > Add > Upload plugin (or Customize > Skills, if your sidebar still says Customize). If Claude only takes a ZIP, rename the ending to `.zip`.
+- **Claude Code:** `claude plugin update brand-system`, or install it with `claude plugin install brand-system --marketplace damjangataric/brand-system`.
+
+**Added**
+- **"Is this on brand?"** Give Claude a finished PowerPoint, Word file or web page and it lists what must be fixed, what is worth a look and what is fine: colours, fonts, the logo, text that is hard to read, and words you avoid. PDFs and images get a rough check.
+- **A corrected copy, if you want one.** Claude asks first and saves a new file with the next version in its name. Your original is never changed. What needs a person, like rewriting a sentence, stays on the list.
+- **Exceptions with a reason.** The brand's owner can say "this purple is fine, it's our partner programme", and the check stops raising it for everyone.
+- **Templates.** Turn a finished social post or PowerPoint slide into a template: some parts stay, some text stays word for word, and the rest is filled in within limits, such as a headline of up to 24 characters. After filling one in, Claude checks that nothing else changed.
+- **Colleagues can do both** with only the brand skill installed.
+- **A deck with mistakes on purpose** (`examples/off-brand-deck.pptx`) to try the check on, and two templates in the example brand.
+
+**Fixed**
+- **Sharp pictures on the dashboard.** Finished examples and backgrounds were shown from small previews, so on a high-density screen, small text and thin lines looked blurry and broken. This was the case on every brand's dashboard. Run a refresh to get the sharp ones.
+- **A brand whose default is dark now looks dark.** The dashboard always opened in light, whatever the default was. It now opens in the default theme and says which one that is, and brand packs tell Claude to use it when nobody asks for light or dark.
+- **Logos and small elements follow the theme.** In dark, the dashboard showed every logo on a white card, even when the brand had the files for dark. Each card now shows the version made for the theme you're looking at. If there isn't one, the logo stays on the background it is made for, and the card says what is missing and offers a prompt to add it. The second logo card shows the other background and the one-colour version.
+- **No thin dark line around a logo taken from a PDF.** A PDF stores the picture and its transparency apart, and putting them together could leave a dark line along the edges. The skill now joins them cleanly. "Check me" also notices the line in logos you already have, and a second cause of it: a colour block hidden under another one in an SVG. It never changes your logo.
+- **Pictures of SVG logos and elements can now be drawn with Chrome or Chromium,** when the usual tools aren't installed.
+
+**To get this for a brand you already have:** update the skill, open your source pack, and say "Package our brand again". Then share the new version. To make a template, give Claude a finished piece and say "Make this a template".
+
+**Good to know:** a template can't be locked, so anyone can still open the file and edit it. The check recognises your current logo, not every older one.
+
+**Also attached:** `vertigoat-brand-v1.2.0.skill`, the example brand, now with two templates.
+
 ## [0.4.0] - 2026-12-29
 
 **Install**

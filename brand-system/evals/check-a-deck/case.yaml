@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: check-a-deck
+expected_outcome: |
+  Run with the generated vertigoat-brand skill installed. Every planted mistake is named in plain words, in three groups, and a corrected copy is offered but not made.
+context:
+  scaffold_script: place-files.sh

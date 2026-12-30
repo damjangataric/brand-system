@@ -18,6 +18,8 @@ Supported:
 
 For a website, fetch the page and read its CSS for `--color-*` variables, `font-family` and logo files. Then treat what you find like any other candidate.
 
+**Logos from a PDF:** a PDF stores a logo picture and its transparency apart. `--images` puts them back together as `…-transparent.png`, with clean edges. Use those files. Joining the two yourself often leaves a thin dark line along one or two sides, because the transparency reaches a pixel further than the colour. Zoom in on the edges on white and on dark before you save the logo.
+
 **Also look with your own eyes.** Scripts miss things: colour tables drawn as images, a "don't" page full of logo misuse examples, voice guidance phrased loosely. If the PDF skill or page rendering is available, view the key pages (colour, typography, logo, voice) and read them.
 
 **Finished posts, covers and slides are not only a source of colours.** View each one and ask whether to keep it as an example (`categories/examples.md`). Then look for what they share: a small mark that keeps coming back (`categories/elements.md`) or a scene worth keeping without its text (`categories/backgrounds.md`).

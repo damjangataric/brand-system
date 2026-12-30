@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Road notice</title>
+<style>
+@font-face { font-family: "Archivo Variable"; src: url("../fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: "Archivo Variable"; src: url("../fonts/archivo-latin-ext.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+2C60-2C7F; }
+* { box-sizing: border-box; margin: 0; }
+body { position: relative; overflow: hidden; width: 1080px; height: 1080px; font-family: "Archivo Variable", Archivo, system-ui, sans-serif; color: #F7FAFC; background: #14213D; }
+.eyebrow { position: absolute; left: 72px; top: 72px; display: flex; align-items: center; gap: 18px; font-weight: 700; font-size: 30px; color: #CFE3EF; }
+.eyebrow img { height: 40px; }
+h1 { position: absolute; left: 68px; top: 210px; width: 780px; height: 380px; display: flex; flex-direction: column; justify-content: flex-end; font-weight: 800; font-stretch: 112%; font-size: 116px; line-height: 1.02; letter-spacing: -.02em; }
+h1 b { font-weight: inherit; color: #FF6B1A; }
+.rule { position: absolute; left: 72px; top: 660px; width: 640px; }
+.detail { text-wrap: balance; position: absolute; left: 72px; top: 768px; width: 860px; font-size: 36px; line-height: 1.35; }
+.scale { position: absolute; right: 0; top: -84px; height: 1240px; transform: scaleX(-1); }
+.height { position: absolute; right: 108px; top: 236px; font-size: 32px; font-weight: 700; }
+.logo { position: absolute; left: 72px; bottom: 66px; width: 230px; }
+.fixed { position: absolute; left: 372px; bottom: 74px; width: 530px; font-size: 26px; line-height: 1.35; color: #CFE3EF; }
+</style>
+<body>
+<div class="eyebrow"><img src="../elements/horn.svg" alt=""><span data-exact="audience">For couriers</span></div>
+<h1><span data-slot="headline" data-lines="2">Road closed until</span><b data-slot="time" data-lines="1">14:00.</b></h1>
+<img class="rule" src="../elements/hairpin-rule-dark.svg" alt="">
+<p class="detail" data-slot="detail" data-lines="2">Above Obergoat. Three stops moved to the afternoon.</p>
+<img class="scale" src="../elements/altitude-scale-dark.svg" alt=""><div class="height" data-slot="height" data-lines="1">2,140 m</div>
+<img class="logo" src="../logo/horizontal-negative.svg" alt="Vertigoat">
+<p class="fixed" data-exact="check-the-app">Check the app before you drive.<br>It knows sooner than this post.</p>
+</body></html>

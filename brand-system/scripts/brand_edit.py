@@ -17,9 +17,11 @@ Commands:
   set     <pack> <dotted.path> <json-or-text>         set a manifest field, e.g. logo.clearSpace "Height of the x"
   add     <pack> <dotted.path> <json-or-text>         append to a manifest list, e.g. voice.traits "warm"
   log     <pack> <text> [--bump patch|minor|major]    add a history entry and bump the version
-  confirm <pack> [--logo ID ...] [--backgrounds] [--elements] [--examples] [--all]
-                                                      the owner said yes to generated logo variants, backgrounds, elements or examples:
+  confirm <pack> [--logo ID ...] [--backgrounds] [--elements] [--examples] [--templates] [--all]
+                                                      the owner said yes to generated logo variants, backgrounds, elements, examples or templates:
                                                       they stop being shown as proposals (provenance kept in `note`)
+  allow   <pack> colour|font|word <value> --reason TEXT
+                                                      the file check stops reporting this one, with the owner's reason (disallow takes it back)
 
 Examples:
   python brand_edit.py color my-brand primary "#0B6E4F"
@@ -31,6 +33,7 @@ import colorsys
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -352,14 +355,14 @@ def cmd_log(a):
     save(a.pack, m, t, tp)
 
 
-def confirm_generated(m, logo_ids=None, backgrounds=False, everything=False, elements=False, examples=False):
+def confirm_generated(m, logo_ids=None, backgrounds=False, everything=False, elements=False, examples=False, templates=False):
     """Turn generated proposals into confirmed entries. Returns the ids confirmed."""
     done = []
     for v in (m.get("logo") or {}).get("variants", []):
         if v.get("generated") and (everything or (logo_ids and v["id"] in logo_ids)):
             v["note"] = (v.get("note", "") + " " if v.get("note") else "") + v.pop("generated") + "; confirmed by owner"
             done.append(v["id"])
-    for section, chosen in (("backgrounds", backgrounds), ("elements", elements), ("examples", examples)):
+    for section, chosen in (("backgrounds", backgrounds), ("elements", elements), ("examples", examples), ("templates", templates)):
         for b in (m.get(section) or {}).get("items", []):
             if b.get("generated") and (everything or chosen):
                 b.pop("generated")
@@ -369,7 +372,7 @@ def confirm_generated(m, logo_ids=None, backgrounds=False, everything=False, ele
 
 def cmd_confirm(a):
     m, t, tp = load(a.pack)
-    done = confirm_generated(m, a.logo, a.backgrounds, a.all, a.elements, a.examples)
+    done = confirm_generated(m, a.logo, a.backgrounds, a.all, a.elements, a.examples, a.templates)
     if not done:
         sys.exit("nothing to confirm (no matching generated items)")
     m.setdefault("history", []).append({"date": dt.date.today().isoformat(), "text": "Confirmed: " + ", ".join(done)})
@@ -407,6 +410,42 @@ def cmd_unaccept(a):
     save(a.pack, m, t, tp)
 
 
+def same_value(kind, a, b):
+    from brandlib import to_hex
+    from check_file import family_key
+    if kind == "colour":
+        return to_hex(a) == to_hex(b)
+    return family_key(a) == family_key(b) if kind == "font" else a.strip().lower() == b.strip().lower()
+
+
+def cmd_allow(a):
+    """Record the owner's exception for finished files, so the file check stops raising it."""
+    from brandlib import to_hex
+    if not a.reason.strip():
+        sys.exit("give the owner's reason with --reason, in their words")
+    if a.kind == "colour":
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", a.value):
+            sys.exit("give the colour as #RRGGBB")
+        a.value = to_hex(a.value)
+    m, t, tp = load(a.pack)
+    items = m.setdefault("decisions", {}).setdefault("allowedInFiles", [])
+    items[:] = [d for d in items if not (d["kind"] == a.kind and same_value(a.kind, d["value"], a.value))]
+    items.append({"kind": a.kind, "value": a.value, "reason": a.reason.strip(), "date": dt.date.today().isoformat()})
+    m.setdefault("history", []).append({"date": dt.date.today().isoformat(), "text": f"Allowed in files: {a.kind} {a.value} ({a.reason.strip()})"})
+    save(a.pack, m, t, tp)
+    print(f"allowed: {a.kind} {a.value}. Colleagues get this exception when the brand is packaged again.")
+
+
+def cmd_disallow(a):
+    m, t, tp = load(a.pack)
+    items = (m.get("decisions") or {}).get("allowedInFiles", [])
+    left = [d for d in items if not (d["kind"] == a.kind and same_value(a.kind, d["value"], a.value))]
+    if len(left) == len(items):
+        sys.exit(f"no exception for {a.kind} {a.value}")
+    m["decisions"]["allowedInFiles"] = left
+    save(a.pack, m, t, tp)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Edit a brand pack", formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -431,11 +470,14 @@ def main():
     p = sp.add_parser("log"); p.add_argument("pack"); p.add_argument("text"); p.add_argument("--bump", choices=["patch", "minor", "major"]); p.set_defaults(fn=cmd_log)
 
     p = sp.add_parser("confirm"); p.add_argument("pack"); p.add_argument("--logo", nargs="*"); p.add_argument("--backgrounds", action="store_true")
-    p.add_argument("--elements", action="store_true"); p.add_argument("--examples", action="store_true")
+    p.add_argument("--elements", action="store_true"); p.add_argument("--examples", action="store_true"); p.add_argument("--templates", action="store_true")
     p.add_argument("--all", action="store_true"); p.set_defaults(fn=cmd_confirm)
     p = sp.add_parser("accept", help="keep a check-me warning on purpose, with the owner's reason")
     p.add_argument("pack"); p.add_argument("id"); p.add_argument("--reason", required=True); p.set_defaults(fn=cmd_accept)
     p = sp.add_parser("unaccept", help="raise an accepted warning again"); p.add_argument("pack"); p.add_argument("id"); p.set_defaults(fn=cmd_unaccept)
+    p = sp.add_parser("allow", help="an exception for finished files, with the owner's reason")
+    p.add_argument("pack"); p.add_argument("kind", choices=["colour", "font", "word"]); p.add_argument("value"); p.add_argument("--reason", required=True); p.set_defaults(fn=cmd_allow)
+    p = sp.add_parser("disallow", help="take an exception back"); p.add_argument("pack"); p.add_argument("kind", choices=["colour", "font", "word"]); p.add_argument("value"); p.set_defaults(fn=cmd_disallow)
 
     a = ap.parse_args()
     a.fn(a)

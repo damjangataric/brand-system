@@ -30,6 +30,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .id { display: flex; align-items: center; gap: calc(var(--u) * 2); min-width: 0; }
 .logo { height: 40px; display: flex; align-items: center; }
 .logo img { height: 100%; width: auto; display: block; }
+.logo.on-tile { box-sizing: content-box; padding: 6px 8px; border-radius: calc(var(--radius) / 1.5); }
 .logo.none { width: 40px; border: 1.5px dashed var(--border); border-radius: var(--radius); justify-content: center; color: var(--muted); font-size: 11px; }
 .id.stacked { flex-direction: column; align-items: flex-start; gap: var(--u); }
 .id.stacked .logo { height: 48px; }
@@ -180,6 +181,7 @@ ol li .ready b { color: var(--text); font-weight: 600; }
 .role h3 { font-size: 15px; font-weight: 700; }
 .role h3 em { font: 600 12px var(--font-body); color: var(--accent); margin-left: 6px; }
 .role p { font-size: 13px; color: var(--muted); text-wrap: pretty; }
+.role .gap { color: var(--text); }
 .role .sizes { gap: calc(var(--u) * 2); align-items: flex-end; }
 .role .sizes figure { display: grid; justify-items: center; gap: 6px; font-size: 11px; }
 .role .sizes img { width: var(--px); height: var(--px); }
@@ -192,7 +194,7 @@ ol li .ready b { color: var(--text); font-weight: 600; }
 .slot.have span { color: var(--text); }
 .slot em { font-style: normal; font-size: 10px; color: var(--accent); text-align: center; margin-top: -4px; }
 .bgs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u); }
-.bgs .img { aspect-ratio: 16 / 9; border-radius: calc(var(--radius) / 1.5); background-size: cover; background-position: center; border: 1px solid rgba(127,127,127,.2); }
+.bgs .img { aspect-ratio: 16 / 9; border-radius: calc(var(--radius) / 1.5); background: center / cover no-repeat border-box; border: 1px solid rgba(127,127,127,.2); }
 .bgs .img.miss { border: 1.5px dashed var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; }
 .bgs span { font-size: 12px; color: var(--muted); display: block; text-align: center; margin-top: 6px; }
 
@@ -235,17 +237,19 @@ const STATE = /*__STATE__*/null;
 const THEMES = /*__THEMES__*/{};
 const LOGOS = /*__LOGOS__*/{};
 const ROLES = /*__ROLES__*/[];
-const SLOTS = /*__SLOTS__*/[];
+const SLOTS = /*__SLOTS__*/{};
+const PICS = /*__PICS__*/{};
 const BGS = /*__BGS__*/[];
 const SHOW = /*__SHOW__*/{};
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (tag, attrs = {}, html = "") => `<${tag}${Object.entries(attrs).map(([k,v]) => ` ${k}="${esc(v)}"`).join("")}>${html}</${tag}>`;
 
+let shown = "";   // kept here, because the frame around the page may write its own data-theme
 function applyTheme(name) {
   const vars = THEMES[name] || Object.values(THEMES)[0] || {};
   for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
-  document.documentElement.dataset.theme = name;
+  document.documentElement.dataset.theme = shown = name;
 }
 
 // Where the dashboard runs as a chat widget that can send prompts, Start sends straight to the chat.
@@ -275,16 +279,16 @@ function day(v) {
 
 function render() {
   const s = STATE, themeNames = Object.keys(THEMES);
-  const cur = document.documentElement.dataset.theme || themeNames[0];
+  const cur = shown;
   const tiers = ["basic", "advanced", "professional"], labels = { basic: "Basic", advanced: "Advanced", professional: "Professional" };
   const earnedIdx = s.tier ? tiers.indexOf(s.tier.id) : -1;
   const want = s.nextTier ? s.nextTier.requires : {};
 
-  const hasLogo = s.theme.logo === "brand" && (LOGOS[cur] || LOGOS.light);
-  const alone = hasLogo && s.logoHasName && s.logoHasName[LOGOS[cur] ? cur : "light"];
+  const hasLogo = s.theme.logo === "brand" && LOGOS[cur];
+  const alone = hasLogo && s.logoHasName && s.logoHasName[cur];
   const header = `<header>
     <div class="id${alone ? " stacked" : ""}">
-      ${hasLogo ? `<div class="logo"><img src="${LOGOS[cur] || LOGOS.light}" alt="${alone ? "" : esc(s.brand.name) + " logo"}" style="height:100%"></div>` : `<div class="logo none" title="No logo yet">logo</div>`}
+      ${hasLogo ? `<div class="logo${LOGOS[cur].missing ? " on-tile" : ""}"${LOGOS[cur].missing ? ` style="background:${esc(LOGOS[cur].bg)}"` : ""}><img src="${PICS[LOGOS[cur].src]}" alt="${alone ? "" : esc(s.brand.name) + " logo"}" style="height:100%"></div>` : `<div class="logo none" title="No logo yet">logo</div>`}
       <div><h1${alone ? ` class="sr"` : ""} style="font-size:20px;line-height:1.2">${esc(s.brand.name)}</h1>
       <div class="meta">Design system${s.brand.version ? " · v" + esc(s.brand.version) : ""}${s.brand.fictional ? " · fictional example" : ""}</div></div>
     </div>
@@ -338,7 +342,7 @@ function render() {
       const v = THEMES[t];
       if (!v) return `<div class="tp none">No ${t} theme yet</div>`;
       return `<div class="tp" style="background:${v["--bg"]};color:${v["--text"]};font-family:${v["--font-body"]}">
-        <span class="lbl">${labelOf(t)}</span><span class="t" style="font-family:${v["--font-heading"]}">Headline</span>
+        <span class="lbl">${labelOf(t)}${themeNames.length > 1 && t === s.defaultTheme ? " · default" : ""}</span><span class="t" style="font-family:${v["--font-heading"]}">Headline</span>
         <span class="m" style="color:${v["--muted"]}">Body text sample</span>
         <span class="row2"><span class="btn" style="background:${v["--primary"]};color:${v["--on-primary"]}">Button</span><span class="dot" style="background:${v["--accent"]}"></span></span></div>`;
     }).join("")}</div>
@@ -350,26 +354,34 @@ function render() {
     brandmark: `Add the brandmark for ${s.brand.name}: the symbol on its own, for small spaces. Ask me for the file.`,
     favicon: `Make a favicon for ${s.brand.name} from the brandmark and show it to me as a proposal.`};
   const picture = r => r.role === "favicon"
-    ? `<div class="img sizes" style="background:${esc(r.bg)};color:${esc(r.ink)}">${[48, 32, 16].map(px => `<figure><img src="${r.src}" style="--px:${px}px" alt="${px === 48 ? "Favicon" : ""}">${px}px</figure>`).join("")}</div>`
-    : `<div class="img" style="background:${esc(r.bg)}"><img src="${r.src}" alt="${esc(r.label)}"></div>`;
-  const roles = ROLES.map(r => `<div class="role">
+    ? `<div class="img sizes" style="background:${esc(r.bg)};color:${esc(r.ink)}">${[48, 32, 16].map(px => `<figure><img src="${PICS[r.src]}" style="--px:${px}px" alt="${px === 48 ? "Favicon" : ""}">${px}px</figure>`).join("")}</div>`
+    : `<div class="img" style="background:${esc(r.bg)}"><img src="${PICS[r.src]}" alt="${esc(r.label)}"></div>`;
+  // A version that isn't made for this theme stays on the background it is made for, and the card says so
+  const gap = r => r.role === "favicon"
+    ? { note: `Shown on ${r.missing === "dark" ? "light" : "dark"}. It may be hard to see in a ${r.missing} browser tab.`,
+        ask: `Make the favicon for ${s.brand.name} easy to see in light and dark browser tabs, and show it to me as a proposal.` }
+    : { note: `No version for ${r.missing} backgrounds yet`,
+        ask: `Add a version of the ${r.label.toLowerCase()} of ${s.brand.name} for ${r.missing} backgrounds. Ask me for the file first; if I don't have one, propose it from the logo I have.` };
+  const onTheme = ROLES.map(r => ({ ...r, ...r.on[cur] }));
+  const roles = onTheme.map(r => `<div class="role">
       ${r.src ? picture(r) : `<div class="img miss">Not added yet</div>`}
       <h3>${esc(r.label)}${r.proposed ? `<em>proposal</em>` : ""}</h3>
       <p>${esc(r.use)}</p>${r.min ? `<p>Minimum width ${esc(r.min)}</p>` : ""}
-      ${r.src || (r.role !== "primary" && !ROLES[0].src) ? "" : `<button class="start ghost" data-prompt="${esc(ASK[r.role])}">Add: copy prompt</button>`}</div>`).join("");
+      ${r.src && r.missing ? `<p class="gap">${esc(gap(r).note)}</p><button class="start ghost" data-prompt="${esc(gap(r).ask)}">Add: copy prompt</button>` : ""}
+      ${r.src || (r.role !== "primary" && !onTheme[0].src) ? "" : `<button class="start ghost" data-prompt="${esc(ASK[r.role])}">Add: copy prompt</button>`}</div>`).join("");
   const logoSet = `<section class="card" aria-label="Logo variations"><h2>Logo variations</h2><div class="roles">${roles}</div></section>`;
-  const slots = SLOTS.map(sl => `<div class="slot${sl.src ? " have" : ""}">
-      ${sl.src ? `<div class="img" style="background:${esc(sl.bg)}"><img src="${sl.src}" alt="${esc(sl.label)}"></div>` : `<div class="img miss">missing</div>`}
+  const slots = SLOTS[cur].items.map(sl => `<div class="slot${sl.src ? " have" : ""}">
+      ${sl.src ? `<div class="img" style="background:${esc(sl.bg)}"><img src="${PICS[sl.src]}" alt="${esc(sl.label)}"></div>` : `<div class="img miss">missing</div>`}
       <span>${esc(sl.label)}</span>${sl.proposed ? `<em>proposal</em>` : ""}</div>`).join("");
   const bgs = ["light", "dark"].map(t => { const b = BGS.find(x => x.theme === t);
       return b ? `<div><div class="img" style="background-image:url('${b.src}')"></div><span>${labelOf(t)} · ${esc(b.style)}</span></div>`
                : `<div><div class="img miss">no ${t} background</div><span>${labelOf(t)}</span></div>`; }).join("");
-  const assets = `<div class="assets"><section class="card" aria-label="Logo on other backgrounds"><h2>For dark and one-colour use</h2><div class="slots">${slots}</div></section>
+  const assets = `<div class="assets"><section class="card" aria-label="Logo on other backgrounds"><h2>For ${SLOTS[cur].for} and one-colour use</h2><div class="slots">${slots}</div></section>
     <section class="card tint" aria-label="Backgrounds"><h2>Backgrounds</h2><div class="bgs">${bgs}</div></section></div>`;
 
   const shots = (SHOW.examples || []).map(e => `<figure><img src="${e.src}" alt="${esc(e.type)}" onload="this.parentNode.style.setProperty('--r', this.naturalWidth / this.naturalHeight)">
       <figcaption><b>${esc(e.type.charAt(0).toUpperCase() + e.type.slice(1))}${e.proposed ? `<em>proposal</em>` : ""}</b>${esc(e.idea)}</figcaption></figure>`).join("");
-  const els = (SHOW.elements || []).map(e => `<div><div class="img" style="background:${esc(e.bg)}"><img src="${e.src}" alt=""></div><p><b>${esc(e.label)}${e.proposed ? `<em>proposal</em>` : ""}</b>${esc(e.use)}</p></div>`).join("");
+  const els = (SHOW.elements || []).map(e => `<div><div class="img" style="background:${esc(e.on[cur].bg)}"><img src="${PICS[e.on[cur].src]}" alt=""></div><p><b>${esc(e.label)}${e.proposed ? `<em>proposal</em>` : ""}</b>${esc(e.use)}</p></div>`).join("");
   const showcase = `<section class="card showcase" aria-label="Examples and elements"><h2>Examples and elements</h2>
     ${shots ? `<div class="shots">${shots}</div>` : `<div class="miss">No finished examples yet. With three to six pieces you're proud of, Claude has something to look at on every account, not only the one that made them.<br>
       <button class="start ghost" data-prompt="${esc(`Add finished examples to ${s.brand.name}. I'll share posts, covers or slides I like; if I have none, propose a starter set.`)}">Add: copy prompt</button></div>`}
@@ -431,7 +443,7 @@ function render() {
     const sw = document.getElementById("tgl"); sw.classList.add("moved"); sw.focus({ preventScroll: true }); });
 }
 
-applyTheme(Object.keys(THEMES)[0]);
+applyTheme(STATE.defaultTheme);
 render();
 </script>
 </body>

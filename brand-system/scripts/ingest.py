@@ -116,6 +116,31 @@ def scan_text(text, source, f):
             f.voice.append({"source": source, "text": line.strip()})
 
 
+def join_transparency(pdf, prefix):
+    """Put pictures and their transparency layer, which a PDF stores apart, back together as <name>-transparent.png."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return 0
+    from logo_edges import clean_edges
+    rows = [r.split() for r in subprocess.run(["pdfimages", "-list", pdf], capture_output=True, text=True, check=False).stdout.splitlines()[2:]]
+    done = 0
+    for a, b in zip(rows, rows[1:]):
+        if len(a) < 3 or len(b) < 3 or a[2] != "image" or b[2] != "smask":
+            continue
+        name = f"{prefix}-{int(a[1]):03d}"
+        try:
+            colour, mask = Image.open(name + ".png").convert("RGB"), Image.open(f"{prefix}-{int(b[1]):03d}.png").convert("L")
+        except OSError:
+            continue
+        size = max(colour.size, mask.size, key=lambda s: s[0] * s[1])
+        colour, mask = (im if im.size == size else im.resize(size, Image.LANCZOS) for im in (colour, mask))
+        colour.putalpha(mask)
+        clean_edges(colour).save(name + "-transparent.png")   # the layer often reaches a pixel further than the colour
+        done += 1
+    return done
+
+
 def do_pdf(path, f, images_dir):
     src = os.path.basename(path)
     try:
@@ -143,7 +168,9 @@ def do_pdf(path, f, images_dir):
         os.makedirs(images_dir, exist_ok=True)
         subprocess.run(["pdfimages", "-png", path, out], check=False)
         imgs = sorted(p for p in os.listdir(images_dir) if p.startswith(os.path.basename(out)))
-        f.notes.append(f"{src}: extracted {len(imgs)} embedded image(s) to {images_dir}; check them for logos")
+        joined = join_transparency(path, out)
+        f.notes.append(f"{src}: extracted {len(imgs)} embedded image(s) to {images_dir}; check them for logos"
+                       + (f". {joined} of them had a separate transparency layer: use the files ending in -transparent.png" if joined else ""))
 
 
 def do_svg(path, f):

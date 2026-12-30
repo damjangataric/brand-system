@@ -34,7 +34,7 @@ jobs:
         if: matrix.deps == 'optional deps'
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q librsvg2-bin
-          python -m pip install --quiet jsonschema Pillow pypdf
+          python -m pip install --quiet jsonschema Pillow pypdf python-pptx
       - name: Run tests
         working-directory: tests
         run: python -m unittest -v

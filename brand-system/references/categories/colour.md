@@ -34,6 +34,8 @@ Edit `tokens.json` directly only for things the commands don't cover, then run `
 ```
 A role is an alias: `"text": { "$type": "color", "$value": "{color.neutral.900}" }`. Dark-theme files contain only the roles that change.
 
+**The default theme** is `tokens.defaultTheme`, light unless the owner says otherwise. It decides what Claude uses when nobody asks for light or dark, and how the dashboard opens. When the owner says the brand is mainly dark, save it: `brand_edit.py set <pack> tokens.defaultTheme dark`. Before you tell the owner which theme is the default, read it from `brand.json`; don't infer it from the logo or the colours.
+
 ## Watch for
 - **Accent as body text.** A bright accent usually fails 4.5:1. Check me warns; the brand pack's apply notes then say "accent for highlights, never body text".
 - **Too many brand colours.** More than 5–6 usually means a palette plus a data-viz palette mixed together. Ask which are core.

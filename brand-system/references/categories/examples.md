@@ -46,6 +46,6 @@ For a brand with nothing to show yet, or whose pieces the owner doesn't like. Wo
 When something made with the pack turns out well, add it. When there are more than about ten, replace the weakest instead of adding: a few strong examples teach more than many average ones.
 
 ## Watch for
-- **Examples that all look the same** teach a template. Prefer range.
+- **Examples that all look the same** teach a template. Prefer range. If a piece should look the same every time, make it a template (`references/templates.md`).
 - **Old style.** An example that breaks today's rules teaches the wrong thing. Leave it out, however good it is.
 - **Photos of people** need their permission before they travel in a shared pack.

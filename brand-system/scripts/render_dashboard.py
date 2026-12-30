@@ -11,11 +11,12 @@ import base64
 import colorsys
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_default,  # noqa: E402
-                      load_pack, logo_roles, logo_variants, primary_logo, resolve, to_hex)
+                      load_pack, logo_roles, logo_variants, made_for, primary_logo, resolve, to_hex, variant_on)
 from score_coverage import score  # noqa: E402
 
 TEMPLATE = os.path.join(SKILL_DIR, "assets", "dashboard.html")
@@ -158,20 +159,51 @@ def data_uri(path):
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode()
 
 
-def thumb_uri(path, width=480):
-    """Small PNG data URI for a large background image (keeps the dashboard light). Falls back to the file itself."""
-    if path.lower().endswith(".png"):
-        try:
-            import io
-            from PIL import Image
-            im = Image.open(path)
-            im.thumbnail((width, width))
-            buf = io.BytesIO()
-            im.save(buf, "PNG")
-            return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
-        except ImportError:
-            pass
-    return data_uri(path)
+def thumb_uri(path, height=560, lossless_max=150_000):
+    """A picture for the dashboard, as a data URI: sharp on a high-density screen, and no bigger than it has to be.
+
+    The dashboard shows pictures up to 260px high, so 560 pixels cover a screen with two pixels per point.
+    The width follows, because a wide picture is shown as wide as its shape asks for. The original file is used
+    where it is the smaller one, and always when Pillow is missing.
+    """
+    original = data_uri(path)
+    if not original or path.lower().endswith(".svg"):
+        return original
+    try:
+        import io
+        from PIL import Image, ImageOps, features
+    except ImportError:
+        return original
+    im = ImageOps.exif_transpose(Image.open(path))
+    icc = im.info.get("icc_profile")
+    # A picture with a colour table has to become full colour first: Pillow can't blend table entries, so shrinking
+    # one drops whole pixels, and thin lines and small text break up.
+    if im.mode not in ("RGB", "RGBA"):
+        im = im.convert("RGBA" if "A" in im.mode or "transparency" in im.info else "RGB")
+    im.thumbnail((height * 4, height), Image.LANCZOS)
+
+    def encoded(kind, **options):
+        buf = io.BytesIO()
+        im.save(buf, kind.upper(), **({"icc_profile": icc} if icc else {}), **options)
+        return buf.getvalue(), kind
+    if features.check("webp"):
+        data, kind = encoded("webp", lossless=True)
+        if len(data) > lossless_max:   # a photo
+            data, kind = encoded("webp", quality=90)
+    else:
+        data, kind = encoded("png")
+    small = f"data:image/{kind};base64," + base64.b64encode(data).decode()
+    return min(small, original, key=len)
+
+
+def favicon_has_plate(pack, favicon):
+    """True when the favicon brings its own background, as the ones from logo_tools.py do, so it works on any tab."""
+    try:
+        with open(pack.path(favicon["svg"]), encoding="utf-8") as fh:
+            head = fh.read(4000)
+    except (OSError, UnicodeDecodeError):
+        return False
+    return bool(re.search(r'<svg[^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>\s*<rect width="\1" height="\2"[^>]*fill="#', head))
 
 
 def render(pack_dir, out=None, changed=None):
@@ -182,44 +214,71 @@ def render(pack_dir, out=None, changed=None):
     state["share"] = pack.m("sharing")
     themes, heading, body = theme_vars(pack, default, state)
 
-    # Header logo: symbol if there is one (the name sits next to it), else the primary; negative versions in dark.
-    # A logo that already spells the name stands alone, so the name isn't there twice.
-    logos = {}
-    if logo_variants(pack):
-        light = find_variant(pack, layout="symbol", colour="full") or primary_logo(pack)
-        dark = find_variant(pack, layout="symbol", colour="negative") or find_variant(pack, colour="negative") \
-            or find_variant(pack, background="dark")
-        logos["light"] = data_uri(pack.path(light["file"]))
-        state["logoHasName"] = {"light": light.get("layout") != "symbol", "dark": (dark or light).get("layout") != "symbol"}
-        if dark:
-            logos["dark"] = data_uri(pack.path(dark["file"]))
-    logos = {k: v for k, v in logos.items() if v}
+    # The page opens in the brand's default theme, the same one Claude uses when nobody asks for light or dark
+    wanted = pack.m("tokens.defaultTheme")
+    state["defaultTheme"] = wanted if wanted in themes else next(iter(themes))
 
-    # Variation slots, shown on the background each is made for
-    first = next(iter(themes.values()))
-    dark_vars = themes.get("dark") or {}
-    tile = {"light": first["--bg"], "dark": dark_vars.get("--bg", "#1E1E1E"), "any": first["--surface"]}
-    def slot(label, v):
+    # What each theme's page looks like behind a logo. A brand with one theme still has logos for the other background.
+    kinds = {t: "dark" if best_on(v["--bg"]) == "#FFFFFF" else "light" for t, v in themes.items()}
+    tile = {"light": {"--bg": "#FFFFFF", "--muted": "#595959"}, "dark": {"--bg": "#1E1E1E", "--muted": "#B0B0B0"}}
+    for t in reversed(list(themes)):
+        tile[kinds[t]] = themes[t]
+    other = {"light": "dark", "dark": "light"}
+
+    pics = {}   # each file once, however many places show it
+
+    def pic(rel):
+        uri = data_uri(pack.path(rel))
+        if uri:
+            pics[rel] = uri
+        return rel if uri else None
+
+    def slot(label, v, kind):
+        """A logo on the background of `kind`, or on the one it is made for when it isn't made for this one."""
         if not v:
             return {"label": label}
-        return {"label": label, "src": data_uri(pack.path(v["file"])), "bg": tile.get(v.get("background", "light"), tile["light"]),
-                "proposed": bool(v.get("generated"))}
-    # The four versions every brand needs (primary, secondary, brandmark, favicon), then the versions for other backgrounds
-    roles = []
-    for r in logo_roles(pack):
-        v = r["variant"]
-        if r["role"] == "favicon":
-            item = {"label": r["label"], "src": data_uri(pack.path(v["svg"])), "bg": tile["light"], "ink": first["--muted"]} if v else {"label": r["label"]}
-        else:
-            item = slot(r["label"], v)
-            size = v and (v.get("minSize") or (pack.m("logo.minSize") if r["role"] == "primary" else None))
-            if size:
-                item["min"] = f"{size['value']:g}{size['unit']}"
-        roles.append({**item, "role": r["role"], "use": r["use"]})
-    negative = find_variant(pack, colour="negative") or find_variant(pack, background="dark")
-    small = find_variant(pack, layout="symbol", colour="negative")
-    slots = [slot("On dark", negative), slot("Small, on dark", small if small is not negative else None),
-             slot("Single colour", find_variant(pack, colour="mono"))]
+        on = kind if made_for(v) == "any" else made_for(v)
+        return {"label": label, "src": pic(v["file"]), "bg": tile[on]["--bg"], "proposed": bool(v.get("generated")),
+                **({"missing": kind} if on != kind else {})}
+
+    # Header logo: symbol if there is one (the name sits next to it), else the primary, in the version made for the page.
+    # A logo that already spells the name stands alone, so the name isn't there twice.
+    logos, primary = {}, primary_logo(pack)
+    if primary:
+        state["logoHasName"] = {}
+        for t in themes:
+            v = variant_on(pack, "symbol", kinds[t], find_variant(pack, layout="symbol", colour="full")) \
+                or variant_on(pack, primary["layout"], kinds[t], primary) or find_variant(pack, layout="symbol", colour="full") or primary
+            logos[t] = slot("", v, kinds[t])
+            state["logoHasName"][t] = v.get("layout") != "symbol"
+        logos = {t: x for t, x in logos.items() if x["src"]}
+
+    # The four versions every brand needs (primary, secondary, brandmark, favicon), in the version for each theme, then the
+    # versions for the other background and for one colour, so nothing is there twice
+    roles = [{"role": r["role"], "label": r["label"], "use": r["use"], "on": {}} for r in logo_roles(pack)]
+    slots = {}
+    for t, kind in kinds.items():
+        for item, r in zip(roles, logo_roles(pack)):
+            v = r["variant"]
+            if not v:
+                item["on"][t] = {}
+            elif r["role"] == "favicon":
+                on = kind if favicon_has_plate(pack, v) else made_for(next((x for x in logo_variants(pack) if x["id"] == v.get("source")), {}))
+                on = kind if on == "any" else on
+                item["on"][t] = {"src": pic(v["svg"]), "bg": tile[on]["--bg"], "ink": tile[on]["--muted"], **({"missing": kind} if on != kind else {})}
+            else:
+                v = variant_on(pack, v["layout"], kind, v) or v
+                item["on"][t] = slot(r["label"], v, kind)
+                size = v.get("minSize") or r["variant"].get("minSize") or (pack.m("logo.minSize") if r["role"] == "primary" else None)
+                if size:
+                    item["on"][t]["min"] = f"{size['value']:g}{size['unit']}"
+        o = other[kind]
+        full = primary and (variant_on(pack, primary["layout"], o, primary)
+                            or next((v for lay in ("horizontal", "vertical", "wordmark", "symbol") for v in [variant_on(pack, lay, o)] if v), None))
+        small = variant_on(pack, "symbol", o, find_variant(pack, layout="symbol", colour="full"))
+        mono = find_variant(pack, colour="mono", background=kind) or find_variant(pack, colour="mono")
+        slots[t] = {"for": o, "items": [slot(f"On {o}", full, o), slot(f"Small, on {o}", small if small is not full else None, o),
+                                        slot("Single colour", mono, made_for(mono) if mono and made_for(mono) != "any" else "light")]}
 
     bgs = []
     for theme in ("light", "dark"):
@@ -234,9 +293,11 @@ def render(pack_dir, out=None, changed=None):
     show = {"examples": [{"src": thumb_uri(pack.path(e["file"])), "type": e["type"], "idea": e["idea"], "proposed": bool(e.get("generated"))}
                          for e in (pack.m("examples.items", []) or [])[:8]], "elements": []}
     for e in (pack.m("elements.items", []) or [])[:8]:
-        theme = next((t for t in ("light", "any", "dark") if t in e["files"]), next(iter(e["files"])))
-        show["elements"].append({"src": data_uri(pack.path(e["files"][theme])), "label": e["id"].replace("-", " ").capitalize(), "use": e["use"],
-                                 "bg": tile.get(theme, tile["light"]) if theme != "any" else tile["light"], "proposed": bool(e.get("generated"))})
+        on = {}
+        for t, kind in kinds.items():
+            made = next((k for k in (kind, "any", other[kind]) if k in e["files"]), next(iter(e["files"])))
+            on[t] = {"src": pic(e["files"][made]), "bg": tile[made if made in tile else kind]["--bg"]}
+        show["elements"].append({"on": on, "label": e["id"].replace("-", " ").capitalize(), "use": e["use"], "proposed": bool(e.get("generated"))})
 
     state["swatches"] = [to_hex(resolve(pack.base, p)) for p in pack.base if p.startswith("color.brand.")]
     if state["theme"]["typography"] == "brand":
@@ -244,8 +305,7 @@ def render(pack_dir, out=None, changed=None):
         b0 = (body if isinstance(body, list) else [body])[0]
         state["fontsLabel"] = f"{h0} for headings · {b0} for body" if h0 != b0 else f"{h0} for everything"
 
-    first = next(iter(themes.values()))
-    css = "\n".join(f"  {k}: {v};" for k, v in first.items())
+    css = "\n".join(f"  {k}: {v};" for k, v in themes[state["defaultTheme"]].items())
     safe = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     with open(TEMPLATE, encoding="utf-8") as f:
         html = f.read()
@@ -256,7 +316,8 @@ def render(pack_dir, out=None, changed=None):
                 .replace("/*__THEMES__*/{}", safe(themes))
                 .replace("/*__LOGOS__*/{}", safe(logos))
                 .replace("/*__ROLES__*/[]", safe(roles))
-                .replace("/*__SLOTS__*/[]", safe(slots))
+                .replace("/*__SLOTS__*/{}", safe(slots))
+                .replace("/*__PICS__*/{}", safe(pics))
                 .replace("/*__BGS__*/[]", safe(bgs))
                 .replace("/*__SHOW__*/{}", safe(show)))
     out = out or os.path.join(pack.root, "dashboard.html")

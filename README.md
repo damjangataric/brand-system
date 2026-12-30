@@ -42,8 +42,12 @@ The result is packaged as a brand skill your whole team can install.
 | **Checks** | "Check me" finds gaps and conflicts: colour pairs that fail contrast, fonts without fallbacks or licences, logos with live text, clashing voice rules. Where your brand book disagrees, keep the warning with your reason and it stops coming back |
 | **Completes** | Proposes what's missing: single-colour and negative logos, vertical lockups (only from your symbol and wordmark), a favicon set, light and dark themes, subtle brand backgrounds. Proposals wait in a draft until you say yes, and the dashboard reminds you what accepting them unlocks |
 | **Remembers your best work** | Keeps finished posts and slides, interesting backgrounds and small brand elements in the pack, each with the idea behind it. Claude looks at them before it designs, so a new account or a colleague doesn't start from a blank page. Nothing to show yet? It draws a starter set for you to choose from |
+| **Checks finished files** | "Is this deck on brand?" You get three groups: must fix, worth a look, fine as it is. Then Claude offers a corrected copy, and your file is never changed. PowerPoint, Word and web pages are read exactly, PDFs and images roughly |
+| **Keeps templates** | For pieces that should look the same every time. You decide what stays, which text stays word for word and what gets filled in, with limits. Works for social posts and PowerPoint slides |
 | **Keeps brands apart** | Every brand has its own pack, dashboard and skill. Adding a second one leaves the first as it is |
 | **Packages** | Builds a `<brand>-brand` skill with your tokens, logos, CSS variables and short apply notes for each output type. Install it for yourself, or package it for a team with a one-page `TEAM.md` guide for colleagues |
+
+Colleagues can check files and fill in templates with only the brand skill installed.
 
 It builds the system. It doesn't make your artifacts: once the brand skill is installed, Claude makes them as usual, with your brand data at hand.
 
@@ -97,7 +101,7 @@ cp -r brand-system/brand-system ~/.claude/skills/          # personal
 ```
 If you copied it by hand before, delete that copy when you switch to the plugin, so only one version loads.
 
-Requirements: Python 3.8+ (Claude's code environment has it). Optional: `jsonschema` (stricter validation), `Pillow` and `pypdf` (reading images and PDFs), `cairosvg` or `rsvg-convert` (PNG favicons and backgrounds, and more accurate logo recolouring).
+Requirements: Python 3.8+ (Claude's code environment has it). Optional: `jsonschema` (stricter validation), `Pillow` and `pypdf` (reading images and PDFs), `cairosvg` or `rsvg-convert` (PNG favicons and backgrounds, and more accurate logo recolouring), `python-pptx` (filling in PowerPoint templates), and Chrome or Chromium (checking web pages as they look, and saving posts as pictures).
 
 ## Use
 
@@ -109,6 +113,8 @@ Just ask:
 - *"Check our design system for problems."*
 - *"Here's our logo. We need versions for dark backgrounds, single colour, small sizes, a favicon and a subtle background."*
 - *"Here are five posts we like. Add them to our brand, so new ones look as good."*
+- *"Is this deck on brand?"* (with the file)
+- *"Make this post a template. The headline and the date change, the rest stays."*
 - *"Package our brand so the team can install it."*
 - *"Add another brand: my client Hive. Here's their logo."*
 
@@ -132,7 +138,7 @@ vertigoat/
 ├── brand.json        logo files and rules, font sources, icons, voice, imagery, layout, history
 ├── tokens.json       colours, fonts, type scale, spacing, radius (W3C DTCG 2025.10)
 ├── tokens.dark.json  dark-theme overrides
-├── assets/           logo variations, favicon set, backgrounds, elements, finished examples, icons, images
+├── assets/           logo variations, favicon set, backgrounds, elements, finished examples, templates, icons, images
 └── dashboard.html    progress dashboard
 
 vertigoat-draft/      proposals waiting for your yes (while a draft is open)
@@ -144,6 +150,7 @@ And a **brand pack skill**, the thing you install or share:
 vertigoat-brand/
 ├── SKILL.md          when to apply the brand + a one-screen summary (roles, fonts, logo, voice, chart colours)
 ├── overview.png      finished examples, backgrounds and elements in one picture
+├── scripts/          the file check and the templates, ready to use
 ├── css/brand.css     CSS variables for every theme
 ├── apply/            web · slides · documents · spreadsheets · charts · images · GIF/video · writing
 ├── brand.json, tokens*.json, assets/
@@ -155,21 +162,21 @@ Files you download carry a version, so the latest is easy to find: `vertigoat-br
 
 ## Example
 
-[`examples/vertigoat/`](examples/vertigoat) is a complete pack for **Vertigoat**, a made-up software company that gets parcels to places vans give up on. It reaches the Professional tier, has a dark theme, and keeps one check-me warning on purpose (an audience without an example line). Open `examples/vertigoat/dashboard.html` to see the dashboard.
+[`examples/vertigoat/`](examples/vertigoat) is a complete pack for **Vertigoat**, a made-up software company that gets parcels to places vans give up on. It reaches the Professional tier, has a dark theme, and keeps one check-me warning on purpose (an audience without an example line). Open `examples/vertigoat/dashboard.html` to see the dashboard. It also has two templates, a road notice and a slide with one number. [`examples/off-brand-deck.pptx`](examples/off-brand-deck.pptx) is a Vertigoat deck with mistakes on purpose, to try the file check on.
 
 ## Repository layout
 
 ```
 brand-system/                 the skill (this folder is what gets installed)
 ├── SKILL.md
-├── scripts/                  init, edit, ingest, logo tools, backgrounds, examples and elements, drafts, validate, check, score, render, package
-├── references/               per-category guides, ingestion, sharing
+├── scripts/                  init, edit, ingest, logo tools, backgrounds, examples and elements, drafts, validate, check, score, render, package, file check, templates
+├── references/               per-category guides, ingestion, file check, templates, sharing
 ├── rules/coverage.json       the coverage grid and tiers, as data
 ├── schemas/                  JSON Schemas for brand.json and tokens
 ├── assets/                   dashboard template, neutral default theme
 ├── templates/brand-pack/     apply notes copied into each brand pack
 └── evals/                    test cases (claude plugin eval format)
-examples/vertigoat/           fictional example brand
+examples/                     fictional example brand, and a deck with mistakes on purpose
 tests/                        unit and regression tests for the scripts (standard library only)
 docs/                         spec, images and the live demo (served on GitHub Pages)
 ```
@@ -195,7 +202,9 @@ The honest takeaway: the value is in building complete, confirmed, checked brand
 
 ## Honest limits
 
-- **It checks the system, not finished files.** "Check me" audits the design system. It doesn't yet open a finished deck and flag off-brand colours.
+- **The file check finds what can be measured:** colours, fonts, the logo, contrast and words. It can't tell a good layout from a poor one, and it knows only your current logo. PDFs and images are checked roughly, and never corrected.
+- **A template can't be locked.** Claude keeps to it and shows that nothing else changed, but anyone can open the file and edit it. Word templates aren't supported yet.
+- **Not yet run on many real company decks.** The check finds every mistake planted in our test files. Old decks with years of copied slides may surprise it, so look at a finding before you act on it.
 - **Fonts.** Commercial and Adobe fonts are never bundled. Outputs use the substitutes and fallbacks you set, and Office files show the fallback on machines without the font.
 - **Extraction is a starting point.** CMYK conversions are approximate, Pantone has no exact screen value, and colours read from images drift. Everything extracted needs your yes.
 - **Generated logo versions are proposals, not designer files.** Single-colour and negative versions are recoloured from flat SVGs; parts drawn on top of the logo become cut-outs filled with the background colour, not true transparency. Lockups are assembled only from separate symbol and wordmark files, and the proportions are a starting point. Nothing is ever redrawn.
@@ -204,7 +213,7 @@ The honest takeaway: the value is in building complete, confirmed, checked brand
 
 ## Roadmap
 
-- Check finished artifacts (HTML, PPTX, DOCX) against the brand
+- Word templates, and swapping an old logo across a folder of files
 - Motion category (timing, easing, logo animation)
 - Sub-brands and co-branding
 - Export to Claude's Design System artifact type, Figma variables and Style Dictionary configs

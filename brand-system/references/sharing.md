@@ -21,6 +21,7 @@ This writes `dist/<slug>-brand/` and `dist/<slug>-brand-v<version>.skill` (a zip
 | `brand.json`, `tokens*.json` | The full system (DTCG tokens open in Figma Tokens Studio, Style Dictionary and others) |
 | `assets/` | Logos, favicons, backgrounds, icons, example imagery |
 | `css/brand.css` | CSS variables for every theme, ready to paste into web outputs |
+| `scripts/`, `logo-marks.json` | The file check and the templates, so colleagues can use both without brand-system |
 | `apply/*.md` | Short notes on applying the system to web pages, slides, documents, spreadsheets, charts, images/SVG, and GIF/video |
 
 The `.skill` file and folder contain only what the brand owner put in. Fonts with `commercial` or `adobe-fonts` sources are never bundled.
@@ -59,6 +60,8 @@ Change the source pack with brand-system, log it with `--bump`, and package agai
 - **Shared with colleagues or published to the library:** save or approve the new version; people get it automatically.
 - **Added by an organisation owner:** the owner uploads the new version in Organization settings. Claude's help pages don't describe replacing an owner-added skill in place, so if there's no update option, remove the old one from the library and upload the new one.
 - **Uploaded by each person, or copied into Claude Code:** everyone replaces their copy.
+
+**Packed before 0.5.0?** Those packs can't check files or fill in templates. Package the brand again once, and share the new version.
 
 ## Troubleshooting
 

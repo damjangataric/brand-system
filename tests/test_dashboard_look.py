@@ -6,9 +6,10 @@ import sys
 import tempfile
 import unittest
 
-from helpers import EXAMPLE, REPO, run
+from helpers import EXAMPLE, REPO, copy_example, has, run
 
 sys.path.insert(0, os.path.join(REPO, "brand-system", "scripts"))
+import browser  # noqa: E402
 from brandlib import contrast  # noqa: E402
 
 
@@ -21,7 +22,12 @@ def rendered(pack, tmp):
 
     def const(name):
         return json.loads(re.search(rf"^const {name} = (.*);$", html, re.M).group(1))
-    return const("STATE"), const("THEMES"), const("ROLES")
+    state, pics, slots = const("STATE"), const("PICS"), const("SLOTS")
+    roles = {t: [{**{k: v for k, v in r.items() if k != "on"}, **r["on"][t]} for r in const("ROLES")] for t in const("THEMES")}
+    for item in [x for rs in roles.values() for x in rs] + [x for s in slots.values() for x in s["items"]]:
+        assert not item.get("src") or pics[item["src"]].startswith("data:image/"), item
+    state["test"] = {"roles": roles, "slots": slots, "logos": const("LOGOS")}
+    return state, const("THEMES"), roles[state["defaultTheme"]]
 
 
 class DashboardLook(unittest.TestCase):
@@ -35,6 +41,61 @@ class DashboardLook(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return rendered(pack, tmp)[1]
 
+    def test_it_opens_in_the_brands_default_theme(self):
+        pack = copy_example(self)
+        for theme, page in (("light", "#F7FAFC"), ("dark", "#14213D")):
+            r = run("brand_edit.py", "set", pack, "tokens.defaultTheme", theme)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            state, themes, roles = rendered(pack, os.path.dirname(pack))
+            self.assertEqual(state["defaultTheme"], theme)
+            self.assertEqual(themes[theme]["--bg"], page)
+            self.assertEqual(roles[0]["bg"], page, "the logo sits on the theme's own page colour")
+            out = os.path.join(os.path.dirname(pack), "dashboard.html")
+            if browser.find():
+                with browser.Page(out, 1200, 900) as p:
+                    self.assertEqual(p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()"), page)
+                    self.assertEqual(p.evaluate("[...document.querySelectorAll('.lbl')].map(x => x.textContent).find(x => x.includes('default'))"), theme.capitalize() + " · default")
+                    p.evaluate("document.documentElement.dataset.theme = 'light'; document.getElementById('tgl').click()")
+                    self.assertNotEqual(p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()"), page, "the switch works, also after the frame wrote its own theme")
+
+    def test_logos_follow_the_theme(self):
+        state = rendered(copy_example(self), tempfile.mkdtemp())[0]["test"]
+        files = {t: [r["src"].split("/")[-1] for r in rs] for t, rs in state["roles"].items()}
+        self.assertEqual(files["light"], ["horizontal-full.svg", "vertical-full.svg", "symbol-full.svg", "favicon.svg"])
+        self.assertEqual(files["dark"], ["horizontal-negative.svg", "vertical-full.svg", "symbol-negative.svg", "favicon.svg"])
+        self.assertEqual([r.get("missing") for r in state["roles"]["dark"]], [None, "dark", None, None])
+        self.assertEqual([r["bg"] for r in state["roles"]["dark"]], ["#14213D", "#F7FAFC", "#14213D", "#14213D"], "a logo without a dark version stays on light")
+        for theme, other in (("light", "dark"), ("dark", "light")):
+            self.assertEqual(state["slots"][theme]["for"], other)
+            self.assertEqual([x["label"] for x in state["slots"][theme]["items"]], [f"On {other}", f"Small, on {other}", "Single colour"])
+            shown = [x["src"] for x in state["slots"][theme]["items"][:2]]
+            self.assertFalse(set(shown) & {r["src"] for r in state["roles"][theme]}, "nothing is there twice")
+
+    def test_a_logo_without_a_dark_version_never_sits_on_dark(self):
+        pack = copy_example(self)
+        path = os.path.join(pack, "brand.json")
+        with open(path, encoding="utf-8") as fh:
+            brand = json.load(fh)
+        brand["logo"]["variants"] = [v for v in brand["logo"]["variants"] if v["colour"] != "negative"]
+        brand["tokens"]["defaultTheme"] = "dark"
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(brand, fh)
+        fav = os.path.join(pack, brand["logo"]["favicon"]["svg"])
+        with open(fav, encoding="utf-8") as fh:
+            svg = fh.read()
+        with open(fav, "w", encoding="utf-8") as fh:
+            fh.write(re.sub(r"<rect [^>]*/>", "", svg, count=1))   # no plate of its own any more
+        tmp = os.path.dirname(pack)
+        state, _, roles = rendered(pack, tmp)
+        for item in roles + [state["test"]["logos"]["dark"]]:
+            self.assertEqual((item["bg"], item["missing"]), ("#F7FAFC", "dark"))
+        if browser.find():
+            with browser.Page(os.path.join(tmp, "dashboard.html"), 1200, 900) as p:
+                self.assertEqual(p.evaluate("[...document.querySelectorAll('.role .gap')].length"), 4)
+                self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('.logo.on-tile')).backgroundColor"), "rgb(247, 250, 252)")
+                p.evaluate("document.getElementById('tgl').click()")
+                self.assertEqual(p.evaluate("document.querySelectorAll('.role .gap, .logo.on-tile').length"), 0)
+
     def test_titles_dates_and_next_steps_read_easily(self):
         with tempfile.TemporaryDirectory() as tmp:
             rendered(EXAMPLE, tmp)
@@ -45,6 +106,44 @@ class DashboardLook(unittest.TestCase):
         self.assertIn("esc(day(d.date))", html)
         self.assertIn('role="switch" aria-checked="${cur === "dark"}"', html)
         self.assertIn("Updated ${esc(day(s.generated))}", html)
+
+    @unittest.skipUnless(has("PIL"), "needs Pillow")
+    def test_pictures_stay_sharp_and_the_page_stays_light(self):
+        """Pictures are up to 260px high on the page, so 520 pixels are needed on a high-density screen."""
+        import base64
+        import io
+        from PIL import Image, ImageDraw
+        from render_dashboard import thumb_uri
+
+        def shown(im, name, **options):
+            path = os.path.join(tmp, name)
+            im.save(path, **options)
+            uri = thumb_uri(path)
+            data = base64.b64decode(uri.split(",")[1])
+            return Image.open(io.BytesIO(data)), len(data), os.path.getsize(path)
+        with tempfile.TemporaryDirectory() as tmp:
+            lines = Image.new("RGB", (1920, 1080), "#FFFFFF")
+            draw = ImageDraw.Draw(lines)
+            for y in range(0, 1080, 9):
+                draw.line((0, y, 1920, y), fill="#14213D")
+            for name, im in (("table.png", lines.quantize(8)), ("full.png", lines)):
+                out, size, before = shown(im, name)
+                self.assertGreaterEqual(out.height, 520, name)
+                self.assertLessEqual(size, before, name)
+            photo = Image.effect_noise((1600, 1200), 90).convert("RGB")
+            # A colour table can't be shrunk as it is: whole lines would go missing instead of getting lighter
+            noise = photo.convert("L").quantize(256)
+            ImageDraw.Draw(noise).rectangle((0, 0, 1600, 600), fill=0)
+            for x in range(0, 1600, 7):
+                ImageDraw.Draw(noise).line((x, 0, x, 600), fill=255)
+            out = shown(noise, "lines.png")[0].convert("L")
+            row = out.crop((0, 100, out.width, 101)).tobytes()
+            self.assertLess(out.width, 1600)
+            self.assertGreater(len(set(row)), 8, "lines were dropped or kept whole, not blended")
+            for name in ("photo.png", "photo.jpg"):
+                out, size, before = shown(photo, name)
+                self.assertGreaterEqual(out.height, 520, name)
+                self.assertLess(size, before, name)
 
     def test_symbol_logo_keeps_the_name_beside_it(self):
         with tempfile.TemporaryDirectory() as tmp:

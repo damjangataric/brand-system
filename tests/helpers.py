@@ -13,10 +13,10 @@ EXAMPLE = os.path.join(REPO, "examples", "vertigoat")
 sys.path.insert(0, SCRIPTS)
 
 
-def run(script, *args):
+def run(script, *args, env=None):
     """Run a skill script the way the skill does; return the finished process."""
     return subprocess.run([sys.executable, os.path.join(SCRIPTS, script), *map(str, args)],
-                          capture_output=True, text=True, timeout=300)
+                          capture_output=True, text=True, timeout=300, env={**os.environ, **(env or {})})
 
 
 def copy_example(test):

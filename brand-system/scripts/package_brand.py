@@ -21,6 +21,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brandlib import (SKILL_DIR, BrandError, contrast, find_variant, font_stack, load_pack,  # noqa: E402
                       logo_roles, logo_variants, read_json, resolve, to_hex, write_json)
+import logo_marks  # noqa: E402
 from score_coverage import score  # noqa: E402
 from showcase import sheet  # noqa: E402
 from validate_brand import validate  # noqa: E402
@@ -32,6 +33,9 @@ APPLY = [("web.md", "Web pages, dashboards, HTML artifacts"), ("slides.md", "Sli
          ("documents.md", "Documents, reports, PDFs"), ("spreadsheets.md", "Spreadsheets"),
          ("charts.md", "Charts and data visualisation"), ("images.md", "Images, SVG, social graphics"),
          ("motion.md", "GIFs and video"), ("writing.md", "Wording in any output")]
+
+# What a brand pack carries, so that anyone who has it can check files and fill in templates without brand-system.
+TOOLS = ["brandlib.py", "browser.py", "logo_marks.py", "read_office.py", "read_web.py", "check_file.py", "templates.py"]
 
 
 def generator():
@@ -164,6 +168,48 @@ def look_first(pack, overview):
     return lines
 
 
+def templates_part(pack):
+    items = pack.m("templates.items", []) or []
+    if not items:
+        return []
+    cell = lambda t: str(t or "").replace("|", "\\|").replace("\n", " ")
+    lines = ["## Templates", "",
+             "Pieces that look the same every time. **Use one only when the request matches its \"For\"**; otherwise design the piece as described above. "
+             "Say in one line which template you used, so the user can ask for a free design instead.", "",
+             "| Template | For | You fill in | Always stays | Files |", "|---|---|---|---|---|"]
+    for t in items:
+        slots = "; ".join(f"`{s['id']}`: {s['label']}" + (", a picture" if s.get("kind") == "image" else f", up to {s['max']} characters" if s.get("max") else "")
+                          + (", optional" if s.get("optional") else "") + (f" ({s['note']})" if s.get("note") else "") for s in t["slots"])
+        stays = " ".join([t.get("keep", "Layout, colours, fonts and logo.")] + [f"Word for word: \"{e['text']}\"" for e in t.get("exact", [])])
+        lines.append(f"| {t['id']}{' (proposal)' if t.get('generated') else ''}: {cell(t['name'])}, {cell(t['type'])}{', ' + t['size'] if t.get('size') else ''} | {cell(t['useFor'])} | {cell(slots)} | {cell(stays)} | "
+                     f"`{t['file']}`" + (f", preview `{t['preview']}`" if t.get("preview") else "") + " |")
+    lines += ["", "1. Write the texts within the limits, in the brand's voice. Too long: write it shorter. Never make the letters smaller or change the template. If the facts don't fit, say so and offer a free design.",
+              "2. Save them as `values.json` (`{\"headline\": \"...\"}`) and run `python scripts/templates.py fill <template> values.json -o <name>-v1.html` (or `.pptx`; add `--png <name>-v1.png` for a picture of a web page template). It refuses texts that are too long, and proves that everything else stayed the same.",
+              "3. Look at the result as an image, then run the file check below.",
+              "4. Changed the piece by hand afterwards? Run `python scripts/templates.py verify <template> <file>`. If the user wants a fixed part changed, say that it's fixed and by whom it can be changed: the brand's owner."]
+    lines += [f"- {r}" for r in pack.m("templates.rules", []) or []]
+    return lines + [""]
+
+
+def check_part(pack):
+    brand = pack.name
+    lines = ["## Check a finished file", "",
+             f"When someone asks \"Is this on brand?\", shares a file to check, or before you hand over a deck, document or page for {brand}:", "",
+             "```bash", "python scripts/check_file.py <file>              # .pptx .docx .html exactly; .pdf and images roughly", "```", "", "`scripts/` is in this skill's folder: run it from there, with the full path of the file.", "",
+             "1. **Answer in three groups:** must fix, worth a look, fine as it is. Say where each one is (slide, page or section) and what the brand says instead, in plain words. Leave out the ids.",
+             "2. **Look at the file yourself too.** The script can't judge layout, photos, tone or whether a picture suits the brand. A clean result means \"no measurable mistakes\", not \"good\".",
+             "3. **Use judgement.** Partner logos, photos and charts from another source aren't mistakes. If a finding is wrong, say so and leave it out.",
+             "4. **Offer a corrected copy, and wait for a yes.** Then run it again with `--fix all` or `--fix <ids>` (`--use <id>=<value>` picks another brand colour or font). It saves a new file with the next version in its name; the original is never changed. "
+             "Open the copy and look at every page before you hand it over: a new font or colour can move or hide text. Say what was corrected and what is left for a person.",
+             "5. Words from the avoid list, hard-to-read pairs and old logos need a person or a rewrite: suggest one.",
+             "6. PDFs and images: advice only. Ask for the editable file if they want it corrected.",
+             f"7. **Something that's fine on purpose** can be remembered for everyone, but only by the brand's owner, in the source pack. For this one check, use `--skip <ids>`.", ""]
+    allowed = pack.m("decisions.allowedInFiles", []) or []
+    if allowed:
+        lines += ["Fine in finished files, decided by the owner: " + "; ".join(f"{d['kind']} {d['value']} ({d['reason']})" for d in allowed) + ".", ""]
+    return lines
+
+
 def summary(pack, state, overview=None):
     m = pack.m
     lines = []
@@ -185,12 +231,16 @@ def summary(pack, state, overview=None):
     lines += ["", "2. Use only the colours, fonts and logo files below. Where the format supports variables, take them from `css/brand.css`.",
               "3. **If a category says \"Not defined\", stay neutral and plain. Don't invent brand rules.** A guess presented as the brand is worse than a neutral default. (Drawing a picture for one piece isn't a rule; see below.)",
               "4. Before handing over, go through the quick check at the end.", ""]
+    lines += templates_part(pack)
     lines += look_first(pack, overview)
 
     # colours
     lines += ["## Colour", ""]
     if depth["colour"] >= 2:
         names = list(pack.themes)
+        if len(names) > 1:
+            default = pack.m("tokens.defaultTheme") or names[0]
+            lines += [f"**Default theme: {default}.** Use it for slides, posts and web pages when the user doesn't say light or dark. Documents for reading and printing stay on a light page.", ""]
         lines += ["| Role | " + " | ".join(n.capitalize() for n in names) + " | Use |", "|---|" + "---|" * len(names) + "---|"]
         for r in ROLES:
             vals = [f"`{tok_hex(pack.themes[n], f'color.role.{r}') or '—'}`" for n in names]
@@ -350,6 +400,8 @@ def summary(pack, state, overview=None):
     else:
         lines += ["Not defined. Prefer simple, honest imagery and no stock clichés.", ""]
 
+    lines += check_part(pack)
+
     # quick check
     lines += ["## Quick check before handing over", "",
               "- Only colours from this file; body text is `text` on `background` (or `on-primary` on `primary`).",
@@ -357,7 +409,8 @@ def summary(pack, state, overview=None):
               "- The logo is an official file, the right variant for its background, at or above minimum size, with clear space.",
               "- One icon style. Accent used sparingly.",
               "- Posts, covers and title slides: there's an idea, and you looked at the result as an image" + (" next to the examples." if m("examples.items") else "."),
-              "- Wording matches the voice; no words from the avoid list.", ""]
+              "- Wording matches the voice; no words from the avoid list.",
+              "- PowerPoint, Word and web pages: run `python scripts/check_file.py <file>` and fix what it finds in your own work.", ""]
     return "\n".join(lines)
 
 
@@ -376,8 +429,9 @@ def description(pack):
     d = (f"Apply the {name} brand ({what}) to anything created for {name}: documents, slides, web pages, dashboards, "
          f"spreadsheets, charts, images, social graphics, GIFs, video and the wording itself. Use it whenever you create "
          f"or edit any output for {name}, or when the user mentions {name}, our brand, on-brand, brand colours, brand fonts "
-         f"or the logo, even if they don't ask for branding.")
-    return d.replace("<", "").replace(">", "")[:1000]
+         f"or the logo, even if they don't ask for branding. Also use it to check a finished file (\"is this on brand?\", \"does this follow our guidelines?\")"
+         + (f" and to fill in {name}'s templates" if pack.m("templates.items") else "") + ".")
+    return d.replace("<", "").replace(">", "")[:1024]
 
 
 def team_guide(pack, name, owner):
@@ -388,11 +442,14 @@ def team_guide(pack, name, owner):
                       ("assets/backgrounds", "brand backgrounds for slides, covers and social posts"),
                       ("assets/examples", "finished pieces that show the brand at its best"),
                       ("assets/elements", "small brand elements that complete a layout"),
+                      ("assets/templates", "templates for pieces that look the same every time"),
                       ("assets/icons", "icons"), ("assets/imagery", "example images")):
         if os.path.isdir(pack.path(sub)):
             folders.append(f"- `{sub}/`: {what}")
     folders.append("- `css/brand.css`: colours and fonts as CSS variables, for web pages")
     folders.append("- `tokens.json`: design tokens, for Figma Tokens Studio and similar tools")
+    ask = [f'- "Fill in the {t["name"]} template": for {t["useFor"][0].lower() + t["useFor"][1:].rstrip(".")}.' for t in pack.m("templates.items", []) or []]
+    ask = ask and ask + [""]
     who = owner or "the person who shared it with you"
     dot = "" if brand.endswith(".") else "."
     return f"""# {brand} brand for Claude: team guide
@@ -415,7 +472,8 @@ Each brand is its own skill, and they can all stay on. Say which one you want ("
 - "Write a one-page proposal for {brand}, as a Word document."
 - "Build a landing page for {brand}'s new service."
 - "Make a LinkedIn post image for {brand} announcing the event."
-
+- "Is this deck on brand?" with the file attached. Claude lists what must be fixed, what is worth a look and what is fine, then offers a corrected copy. Your file is never changed. PowerPoint, Word and web pages are checked exactly, PDFs and images roughly.
+{chr(10).join(ask)}
 Bring the content; the brand comes from the skill. Check the first result the way a client would: logo, colours, fonts, tone.
 
 ## Where things are
@@ -469,6 +527,14 @@ def package(pack_dir, out_dir, make_zip=True, audience="solo", owner=None, recor
         fh.write(css_for(pack))
     shutil.copytree(os.path.join(TEMPLATES, "apply"), os.path.join(dest, "apply"))
 
+    os.makedirs(os.path.join(dest, "scripts"))
+    for f in TOOLS:
+        shutil.copyfile(os.path.join(SKILL_DIR, "scripts", f), os.path.join(dest, "scripts", f))
+    marks = logo_marks.build(pack)
+    state["unseenLogos"] = [m["id"] for m in marks if "grid" not in m]
+    if marks:   # so the logo can be recognised where SVG files can't be drawn
+        write_json(os.path.join(dest, logo_marks.MARKS_FILE), marks)
+
     overview = None
     try:
         overview = sheet(pack, os.path.join(dest, "overview.png")) and "overview.png"
@@ -519,6 +585,9 @@ def main():
     if not load_pack(a.pack).m("examples.items"):
         print("note: no finished examples in this pack. A new account or a colleague will get correct but plainer results; "
               "ask the owner for three to six pieces they like, or offer to make a starter set (references/categories/examples.md)")
+    if state["unseenLogos"]:
+        print("note: these logo files couldn't be drawn here, so the file check will only recognise exact copies of them: " + ", ".join(state["unseenLogos"])
+              + ". Package where Pillow and a browser (or cairosvg, or rsvg-convert) are installed")
     if state.get("draft"):
         print("note: a draft with unconfirmed proposals is open; they are NOT in this package (draft.py status)")
     if state["checks"]["errors"]:

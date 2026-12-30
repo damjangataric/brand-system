@@ -59,7 +59,7 @@ python scripts/brand_edit.py add <pack> logo.misuse "Don't stretch or squash"
 | Vertical / horizontal | `logo_tools.py lockup <pack> --symbol ID --wordmark ID --layout vertical` | **Only from separate symbol and wordmark files.** Proportions are a starting point; compare with the brand book |
 | Favicon | `logo_tools.py favicon <pack>` | Uses the symbol on a small plate in the background colour, so it shows on light and dark tabs. With no symbol it uses a small logo (a file named mini, icon, mark…, or roughly square); with neither it stops and you ask for one. Writes SVG, ICO and 16–512px PNGs (PNGs need cairosvg or rsvg-convert) |
 
-Show every generated file to the user. Render the dashboard: Logo variations shows the four versions with where each one goes (the favicon at 48, 32 and 16px), marks proposals, and offers a prompt for each missing one. The versions for dark and one-colour use are in the card below it.
+Show every generated file to the user. Render the dashboard: Logo variations shows the four versions with where each one goes (the favicon at 48, 32 and 16px), marks proposals, and offers a prompt for each missing one. The cards follow the theme: in dark they show the version made for dark backgrounds, and a logo without one stays on light with a prompt to add it. The versions for the other background and for one colour are in the card below it.
 
 ## Never
 - **Redraw or re-typeset** a logo or wordmark. If the brand has no vertical version and no separate symbol and wordmark files, say a designer should make one. Don't improvise a layout.
@@ -68,4 +68,5 @@ Show every generated file to the user. Render the dashboard: Logo variations sho
 
 ## Watch for
 - **Live text in SVG** (`<text>`): the logo renders in whatever font the viewer has, and small text may be unreadable at the minimum size. Check me warns about both. Ask for outlined exports.
-- Logos extracted from a PDF brand book are often low-resolution previews. Say so and ask for the source files.
+- **A block hidden under another block:** a black block under a yellow one of the same size shows as a thin dark line along the edges. Check me warns about it. Never remove it from the logo yourself; ask for a clean export.
+- Logos extracted from a PDF brand book are often low-resolution previews. Say so and ask for the source files. Take them out with `ingest.py --images`, never by joining picture and transparency yourself: that leaves a thin dark line along the edges. Check me warns about it.

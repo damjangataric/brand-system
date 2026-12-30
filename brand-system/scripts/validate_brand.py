@@ -120,7 +120,11 @@ def validate(root):
         for k in ("file", "source"):
             if e.get(k):
                 refs.append((f"example '{e.get('id')}'", e[k]))
-    for section in ("elements", "examples"):
+    for t in (manifest.get("templates") or {}).get("items", []):
+        for k in ("file", "preview"):
+            if t.get(k):
+                refs.append((f"template '{t.get('id')}'", t[k]))
+    for section in ("elements", "examples", "templates"):
         ids = [e.get("id") for e in (manifest.get(section) or {}).get("items", [])]
         if len(ids) != len(set(ids)):
             errors.append(f"{section}.items has duplicate ids")

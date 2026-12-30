@@ -4,8 +4,8 @@
   "brand": {
     "name": "Vertigoat",
     "slug": "vertigoat",
-    "version": "1.1.0",
-    "updated": "2026-12-28",
+    "version": "1.2.0",
+    "updated": "2026-12-29",
     "goalTier": "professional",
     "owner": "Greta Steinbock's product team",
     "fictional": true
@@ -128,14 +128,22 @@
         "role": "heading",
         "source": "google-fonts",
         "license": "OFL-1.1",
-        "url": "https://fonts.google.com/specimen/Archivo"
+        "url": "https://fonts.google.com/specimen/Archivo",
+        "files": [
+          "assets/fonts/archivo-latin.woff2",
+          "assets/fonts/archivo-latin-ext.woff2"
+        ]
       },
       {
         "family": "Archivo",
         "role": "body",
         "source": "google-fonts",
         "license": "OFL-1.1",
-        "url": "https://fonts.google.com/specimen/Archivo"
+        "url": "https://fonts.google.com/specimen/Archivo",
+        "files": [
+          "assets/fonts/archivo-latin.woff2",
+          "assets/fonts/archivo-latin-ext.woff2"
+        ]
       }
     ],
     "substitutions": {
@@ -551,6 +559,10 @@
     {
       "date": "2026-12-28",
       "text": "Finished examples, drawn backgrounds and brand elements added"
+    },
+    {
+      "date": "2026-12-29",
+      "text": "Two templates (road notice, one number) and the Archivo font files added"
     }
   ],
   "elements": {
@@ -667,6 +679,99 @@
     "rules": [
       "One signal orange idea per piece: the route, the slope or the summit",
       "Headlines on posts and slides: Archivo at weight 800 and width 112%, as in post.css"
+    ]
+  },
+  "templates": {
+    "items": [
+      {
+        "id": "road-notice",
+        "name": "Road notice",
+        "type": "square post",
+        "useFor": "Telling couriers that a road is closed, open again or slow. Not for news, jobs or launches",
+        "file": "assets/templates/road-notice.html",
+        "slots": [
+          {
+            "id": "headline",
+            "label": "What happened",
+            "max": 24,
+            "note": "two lines, no full stop",
+            "example": "Road closed until"
+          },
+          {
+            "id": "time",
+            "label": "Until when, or the one word that matters",
+            "max": 8,
+            "example": "14:00."
+          },
+          {
+            "id": "detail",
+            "label": "Where, and what changes for couriers",
+            "max": 90,
+            "example": "Above Obergoat. Three stops moved to the afternoon."
+          },
+          {
+            "id": "height",
+            "label": "Height of the place in metres",
+            "max": 8,
+            "example": "2,140 m"
+          }
+        ],
+        "exact": [
+          {
+            "id": "audience",
+            "text": "For couriers"
+          },
+          {
+            "id": "check-the-app",
+            "text": "Check the app before you drive.\nIt knows sooner than this post."
+          }
+        ],
+        "keep": "The horn, the altitude scale with its arrow, the hairpin line, the logo, colours and sizes.",
+        "preview": "assets/templates/road-notice.png",
+        "size": "1080x1080"
+      },
+      {
+        "id": "one-number",
+        "name": "One number",
+        "type": "PowerPoint slide",
+        "useFor": "One result that deserves its own slide. Not for two numbers or a table",
+        "file": "assets/templates/one-number.pptx",
+        "slots": [
+          {
+            "id": "topic",
+            "label": "What and when",
+            "max": 40,
+            "example": "Deliveries, January"
+          },
+          {
+            "id": "number",
+            "label": "The number",
+            "max": 5,
+            "note": "one number, with its unit",
+            "example": "96%"
+          },
+          {
+            "id": "meaning",
+            "label": "What the number means, in one sentence",
+            "max": 80,
+            "example": "of parcels above 1,500 metres arrived on the day we said."
+          },
+          {
+            "id": "source",
+            "label": "Where it comes from",
+            "max": 60,
+            "example": "Vertigoat route data, 1 to 31 January"
+          }
+        ],
+        "exact": [
+          {
+            "id": "how-we-count",
+            "text": "On the day means before midnight, snow included."
+          }
+        ],
+        "keep": "The road, the horn, the logo, colours and sizes.",
+        "preview": "assets/templates/one-number.png"
+      }
     ]
   }
 }

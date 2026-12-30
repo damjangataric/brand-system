@@ -17,6 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brandlib import (GENERIC_FAMILIES, BrandError, blend, contrast, load_pack, logo_variants,  # noqa: E402
                       primary_logo, resolve)
+from logo_edges import hidden_blocks, picture_edge_line  # noqa: E402
 
 # (foreground role, background role, minimum ratio, why)
 CONTRAST_PAIRS = [
@@ -169,6 +170,10 @@ def check_logo(p):
         if not os.path.exists(path):
             out.append(issue("error", "logo", "logo", f"logo '{vid}': file is missing ({f})"))
             continue
+        line = picture_edge_line(path)
+        if line:
+            out.append(issue("warning", "logo", "logo", f"logo '{vid}' has a thin {line[0]} line along the edge of its {line[1]} shape",
+                             "If Claude took this logo from a PDF, have it taken again with ingest.py --images, which prevents this. Otherwise ask for a clean export"))
         if not f.lower().endswith(".svg"):
             out.append(issue("warning", "logo", "logo", f"logo '{vid}' is not SVG ({os.path.basename(f)}); it will blur when scaled",
                              "Provide an SVG export"))
@@ -180,6 +185,10 @@ def check_logo(p):
                              "Convert text to outlines in the source file"))
         if re.search(r"<image[\s>]", svg):
             out.append(issue("warning", "logo", "logo", f"logo '{vid}' embeds a raster image inside the SVG"))
+        for low, high in hidden_blocks(svg):
+            out.append(issue("warning", "logo", "logo",
+                             f"logo '{vid}' has a {low} block hidden under the {high} one, which can show as a thin line along its edges",
+                             "Ask whoever made the logo for an export without the hidden block. The file is never changed for you"))
         # Smallest text at the minimum size
         ms = v.get("minSize") or (default_ms if (default_ms or {}).get("appliesTo", primary_id(p)) == vid else None)
         texts = re.findall(r"<text[^>]*font-size=\"([\d.]+)\"", svg)

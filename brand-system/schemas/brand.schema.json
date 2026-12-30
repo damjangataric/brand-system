@@ -661,6 +661,40 @@
               }
             }
           }
+        },
+        "allowedInFiles": {
+          "type": "array",
+          "description": "Exceptions for the file check: the owner said this is fine in finished files",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "value",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "colour",
+                  "font",
+                  "word"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
         }
       }
     },
@@ -797,6 +831,135 @@
                   "type": "string"
                 },
                 "description": "Ids of the brand elements in it"
+              },
+              "generated": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "templates": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Pieces that should look the same every time: some parts stay, some change",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "type",
+              "useFor",
+              "file",
+              "slots"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "useFor": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Which requests it is for, and which it isn't"
+              },
+              "file": {
+                "$ref": "#/$defs/path"
+              },
+              "preview": {
+                "$ref": "#/$defs/path"
+              },
+              "size": {
+                "type": "string",
+                "pattern": "^[0-9]+x[0-9]+$",
+                "description": "Size of the exported picture, for web page templates"
+              },
+              "slots": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]+$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "kind": {
+                      "enum": [
+                        "text",
+                        "image"
+                      ]
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Longest text, in characters"
+                    },
+                    "optional": {
+                      "type": "boolean"
+                    },
+                    "example": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "exact": {
+                "type": "array",
+                "description": "Text that stays word for word",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]+$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "keep": {
+                "type": "string",
+                "description": "In words: what always stays"
               },
               "generated": {
                 "type": "string"
